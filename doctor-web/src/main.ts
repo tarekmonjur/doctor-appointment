@@ -1,0 +1,48 @@
+import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
+import { AppModule } from '@app/app.module';
+import { VersioningType } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, {
+    logger: ['log', 'error', 'warn'],
+  });
+  app.enableCors();
+  app.setGlobalPrefix('api', { exclude: ['/health/(.*)', '/api/docs/(.*)'] });
+  app.enableVersioning({
+    type: VersioningType.URI,
+    prefix: 'v',
+  });
+
+  let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
+  if (process.env.NODE_ENV === 'production') {
+    swaggerApiServer = `http://dev.doctorappointment.com`;
+  }
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Doctor Appointment Booking')
+    .setDescription('Doctor Appointment Booking API description')
+    .setVersion('1.0')
+    .addServer(swaggerApiServer)
+    .addTag('doctor')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig, {
+    extraModels: [],
+  });
+  SwaggerModule.setup('/api/docs', app, document, {
+    customCss:
+      '.topbar-wrapper a svg { visibility: hidden; }' +
+      '.swagger-ui .topbar { display: none; }',
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
+  });
+
+  const config = app.get(ConfigService);
+  await app.listen(config.getOrThrow('PORT'), () => {
+    console.log(`service listening on : ${config.getOrThrow('PORT')}}`);
+  });
+}
+bootstrap();
