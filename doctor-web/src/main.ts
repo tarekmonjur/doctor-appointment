@@ -41,8 +41,13 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-  await app.listen(config.getOrThrow('PORT'), () => {
-    console.log(`service listening on : ${config.getOrThrow('PORT')}}`);
+  await app.listen(
+    config.getOrThrow('PORT'),
+    config.getOrThrow('HOSTNAME'),
+    () => {
+      console.log(
+        `service listening on : ${config.getOrThrow('HOSTNAME')}:${config.getOrThrow('PORT')}}`,
+      );
   });
 }
 bootstrap();

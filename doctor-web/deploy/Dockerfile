@@ -24,12 +24,14 @@ RUN npm run build
 
 FROM base as runner
 WORKDIR /app
-ENV NODE_ENV=production
 COPY --from=builder /app/ui/build ./ui/build
-COPY --from=build /app/ui/package.json ./ui
+COPY --from=builder /app/ui/package.json ./ui
+COPY --from=builder /app/.env ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY --from=build /app/package.json ./
-COPY --from=build /app/tsconfig.json ./
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/tsconfig.json ./
 
 EXPOSE 8080/tcp
+
+CMD npm run start:prod

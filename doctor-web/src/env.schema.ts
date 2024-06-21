@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const envSchema = z.object({
+  HOSTNAME: z.string(),
   PORT: z.coerce.number(),
   NODE_ENV: z.string(),
 });
@@ -8,6 +9,7 @@ export const envSchema = z.object({
 export type IEnv = z.infer<typeof envSchema>;
 
 export const TEST_ENV: IEnv = {
+  HOSTNAME: 'localhost',
   PORT: 8080,
   NODE_ENV: 'test',
 };
