@@ -13,8 +13,7 @@ import { HandleHttpException } from './HttpException';
 
 @Catch()
 export class ExceptionFilter implements NestExceptionFilter {
-  private readonly logger = new Logger(ExceptionFilter.name);
-  constructor() {}
+  constructor(private readonly logger: Logger) {}
 
   catch(exception: Error, host: ArgumentsHost): Response {
     const context = host.switchToHttp();
