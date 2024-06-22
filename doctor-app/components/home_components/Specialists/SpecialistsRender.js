@@ -1,6 +1,13 @@
 // SpecialistsRender.js
 import React from 'react';
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import Global_Styles from '../../../utils/Global_Styles';
 import { DoctorsData } from '../../../utils/data/DoctorsData';
 

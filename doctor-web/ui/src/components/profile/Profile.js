@@ -26,7 +26,8 @@ const Profile = () => {
               <h3 className="card-title">{doctorName}</h3>
               <p className="card-subtitle mb-2 text-muted">{specialization}</p>
               <p className="card-text">
-                <span className="text-muted">Experience:</span> {experience}+ years
+                <span className="text-muted">Experience:</span> {experience}+
+                years
               </p>
               <p className="card-text">{description}</p>
               <button className="btn btn-link text-secondary">

@@ -7,15 +7,29 @@ const Bookings = () => {
 
   // Example bookings data
   const bookings = [
-    { id: 1, date: '2024-06-20', time: '10:00 AM - 11:00 AM', patientName: 'John Doe' },
-    { id: 2, date: '2024-06-21', time: '02:00 PM - 03:00 PM', patientName: 'Jane Smith' }
+    {
+      id: 1,
+      date: '2024-06-20',
+      time: '10:00 AM - 11:00 AM',
+      patientName: 'John Doe',
+    },
+    {
+      id: 2,
+      date: '2024-06-21',
+      time: '02:00 PM - 03:00 PM',
+      patientName: 'Jane Smith',
+    },
   ];
 
   return (
     <Container fluid className="mt-4">
       <h1 className="mb-4">Bookings</h1>
       <p>See upcoming and past events booked through your event type links.</p>
-      <Tab.Container id="bookings-tabs" activeKey={key} onSelect={(k) => setKey(k)}>
+      <Tab.Container
+        id="bookings-tabs"
+        activeKey={key}
+        onSelect={(k) => setKey(k)}
+      >
         <Nav variant="tabs" className="mb-3">
           <Nav.Item>
             <Nav.Link eventKey="upcoming">Upcoming</Nav.Link>
@@ -62,11 +76,15 @@ const Bookings = () => {
 };
 
 const NoBookingsMessage = () => (
-  <Card className="text-center p-4" style={{ minHeight: '300px', minWidth: '400px' }}>
+  <Card
+    className="text-center p-4"
+    style={{ minHeight: '300px', minWidth: '400px' }}
+  >
     <Card.Body>
       <Card.Title>No upcoming bookings</Card.Title>
       <Card.Text>
-        You have no upcoming bookings. As soon as someone books a time with you it will show up here.
+        You have no upcoming bookings. As soon as someone books a time with you
+        it will show up here.
       </Card.Text>
     </Card.Body>
   </Card>
@@ -82,10 +100,13 @@ const BookingCard = ({ booking }) => (
           <Card.Text className="card-text">{booking.date}</Card.Text>
         </Col>
         <Col xs={4} className="text-right">
-    <Button variant="primary" className="mx-2" size="sm">Reschedule</Button>
-    <Button variant="danger" size="sm">Cancel</Button>
-</Col>
-
+          <Button variant="primary" className="mx-2" size="sm">
+            Reschedule
+          </Button>
+          <Button variant="danger" size="sm">
+            Cancel
+          </Button>
+        </Col>
       </Row>
     </Card.Body>
   </Card>

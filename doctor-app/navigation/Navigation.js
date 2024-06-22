@@ -43,7 +43,11 @@ const TabNavigator = () => {
               <Stethoscope_Icon color={color} />
             );
           } else if (route.name === 'Profile') {
-            iconComponent = focused ? <Menu_Selected color={color} /> : <Menu_Icon color={color} />;
+            iconComponent = focused ? (
+              <Menu_Selected color={color} />
+            ) : (
+              <Menu_Icon color={color} />
+            );
           } else if (route.name === 'Notifications') {
             iconComponent = focused ? (
               <Notification_Selected color={color} />
@@ -67,7 +71,11 @@ const TabNavigator = () => {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen
         name="Explore"
         component={ExploreScreen}
@@ -78,7 +86,11 @@ const TabNavigator = () => {
         component={NotificationsScreen}
         options={{ headerShown: false }}
       />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ headerShown: false }}
+      />
     </Tab.Navigator>
   );
 };

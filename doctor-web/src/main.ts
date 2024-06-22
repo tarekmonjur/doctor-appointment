@@ -51,6 +51,7 @@ async function bootstrap() {
       console.log(
         `service listening on : ${config.getOrThrow('HOSTNAME')}:${config.getOrThrow('PORT')}}`,
       );
-  });
+    },
+  );
 }
 bootstrap();

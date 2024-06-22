@@ -36,7 +36,9 @@ const SpecialistsRenderExplore = () => {
           <TouchableOpacity
             style={styles.plusIconContainer}
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
+            onPress={() =>
+              navigation.navigate('DoctorProfile', { doctor: item })
+            }
           >
             <FontAwesome name="plus" size={18} color="white" />
           </TouchableOpacity>

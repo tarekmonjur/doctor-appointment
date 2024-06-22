@@ -10,13 +10,12 @@ import Logout from './components/Logout';
 import LoginPage from './components/login/Login';
 import Signup from './components/signup/Signup';
 
-
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path='/signup' element={<Signup />}/>
+        <Route path="/signup" element={<Signup />} />
         <Route path="/" element={<Layout />}>
           <Route path="/availability" element={<Availability />} />
           <Route path="/bookings" element={<Bookings />} />

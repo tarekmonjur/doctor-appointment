@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, TextInput, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
 import React, { useState } from 'react';
 
 const LoginScreen = () => {
@@ -41,7 +48,10 @@ const LoginScreen = () => {
         <Text style={styles.signinButtonText}>Sign In</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('SignUp')}>
+      <TouchableOpacity
+        style={styles.signupButton}
+        onPress={() => navigation.navigate('SignUp')}
+      >
         <Text> Dont'have an account?</Text>
         <Text style={styles.signupButtonText}> Sign Up</Text>
       </TouchableOpacity>

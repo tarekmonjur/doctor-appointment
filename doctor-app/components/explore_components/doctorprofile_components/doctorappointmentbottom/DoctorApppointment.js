@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  ScrollView,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icons
 import FeesInformation from './FeesInformation';
 import BookAppointmentButton from './BookAppointmentButton';
@@ -76,7 +83,10 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
         <Text style={styles.slotsText}>Fees Information</Text>
         <FeesInformation />
       </ScrollView>
-      <BookAppointmentButton title="Book Appointment" onPress={onPressAppointment} />
+      <BookAppointmentButton
+        title="Book Appointment"
+        onPress={onPressAppointment}
+      />
     </View>
   );
 };

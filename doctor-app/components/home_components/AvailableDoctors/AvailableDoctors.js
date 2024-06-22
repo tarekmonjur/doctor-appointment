@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import Global_Styles from '../../../utils/Global_Styles';
 import { useNavigation } from '@react-navigation/native';
 
@@ -60,14 +67,18 @@ const AvailableDoctors = () => {
       onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
     >
       <View style={styles.topContainer}>
-        <Text style={styles.specialty}>{`Looking For Your ${item.specialty}`}</Text>
+        <Text
+          style={styles.specialty}
+        >{`Looking For Your ${item.specialty}`}</Text>
         <Text style={styles.specialty}>Specialist Doctor</Text>
       </View>
       <View style={styles.bottomContainer}>
         <View style={styles.bottomLeftContainer}>
           <Text style={styles.name}>{item.name}</Text>
           <Text style={styles.details}>{`${item.availableDate}`}</Text>
-          <Text style={styles.details}>{`Star Rating: ${item.starRating}`}</Text>
+          <Text
+            style={styles.details}
+          >{`Star Rating: ${item.starRating}`}</Text>
           <TouchableOpacity style={styles.bookNowButton}>
             <Text style={styles.bookNowText}>BOOK NOW</Text>
           </TouchableOpacity>

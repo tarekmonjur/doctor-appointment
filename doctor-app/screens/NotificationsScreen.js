@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  Image,
+} from 'react-native';
 import React from 'react';
 import LoginScreen from '../components/auth_components/login_components/Login';
 import SocialSignup from '../components/auth_components/social_auth_components/SocialSignUp';

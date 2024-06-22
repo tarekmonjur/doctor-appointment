@@ -13,9 +13,9 @@ const DoctorInfoBottom = () => {
         <View style={styles.aboutContainer}>
           <Text style={styles.aboutTitle}>About Doctor</Text>
           <Text style={styles.aboutText}>
-            Dr. John Doe is a renowned cardiologist with over 20 years of experience in treating
-            various heart conditions. He is known for his compassionate care and expertise in the
-            field.
+            Dr. John Doe is a renowned cardiologist with over 20 years of
+            experience in treating various heart conditions. He is known for his
+            compassionate care and expertise in the field.
           </Text>
         </View>
 

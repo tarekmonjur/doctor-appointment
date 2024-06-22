@@ -18,7 +18,9 @@ const TopBar = () => {
       {/* Welcome text */}
       <TouchableOpacity style={homeStyles.textContainer}>
         <Text style={homeStyles.welcome_container_Text1}>Hey, Rakul ck</Text>
-        <Text style={homeStyles.welcome_container_Text2}>Let's Start......!</Text>
+        <Text style={homeStyles.welcome_container_Text2}>
+          Let's Start......!
+        </Text>
       </TouchableOpacity>
       {/* Notification icon */}
       <TouchableOpacity style={homeStyles.notificationIconContainer}>

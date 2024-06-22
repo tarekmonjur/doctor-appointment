@@ -1,19 +1,36 @@
 import React, { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Button, Form, InputGroup, Dropdown, DropdownButton, Card, Row, Col } from 'react-bootstrap';
+import {
+  Button,
+  Form,
+  InputGroup,
+  Dropdown,
+  DropdownButton,
+  Card,
+  Row,
+  Col,
+} from 'react-bootstrap';
 import { FaPlus, FaTrash, FaClone } from 'react-icons/fa';
 import './Availability.css';
 
 const Availability = () => {
-  const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const daysOfWeek = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
   const initialTimeSlot = { start: '09:00 AM', end: '05:00 PM' };
 
   const [availability, setAvailability] = useState(
-    daysOfWeek.map(day => ({
+    daysOfWeek.map((day) => ({
       day,
       enabled: false,
-      timeSlots: [initialTimeSlot]
-    }))
+      timeSlots: [initialTimeSlot],
+    })),
   );
 
   const handleToggle = (index) => {
@@ -42,8 +59,14 @@ const Availability = () => {
 
   const handleCloneSlot = (dayIndex, slotIndex) => {
     const updatedAvailability = [...availability];
-    const clonedSlot = { ...updatedAvailability[dayIndex].timeSlots[slotIndex] };
-    updatedAvailability[dayIndex].timeSlots.splice(slotIndex + 1, 0, clonedSlot);
+    const clonedSlot = {
+      ...updatedAvailability[dayIndex].timeSlots[slotIndex],
+    };
+    updatedAvailability[dayIndex].timeSlots.splice(
+      slotIndex + 1,
+      0,
+      clonedSlot,
+    );
     setAvailability(updatedAvailability);
   };
 
@@ -67,14 +90,20 @@ const Availability = () => {
 
   return (
     <div className="container mt-4 d-flex justify-content-center align-items-center">
-      <Card className="shadow-lg p-4" style={{ width: '100%', maxWidth: '800px' }}>
+      <Card
+        className="shadow-lg p-4"
+        style={{ width: '100%', maxWidth: '800px' }}
+      >
         <div className="d-flex justify-content-between align-items-center mb-4">
           <h1 className="text-center mb-0">Set Your Availability</h1>
           <Button variant="primary">Save</Button>
         </div>
         <Form>
           {availability.map((day, dayIndex) => (
-            <Row key={day.day} className="day-container mb-3 align-items-center">
+            <Row
+              key={day.day}
+              className="day-container mb-3 align-items-center"
+            >
               <Col xs={3} className="d-flex align-items-center">
                 <Form.Check
                   type="switch"
@@ -89,18 +118,30 @@ const Availability = () => {
                 {day.enabled && (
                   <div className="time-slots-container">
                     {day.timeSlots.map((slot, slotIndex) => (
-                      <InputGroup key={slotIndex} className="mb-2 align-items-center">
+                      <InputGroup
+                        key={slotIndex}
+                        className="mb-2 align-items-center"
+                      >
                         <DropdownButton
                           as={InputGroup.Prepend}
                           variant="outline-secondary"
                           title={slot.start}
                           id={`dropdown-start-${dayIndex}-${slotIndex}`}
                           className="time-dropdown"
-                          onSelect={(value) => handleTimeChange(dayIndex, slotIndex, 'start', value)}
+                          onSelect={(value) =>
+                            handleTimeChange(
+                              dayIndex,
+                              slotIndex,
+                              'start',
+                              value,
+                            )
+                          }
                         >
                           <div className="dropdown-scrollable">
                             {timeOptions.map((time, index) => (
-                              <Dropdown.Item key={index} eventKey={time}>{time}</Dropdown.Item>
+                              <Dropdown.Item key={index} eventKey={time}>
+                                {time}
+                              </Dropdown.Item>
                             ))}
                           </div>
                         </DropdownButton>
@@ -111,23 +152,38 @@ const Availability = () => {
                           title={slot.end}
                           id={`dropdown-end-${dayIndex}-${slotIndex}`}
                           className="time-dropdown"
-                          onSelect={(value) => handleTimeChange(dayIndex, slotIndex, 'end', value)}
+                          onSelect={(value) =>
+                            handleTimeChange(dayIndex, slotIndex, 'end', value)
+                          }
                         >
                           <div className="dropdown-scrollable">
                             {timeOptions.map((time, index) => (
-                              <Dropdown.Item key={index} eventKey={time}>{time}</Dropdown.Item>
+                              <Dropdown.Item key={index} eventKey={time}>
+                                {time}
+                              </Dropdown.Item>
                             ))}
                           </div>
                         </DropdownButton>
-                        <Button variant="outline-secondary" onClick={() => handleCloneSlot(dayIndex, slotIndex)} className="ml-2">
+                        <Button
+                          variant="outline-secondary"
+                          onClick={() => handleCloneSlot(dayIndex, slotIndex)}
+                          className="ml-2"
+                        >
                           <FaClone />
                         </Button>
-                        <Button variant="outline-danger" onClick={() => handleRemoveSlot(dayIndex, slotIndex)} className="ml-2">
+                        <Button
+                          variant="outline-danger"
+                          onClick={() => handleRemoveSlot(dayIndex, slotIndex)}
+                          className="ml-2"
+                        >
                           <FaTrash />
                         </Button>
                       </InputGroup>
                     ))}
-                    <Button variant="outline-primary" onClick={() => handleAddSlot(dayIndex)}>
+                    <Button
+                      variant="outline-primary"
+                      onClick={() => handleAddSlot(dayIndex)}
+                    >
                       <FaPlus /> Add Time Slot
                     </Button>
                   </div>

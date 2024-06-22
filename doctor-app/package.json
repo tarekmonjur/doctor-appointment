@@ -7,9 +7,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "format": "prettier --write '{screens,components,utils,navigation}/**/*.{js,jsx}'",
+    "lint:prettier-fix": "prettier --write '{screens,components,utils,navigation}/**/*.{js,jsx}'",
     "lint:prettier": "prettier '{screens,components,utils,navigation}/**/*.{js,jsx}' --config .prettierrc --check",
-    "lint:eslint": "eslint '{screens,components,utils,navigation}/**/*.{js,jsx}' -c .eslintrc.js"
+    "lint:eslint": "eslint '{screens,components,utils,navigation}/**/*.{js,jsx}' -c .eslintrc.js",
+    "lint": "concurrently 'npm run lint:prettier' 'npm run lint:eslint'"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",
@@ -38,6 +39,7 @@
   "devDependencies": {
     "@babel/core": "^7.20.0",
     "@babel/eslint-parser": "^7.24.7",
+    "concurrently": "^8.2.2",
     "eslint": "^8.42.0",
     "eslint-config-expo": "^7.1.2",
     "eslint-config-prettier": "^9.0.0",
