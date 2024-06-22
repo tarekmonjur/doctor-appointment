@@ -25,7 +25,10 @@ async function bootstrap() {
     .setDescription('Doctor Appointment Booking API description')
     .setVersion('1.0')
     .addServer(swaggerApiServer)
-    .addTag('doctor')
+    .addTag('booking')
+    .addTag('auth')
+    .addTag('profile')
+    .addTag('availability')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig, {
