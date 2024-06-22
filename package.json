@@ -9,7 +9,7 @@
     "lint": "npm run lint --prefix doctor-web",
     "test": "npm run test --prefix doctor-web"
   },
-  "author": "",
+  "author": "tarekmonjur",
   "license": "ISC",
   "devDependencies": {
     "@commitlint/cli": "^19.3.0",
