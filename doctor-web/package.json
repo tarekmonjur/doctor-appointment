@@ -31,7 +31,6 @@
     "lint:fix": "concurrently 'npm run lint:prettier-fix' 'npm run lint:eslint-fix'",
     "lint:type": "tsc --noEmit",
     "lint": "concurrently 'npm run lint:prettier' 'npm run lint:eslint' 'npm run lint:type'",
-    "prepare": "husky install",
     "commitlint": "commitlint --edit",
     "lint:staged": "lint-staged"
   },
