@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+} from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Global_Styles from '../../utils/Global_Styles';
@@ -9,7 +17,7 @@ const SpecialistsRenderExplore = () => {
   const navigation = useNavigation();
 
   const renderItem = ({ item }) => (
-     <TouchableOpacity
+    <TouchableOpacity
       style={styles.item}
       activeOpacity={0.8}
       onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
@@ -25,8 +33,11 @@ const SpecialistsRenderExplore = () => {
           <View style={styles.timingContainer}>
             <Text style={styles.timing}>11:00 am - 12:00 pm</Text>
           </View>
-          <TouchableOpacity style={styles.plusIconContainer} activeOpacity={0.8} 
-          onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}>
+          <TouchableOpacity
+            style={styles.plusIconContainer}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
+          >
             <FontAwesome name="plus" size={18} color="white" />
           </TouchableOpacity>
         </View>
@@ -35,10 +46,9 @@ const SpecialistsRenderExplore = () => {
   );
 
   return (
-    
     <View style={styles.container}>
       <Text style={styles.title}>Specialists</Text>
-    
+
       <FlatList
         data={DoctorsData}
         renderItem={renderItem}
@@ -96,7 +106,7 @@ const styles = StyleSheet.create({
   },
   flatListContent: {
     paddingLeft: 10,
-    paddingBottom:42
+    paddingBottom: 42,
   },
   imageContainer: {
     width: 70,

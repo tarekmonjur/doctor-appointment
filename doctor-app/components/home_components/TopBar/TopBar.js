@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
 
-
 const TopBar = () => {
   return (
     <View style={homeStyles.welcome_container}>
@@ -23,8 +22,8 @@ const TopBar = () => {
       </TouchableOpacity>
       {/* Notification icon */}
       <TouchableOpacity style={homeStyles.notificationIconContainer}>
-      <Ionicons name="chatbubbles-outline" size={30}/>    
-     </TouchableOpacity>
+        <Ionicons name="chatbubbles-outline" size={30} />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -33,10 +32,10 @@ export default TopBar;
 
 const homeStyles = StyleSheet.create({
   welcome_container: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 50,
-    marginHorizontal:Global_Styles.MarginHorizontal, 
+    marginHorizontal: Global_Styles.MarginHorizontal,
   },
   logoContainer: {
     flex: 1,
@@ -57,7 +56,7 @@ const homeStyles = StyleSheet.create({
   },
   welcome_container_Text1: {
     fontSize: 24,
-    fontWeight: "600",
+    fontWeight: '600',
   },
   welcome_container_Text2: {
     fontSize: 14,
@@ -65,6 +64,6 @@ const homeStyles = StyleSheet.create({
   notificationIconContainer: {
     flex: 1,
     alignItems: 'flex-end',
-    marginRight:6  
+    marginRight: 6,
   },
 });

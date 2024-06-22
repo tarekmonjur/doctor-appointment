@@ -2,29 +2,14 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icons
 import FeesInformation from './FeesInformation';
-import BookAppointmentButton from './BookAppointmentButton'
+import BookAppointmentButton from './BookAppointmentButton';
 const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
   // Sample data for time slots
-  const morningSlots = [
-    '09:00 AM',
-    '10:00 AM',
-    '11:00 AM',
-    '12:00 PM',
-  ];
+  const morningSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM'];
 
-  const afternoonSlots = [
-    '01:00 PM',
-    '02:00 PM',
-    '03:00 PM',
-    '04:00 PM',
-  ];
+  const afternoonSlots = ['01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM'];
 
-  const eveningSlots = [
-    '05:00 PM',
-    '06:00 PM',
-    '07:00 PM',
-    '08:00 PM',
-  ];
+  const eveningSlots = ['05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM'];
 
   // Sample data for dates (assuming next 7 days)
   const dates = [
@@ -47,13 +32,12 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-        <Ionicons name="arrow-back-outline" size={22}/>
+          <Ionicons name="arrow-back-outline" size={22} />
         </TouchableOpacity>
-      
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.monthText}>May</Text>
+        <Text style={styles.monthText}>May</Text>
         <FlatList
           horizontal
           data={dates}
@@ -90,7 +74,7 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
           ))}
         </View>
         <Text style={styles.slotsText}>Fees Information</Text>
-        <FeesInformation/>
+        <FeesInformation />
       </ScrollView>
       <BookAppointmentButton title="Book Appointment" onPress={onPressAppointment} />
     </View>
@@ -101,7 +85,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
-    paddingHorizontal:4,
+    paddingHorizontal: 4,
     borderTopRightRadius: 65,
     borderTopLeftRadius: 65,
     paddingBottom: 20,
@@ -124,7 +108,7 @@ const styles = StyleSheet.create({
   },
   monthText: {
     fontSize: 18,
-    fontWeight:'500'
+    fontWeight: '500',
   },
   content: {
     paddingHorizontal: 20,
@@ -145,7 +129,7 @@ const styles = StyleSheet.create({
     width: 60,
     borderRadius: 20,
     borderTopRightRadius: 0,
-    borderBottomLeftRadius:0
+    borderBottomLeftRadius: 0,
   },
   dateText: {
     fontSize: 16,
@@ -160,7 +144,7 @@ const styles = StyleSheet.create({
   timeSlotsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginHorizontal:20,
+    marginHorizontal: 20,
     marginTop: 10,
   },
   timeSlotItem: {

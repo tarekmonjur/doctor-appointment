@@ -6,11 +6,46 @@ import { useNavigation } from '@react-navigation/native';
 const AvailableDoctors = () => {
   // Dummy data for available doctors
   const doctorsData = [
-    { id: 1, name: 'Dr. John Doe', specialty: 'Dentist', image: require('../../../assets/images/doc1.png'), availableDate: 'Apr 25 - Apr 28', starRating: 4.5 },
-    { id: 2, name: 'Dr. Jane Smith', specialty: 'Dentist', image: require('../../../assets/images/doc1.png'), availableDate: 'May 3 - May 4', starRating: 4.7 },
-    { id: 3, name: 'Dr. Jane Smith', specialty: 'Dentist', image: require('../../../assets/images/doc1.png'), availableDate: 'May 3 - May 4', starRating: 4.7 },
-    { id: 4, name: 'Dr. Jane Smith', specialty: 'Dentist', image: require('../../../assets/images/doc1.png'), availableDate: 'May 3 - May 4', starRating: 4.7 },
-    { id: 5, name: 'Dr. Jane Smith', specialty: 'Dentist', image: require('../../../assets/images/doc1.png'), availableDate: 'May 3 - May 4', starRating: 4.7 },
+    {
+      id: 1,
+      name: 'Dr. John Doe',
+      specialty: 'Dentist',
+      image: require('../../../assets/images/doc1.png'),
+      availableDate: 'Apr 25 - Apr 28',
+      starRating: 4.5,
+    },
+    {
+      id: 2,
+      name: 'Dr. Jane Smith',
+      specialty: 'Dentist',
+      image: require('../../../assets/images/doc1.png'),
+      availableDate: 'May 3 - May 4',
+      starRating: 4.7,
+    },
+    {
+      id: 3,
+      name: 'Dr. Jane Smith',
+      specialty: 'Dentist',
+      image: require('../../../assets/images/doc1.png'),
+      availableDate: 'May 3 - May 4',
+      starRating: 4.7,
+    },
+    {
+      id: 4,
+      name: 'Dr. Jane Smith',
+      specialty: 'Dentist',
+      image: require('../../../assets/images/doc1.png'),
+      availableDate: 'May 3 - May 4',
+      starRating: 4.7,
+    },
+    {
+      id: 5,
+      name: 'Dr. Jane Smith',
+      specialty: 'Dentist',
+      image: require('../../../assets/images/doc1.png'),
+      availableDate: 'May 3 - May 4',
+      starRating: 4.7,
+    },
 
     // Add more doctors as needed
   ];
@@ -19,7 +54,11 @@ const AvailableDoctors = () => {
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
-    <TouchableOpacity activeOpacity={0.9} style={styles.item} onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}>
+    <TouchableOpacity
+      activeOpacity={0.9}
+      style={styles.item}
+      onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
+    >
       <View style={styles.topContainer}>
         <Text style={styles.specialty}>{`Looking For Your ${item.specialty}`}</Text>
         <Text style={styles.specialty}>Specialist Doctor</Text>
@@ -49,7 +88,7 @@ const AvailableDoctors = () => {
         keyExtractor={(item) => item.id.toString()}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{paddingHorizontal:20}}
+        contentContainerStyle={{ paddingHorizontal: 20 }}
       />
     </View>
   );
@@ -63,8 +102,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     marginBottom: 10,
-    color:"#A6A3B8",
-    paddingHorizontal:Global_Styles.MarginHorizontal
+    color: '#A6A3B8',
+    paddingHorizontal: Global_Styles.MarginHorizontal,
   },
   item: {
     flexDirection: 'column',
@@ -73,9 +112,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#18A0FB',
     padding: 15,
-    width:305,
-    marginRight:10,
-    
+    width: 305,
+    marginRight: 10,
   },
   topContainer: {
     marginBottom: 10,
@@ -84,7 +122,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: 'white',
-    marginRight:82
+    marginRight: 82,
   },
   bottomContainer: {
     flexDirection: 'row',
@@ -92,14 +130,14 @@ const styles = StyleSheet.create({
   },
   bottomLeftContainer: {
     flex: 1,
-    marginLeft:8,
+    marginLeft: 8,
     // backgroundColor:"red"
   },
   name: {
     fontSize: 14,
     fontWeight: '400',
     color: 'white',
-    paddingTop:5,
+    paddingTop: 5,
     marginBottom: 5,
   },
   details: {
@@ -116,7 +154,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
-    marginRight:60,
+    marginRight: 60,
   },
   bookNowText: {
     color: 'white',
@@ -125,12 +163,12 @@ const styles = StyleSheet.create({
   },
   bottomRightContainer: {
     // backgroundColor:"red",
-    marginRight:20
+    marginRight: 20,
   },
   image: {
     width: 100,
     height: 100,
-    
+
     // borderRadius: 50,
   },
 });

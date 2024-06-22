@@ -1,20 +1,17 @@
-import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native'
-import React from 'react'
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
+import React from 'react';
 
 const Signup = () => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Create 
-      {'\n'}
-      Account!
+      <Text style={styles.title}>
+        Create
+        {'\n'}
+        Account!
       </Text>
-      
-      <TextInput
-        style={styles.input}
-        placeholder="Name"
-        placeholderTextColor="#aaa"
-      />
-      
+
+      <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#aaa" />
+
       <TextInput
         style={styles.input}
         placeholder="Email"
@@ -22,18 +19,18 @@ const Signup = () => {
         keyboardType="email-address"
         autoCapitalize="none"
       />
-      
+
       <TextInput
         style={styles.input}
         placeholder="Password"
         placeholderTextColor="#aaa"
         secureTextEntry
       />
-      
+
       <TouchableOpacity style={styles.signupButton}>
         <Text style={styles.signupButtonText}>Sign Up</Text>
       </TouchableOpacity>
-      
+
       <View style={styles.loginPromptContainer}>
         <Text style={styles.loginPromptText}>Already have an account? </Text>
         <TouchableOpacity>
@@ -41,16 +38,16 @@ const Signup = () => {
         </TouchableOpacity>
       </View>
     </View>
-  )
-}
+  );
+};
 
-export default Signup
+export default Signup;
 
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#fff',
     justifyContent: 'center',
-    marginHorizontal:10,
+    marginHorizontal: 10,
   },
   title: {
     fontSize: 32,
@@ -68,7 +65,6 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
     borderRadius: 10,
     marginBottom: 20,
-    
   },
   signupButton: {
     backgroundColor: '#18A0FB',
@@ -76,7 +72,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     marginBottom: 20,
-    elevation:5
+    elevation: 5,
   },
   signupButtonText: {
     color: '#fff',

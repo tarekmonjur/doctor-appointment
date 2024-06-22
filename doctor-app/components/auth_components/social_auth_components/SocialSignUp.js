@@ -4,7 +4,7 @@ import React from 'react';
 const SocialSignUp = () => {
   return (
     <View style={styles.container}>
-    <View style={styles.orContainer}>
+      <View style={styles.orContainer}>
         <View style={styles.line} />
         <Text style={styles.orText}>or continue with</Text>
         <View style={styles.line} />
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     alignItems: 'center',
-    top:100
+    top: 100,
   },
   orContainer: {
     flexDirection: 'row',
@@ -62,14 +62,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 1,
     marginHorizontal: 10,
-    paddingHorizontal:20,
+    paddingHorizontal: 20,
   },
   googlelogo: {
     width: 30,
     height: 30,
   },
-  applelogo:{
+  applelogo: {
     width: 35,
     height: 35,
-  }
+  },
 });

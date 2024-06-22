@@ -31,13 +31,25 @@ const TabNavigator = () => {
 
           // Check the route name and set the appropriate icon
           if (route.name === 'Home') {
-            iconComponent = focused ? <Home_Selected_Icon color={color} /> : <Home_Icon color={color} />;
+            iconComponent = focused ? (
+              <Home_Selected_Icon color={color} />
+            ) : (
+              <Home_Icon color={color} />
+            );
           } else if (route.name === 'Explore') {
-            iconComponent = focused ? <Stethoscope_Selected color={color} /> : <Stethoscope_Icon color={color} />;
+            iconComponent = focused ? (
+              <Stethoscope_Selected color={color} />
+            ) : (
+              <Stethoscope_Icon color={color} />
+            );
           } else if (route.name === 'Profile') {
             iconComponent = focused ? <Menu_Selected color={color} /> : <Menu_Icon color={color} />;
           } else if (route.name === 'Notifications') {
-            iconComponent = focused ? <Notification_Selected color={color} /> : <Notification_Icon color={color} />;
+            iconComponent = focused ? (
+              <Notification_Selected color={color} />
+            ) : (
+              <Notification_Icon color={color} />
+            );
           }
 
           return iconComponent;
@@ -56,8 +68,16 @@ const TabNavigator = () => {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-      <Tab.Screen name="Explore" component={ExploreScreen} options={{ headerShown: false, tabBarHideOnKeyboard: true }} />
-      <Tab.Screen name="Notifications" component={NotificationsScreen} options={{ headerShown: false }} />
+      <Tab.Screen
+        name="Explore"
+        component={ExploreScreen}
+        options={{ headerShown: false, tabBarHideOnKeyboard: true }}
+      />
+      <Tab.Screen
+        name="Notifications"
+        component={NotificationsScreen}
+        options={{ headerShown: false }}
+      />
       <Tab.Screen name="Profile" component={ProfileScreen} options={{ headerShown: false }} />
     </Tab.Navigator>
   );

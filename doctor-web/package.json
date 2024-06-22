@@ -24,7 +24,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "lint:prettier": "prettier '{src,test,e2e,ui/src}/**/*.{js,ts,tsx}' --config .prettierrc.js --check",
+    "lint:prettier": "prettier '{src,test,e2e,ui/src}/**/*.{js,ts,tsx}' --config .prettierrc --check",
     "lint:prettier-fix": "npm run lint:prettier -- --write",
     "lint:eslint": "eslint '{src,test,e2e,ui/src}/**/*.{js,ts,tsx}' -c .eslintrc.js",
     "lint:eslint-fix": "npm run lint:eslint -- --fix",

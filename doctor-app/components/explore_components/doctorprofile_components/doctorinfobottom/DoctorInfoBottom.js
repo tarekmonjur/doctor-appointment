@@ -5,21 +5,21 @@ import Reviews from './Reviews';
 const DoctorInfoBottom = () => {
   return (
     <View style={styles.container}>
-
-        <View style={styles.headerContainer}>
-          <Text style={styles.doctorName}>Dr. John Doe</Text>
-          <Text style={styles.designation}>Cardiologist - City Hospital</Text>
-        </View>
-        <ScrollView  contentContainerStyle={styles.scrollContainer}>   
+      <View style={styles.headerContainer}>
+        <Text style={styles.doctorName}>Dr. John Doe</Text>
+        <Text style={styles.designation}>Cardiologist - City Hospital</Text>
+      </View>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.aboutContainer}>
           <Text style={styles.aboutTitle}>About Doctor</Text>
           <Text style={styles.aboutText}>
-            Dr. John Doe is a renowned cardiologist with over 20 years of experience in treating various heart conditions. He is known for his compassionate care and expertise in the field.
+            Dr. John Doe is a renowned cardiologist with over 20 years of experience in treating
+            various heart conditions. He is known for his compassionate care and expertise in the
+            field.
           </Text>
         </View>
-   
-        <Reviews/>
 
+        <Reviews />
       </ScrollView>
     </View>
   );
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderTopRightRadius: 65,
     borderTopLeftRadius: 65,
-    backgroundColor: "white",
+    backgroundColor: 'white',
   },
   headerContainer: {
     alignItems: 'center',
@@ -62,8 +62,7 @@ const styles = StyleSheet.create({
     color: 'gray',
     lineHeight: 20,
   },
-  scrollContainer:{
-    paddingBottom:62
-  }
-  
+  scrollContainer: {
+    paddingBottom: 62,
+  },
 });
