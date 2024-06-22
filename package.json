@@ -5,7 +5,7 @@
   "scripts": {
     "prepare": "husky install",
     "commitlint": "commitlint --edit",
-    "lint:staged": "lint-staged",
+    "lint:staged": "lint-staged && npm run lint:staged --prefix doctor-web",
     "lint": "npm run lint --prefix doctor-web",
     "test": "npm run test --prefix doctor-web"
   },
