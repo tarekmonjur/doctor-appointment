@@ -10,6 +10,7 @@ export class HealthController {
 
   @Get('ready')
   getReady() {
+    Logger.log('health ready');
     return this.healthService.getReady();
   }
 
