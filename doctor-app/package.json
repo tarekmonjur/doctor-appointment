@@ -10,7 +10,8 @@
     "lint:prettier-fix": "prettier --write '{screens,components,utils,navigation}/**/*.{js,jsx}'",
     "lint:prettier": "prettier '{screens,components,utils,navigation}/**/*.{js,jsx}' --config .prettierrc --check",
     "lint:eslint": "eslint '{screens,components,utils,navigation}/**/*.{js,jsx}' -c .eslintrc.js",
-    "lint": "concurrently 'npm run lint:prettier' 'npm run lint:eslint'"
+    "lint": "concurrently 'npm run lint:prettier' 'npm run lint:eslint'",
+    "lint:staged": "lint-staged"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.0.0",
@@ -44,6 +45,7 @@
     "eslint-config-expo": "^7.1.2",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
+    "lint-staged": "^15.2.7",
     "prettier": "^3.3.2"
   },
   "private": true
