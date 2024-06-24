@@ -28,11 +28,11 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "lint:prettier": "prettier '{src,test,e2e,ui/src}/**/*.{js,ts,tsx}' --config .prettierrc --check",
     "lint:prettier-fix": "npm run lint:prettier -- --write",
-    "lint:eslint": "eslint '{src,test,e2e,ui/src}/**/*.{js,ts,tsx}' -c .eslintrc.js",
+    "lint:eslint": "eslint \"{src,test,e2e,ui/src}/**/*.{js,ts,tsx}\" -c .eslintrc.js",
     "lint:eslint-fix": "npm run lint:eslint -- --fix",
     "lint:fix": "concurrently 'npm run lint:prettier-fix' 'npm run lint:eslint-fix'",
     "lint:type": "tsc --noEmit",
-    "lint": "concurrently 'npm run lint:prettier' 'npm run lint:eslint' 'npm run lint:type'",
+    "lint": "concurrently \"npm run lint:prettier\" \"npm run lint:eslint\" \"npm run lint:type\"",
     "commitlint": "commitlint --edit",
     "lint:staged": "lint-staged"
   },
