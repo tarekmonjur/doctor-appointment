@@ -32,7 +32,8 @@ const Signup = () => {
       const token = await result.user.getIdToken();
 
       setGoogleToken(token);
-      console.log("RESULT USER - ", result);
+      console.log("RESULT - ", result);
+      console.log("RESULT USER - ", result?.user);
       console.log("TOKEN USER - ", token);
 
       // setName(result.user.displayName);
