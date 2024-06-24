@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Login.css';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { userLogin } from '../../features/auth/authActions';
 
 import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -8,6 +10,18 @@ import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const Login = () => {
+  const dispatch = useDispatch();
+
+  const [user, setUser] = useState({
+    userName: '',
+    password: '',
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    dispatch(userLogin(user));
+  };
+
   return (
     <div className="login-container">
       <div className="container-fluid">
@@ -21,7 +35,7 @@ const Login = () => {
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="login-form">
               <h1>Welcome Back</h1>
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label htmlFor="username">Username</label>
                   <input
@@ -29,6 +43,9 @@ const Login = () => {
                     className="form-control"
                     id="username"
                     name="username"
+                    onChange={(e) =>
+                      setUser({ ...user, userName: e.target.value })
+                    }
                   />
                 </div>
                 <div className="form-group">
@@ -38,6 +55,9 @@ const Login = () => {
                     className="form-control"
                     id="password"
                     name="password"
+                    onChange={(e) =>
+                      setUser({ ...user, password: e.target.value })
+                    }
                   />
                 </div>
                 <div className="form-group">
