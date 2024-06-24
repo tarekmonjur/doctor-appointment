@@ -10,6 +10,7 @@ import { HealthModule } from '@app/common/health/health.module';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ResponseInterceptor } from '@common/interceptors/response.interceptor';
 import { ExceptionFilter } from '@common/filters/exception.filter';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ExceptionFilter } from '@common/filters/exception.filter';
       useClass: UiService,
     }),
     HealthModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
