@@ -5,7 +5,7 @@ import './Signup.css';
 import signupBackground from '../../assets/images/doc_image.jpg'; // Make sure you have the image
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { registerUser } from '../../features/auth/authActions';
 
 const Signup = () => {
