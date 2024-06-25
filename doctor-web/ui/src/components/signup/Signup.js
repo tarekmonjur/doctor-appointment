@@ -32,9 +32,9 @@ const Signup = () => {
       const token = await result.user.getIdToken();
 
       setGoogleToken(token);
-      console.log("RESULT - ", result);
-      console.log("RESULT USER - ", result?.user);
-      console.log("TOKEN USER - ", token);
+      console.log('RESULT - ', result);
+      console.log('RESULT USER - ', result?.user);
+      console.log('TOKEN USER - ', token);
 
       // setName(result.user.displayName);
       // setEmail(result.user.email);
@@ -103,7 +103,10 @@ const Signup = () => {
                 <Link to="/login">Login</Link>
               </div>
               <div className="alternative-login mt-3">
-                <button className="btn btn-light mr-2" onClick={handleGoogleSignIn}>
+                <button
+                  className="btn btn-light mr-2"
+                  onClick={handleGoogleSignIn}
+                >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
                 <button className="btn btn-light">
