@@ -1,12 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Link } from 'react-router-dom';
 import './Signup.css';
 import signupBackground from '../../assets/images/doc_image.jpg'; // Make sure you have the image
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
+import { useDispatch } from 'react-redux';
+import { registerUser } from '../../features/auth/authActions';
+import { auth, googleProvider, signInWithPopup } from '../../firebaseConfig';
 
 const Signup = () => {
+  const dispatch = useDispatch();
+  const [user, setUser] = useState({
+    name: '',
+    email: '',
+    password: '',
+  });
+  const [role, setRole] = useState('doctor');
+  const [googleToken, setGoogleToken] = useState(null);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    console.log(user);
+    dispatch(registerUser(user));
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const token = await result.user.getIdToken();
+
+      setGoogleToken(token);
+      console.log('RESULT - ', result);
+      console.log('RESULT USER - ', result?.user);
+      console.log('TOKEN USER - ', token);
+
+      // setName(result.user.displayName);
+      // setEmail(result.user.email);
+
+      alert('Success: Google sign-in successful');
+    } catch (error) {
+      alert('Google sign-in failed');
+      console.error(error);
+    }
+  };
+
   return (
     <div className="signup-container">
       <div className="container-fluid">
@@ -20,7 +59,7 @@ const Signup = () => {
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="signup-form">
               <h1 className="text-center">Signup</h1>
-              <form>
+              <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label htmlFor="name">Name</label>
                   <input
@@ -28,6 +67,7 @@ const Signup = () => {
                     className="form-control"
                     id="name"
                     name="name"
+                    onChange={(e) => setUser({ ...user, name: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
@@ -37,6 +77,9 @@ const Signup = () => {
                     className="form-control"
                     id="email"
                     name="email"
+                    onChange={(e) =>
+                      setUser({ ...user, email: e.target.value })
+                    }
                   />
                 </div>
                 <div className="form-group">
@@ -46,6 +89,9 @@ const Signup = () => {
                     className="form-control"
                     id="password"
                     name="password"
+                    onChange={(e) =>
+                      setUser({ ...user, password: e.target.value })
+                    }
                   />
                 </div>
                 <button type="submit" className="btn btn-primary w-100">
@@ -57,7 +103,10 @@ const Signup = () => {
                 <Link to="/login">Login</Link>
               </div>
               <div className="alternative-login mt-3">
-                <button className="btn btn-light mr-2">
+                <button
+                  className="btn btn-light mr-2"
+                  onClick={handleGoogleSignIn}
+                >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
                 <button className="btn btn-light">
