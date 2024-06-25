@@ -2,10 +2,14 @@ version: '3.8'
 
 services:
   doctor-app:
+    # build:
+    #   context: ./
+    #   dockerfile: deploy/Dockerfile
+    #   target: dev
     image: node:20-alpine
+    working_dir: /app
     restart: always
     command: npm run start:dev
-    working_dir: /app
     volumes:
        - .:/app
     ports:
@@ -24,9 +28,13 @@ services:
       start_period: 5s
 
   doctor-ui:
+    # build:
+    #   context: ./
+    #   dockerfile: deploy/Dockerfile
+    #   target: dev
     image: node:20-alpine
-    restart: always
     working_dir: /app
+    restart: always
     command: npm run start:ui
     depends_on:
       doctor-app:
@@ -44,4 +52,4 @@ services:
       interval: 10s
       timeout: 10s
       retries: 3
-      start_period: 5s
+      start_period: 10s
