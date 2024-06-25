@@ -14,6 +14,7 @@ import {
   signInWithPopup,
   appleProvider,
 } from '../../firebaseConfig';
+import axios from 'axios';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -116,7 +117,7 @@ const Signup = () => {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
 
-      console.log("");
+      console.log('');
 
       setGoogleToken(token);
       alert('Success: Google sign-in successful');
