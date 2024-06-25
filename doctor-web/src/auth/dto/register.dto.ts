@@ -17,8 +17,5 @@ export class RegisterDto {
   token?: string;
 
   @ApiProperty({ description: 'Providers type', enum: ['apple', 'google'] })
-  provider?: 'google' | 'apple';
-
-  @ApiProperty({ description: 'Email Verify Key' })
-  isVerified?: boolean;
+  provider?: 'google' | 'apple' | false;
 }

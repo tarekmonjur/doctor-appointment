@@ -10,6 +10,48 @@ export class AuthService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
   /**
+   * VERIFY PROVIDER TOKEN
+   * @param token
+   * @param type
+   * @returns
+   */
+  private async verifyProviderToken(
+    token: string,
+    type: 'google' | 'apple' | false,
+  ) {
+    const providerUser = await this.firebaseService
+      .getAuth()
+      .verifyIdToken(token);
+
+    if (!providerUser) {
+      return {
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Invalid token',
+        data: null,
+        error: {
+          code: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid token',
+        },
+      };
+    }
+
+    if (type === 'google') {
+      return {
+        uid: providerUser.uid || providerUser.user_id,
+        email: providerUser.email,
+        displayName: providerUser.name || '',
+        photoURL: providerUser.picture || '',
+        emailVerified: providerUser.email_verified,
+      };
+    }
+
+    if (type === 'apple') {
+      console.log('APPLE PROVIDER TOKEN USER - ', providerUser);
+      return providerUser;
+    }
+  }
+
+  /**
    * REGISTRATION METHOD
    * @param param0 { email: String, password: String, googleToken: String }
    */
@@ -19,84 +61,40 @@ export class AuthService {
     password,
     role = 'customer',
     token,
-    isVerified = false,
-    provider,
+    provider = false,
   }: RegisterDto): Promise<IApiResponse<IUnsafeObject>> {
     try {
-      if (token && provider === 'google') {
-        // Verify the Google token
-        const googleUser = await this.firebaseService
-          .getAuth()
-          .verifyIdToken(token);
+      let userRecord: any;
 
-        // Check if the Google user exists in Firebase
-        if (!googleUser) {
-          return {
-            statusCode: HttpStatus.UNAUTHORIZED,
-            message: 'Invalid google token',
-            data: null,
-            error: {
-              code: HttpStatus.UNAUTHORIZED,
-              message: 'Invalid google token',
-            },
-          };
-        }
-
-        // Assigning values..
-        email = googleUser.email;
-        name = googleUser.name;
-        isVerified = true;
+      if (token) {
+        userRecord = await this.verifyProviderToken(token, provider);
       }
 
-      if (token && provider === 'apple') {
-        // Verify the Apple token
-        const appleUser = await this.firebaseService
-          .getAuth()
-          .verifyIdToken(token);
-
-        // Check if the Google user exists in Firebase
-        if (!appleUser) {
-          return {
-            statusCode: HttpStatus.UNAUTHORIZED,
-            message: 'Invalid apple token',
-            data: null,
-            error: {
-              code: HttpStatus.UNAUTHORIZED,
-              message: 'Invalid apple token',
-            },
-          };
-        }
-
-        // Assigning values..
-        email = appleUser.email;
-        name = appleUser.name;
-        isVerified = true;
+      // If user exists, optionally update their profile
+      if (!provider) {
+        userRecord = await this.firebaseService.getAuth().createUser({
+          email,
+          password: password,
+          displayName: name,
+        });
       }
 
-      // Create Firebase user
-      const userRecord = await this.firebaseService.getAuth().createUser({
-        email,
-        password,
-        displayName: name,
-      });
-
-      console.log('USER RECORD -- ', userRecord);
-
-      // Addding user profile to Firestore
+      // Add/update user profile in Firestore
       await this.firebaseService
         .getFirestore()
         .collection('profiles')
         .doc(userRecord.uid)
-        .set({
-          name,
-          email,
-          role: role,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          isVerified:
-            provider !== 'google' && provider !== 'apple'
-              ? userRecord?.emailVerified
-              : isVerified,
-        });
+        .set(
+          {
+            name: !provider ? name : userRecord.displayName,
+            email: !provider ? email : userRecord.email,
+            photoUrl: !provider ? '' : userRecord.photoURL,
+            role: role,
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            isVerified: userRecord.emailVerified,
+          },
+          { merge: true },
+        );
 
       return {
         message: 'User registered successfully!',
@@ -105,6 +103,7 @@ export class AuthService {
           userId: userRecord.uid,
           email: userRecord.email,
           name: userRecord.displayName,
+          emailVerified: userRecord.emailVerified,
           photoUrl: userRecord.photoURL,
           creationTime: userRecord.metadata?.creationTime,
           lastSignInTime: userRecord.metadata?.lastSignInTime,
@@ -113,7 +112,6 @@ export class AuthService {
       };
     } catch (error) {
       const firebaseError = error as FirebaseAuthError;
-      // Handling Specific Firebase Auth errors..
       if (firebaseError.code) {
         switch (firebaseError.code) {
           case 'auth/email-already-exists':
@@ -136,7 +134,6 @@ export class AuthService {
                 message: 'Password is too weak',
               },
             };
-          // Add cases for other relevant Firebase Auth errors
           default:
             return {
               statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
@@ -148,6 +145,16 @@ export class AuthService {
               },
             };
         }
+      } else {
+        return {
+          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An unexpected error occurred',
+          data: null,
+          error: {
+            code: HttpStatus.INTERNAL_SERVER_ERROR,
+            message: 'An unexpected error occurred',
+          },
+        };
       }
     }
   }
