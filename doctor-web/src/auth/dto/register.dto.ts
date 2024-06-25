@@ -10,9 +10,15 @@ export class RegisterDto {
   @ApiProperty({ description: 'Password of the user' })
   password: string;
 
-  @ApiProperty({ description: "User's role", enum: ['doctor', 'patient'] })
-  role: 'admin' | 'doctor' | 'patient';
+  @ApiProperty({ description: "User's role", enum: ['doctor', 'customer'] })
+  role: 'admin' | 'doctor' | 'customer';
 
   @ApiProperty({ description: 'Google Authentication Token' })
-  token: string;
+  token?: string;
+
+  @ApiProperty({ description: 'Providers type', enum: ['apple', 'google'] })
+  provider?: 'google' | 'apple';
+
+  @ApiProperty({ description: 'Email Verify Key' })
+  isVerified?: boolean;
 }
