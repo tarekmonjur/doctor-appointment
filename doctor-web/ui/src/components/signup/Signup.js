@@ -13,6 +13,7 @@ import {
   signInWithPopup,
   appleProvider,
 } from '../../firebaseConfig';
+import axios from 'axios';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -37,9 +38,23 @@ const Signup = () => {
       const token = await result.user.getIdToken();
 
       setGoogleToken(token);
-      console.log('RESULT - ', result);
-      console.log('RESULT USER - ', result?.user);
-      console.log('TOKEN USER - ', token);
+      // console.log('RESULT - ', result);
+      // console.log('RESULT USER - ', result?.user);
+      // console.log('TOKEN USER - ', token);
+
+      // DEMO API CALLS FOR CHECKING BACKEND AUTH REGISTER FLOW..
+      (async () => {
+        const response = await axios.post(
+          `http://localhost:3000/api/auth/register`,
+          {
+            token: token,
+            role: 'doctor',
+            provider: 'google',
+          },
+        );
+
+        console.log('RESPONSE --  ', response);
+      })();
 
       // setName(result.user.displayName);
       // setEmail(result.user.email);
