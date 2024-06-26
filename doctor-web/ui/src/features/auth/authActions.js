@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
-const backendURL = 'https://auth.payhero.co.ke/';
+const backendURL = 'http://localhost:3001';
+// http://localhost:3000/api/v1
 
 export const userLogin = createAsyncThunk(
   'auth/login',
@@ -34,7 +35,7 @@ export const userLogin = createAsyncThunk(
 
 export const registerUser = createAsyncThunk(
   'user/register',
-  async ({ firstName, email, password }, { rejectWithValue }) => {
+  async ({ name, email, password, role }, { rejectWithValue }) => {
     try {
       const config = {
         headers: {
@@ -43,8 +44,8 @@ export const registerUser = createAsyncThunk(
       };
 
       await axios.post(
-        `${backendURL}api/user/register`,
-        { firstName, email, password },
+        `${backendURL}/api/v1/register`,
+        { name, email, password, role },
         config,
       );
     } catch (error) {

@@ -7,7 +7,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch } from 'react-redux';
 import { registerUser } from '../../features/auth/authActions';
-import { auth, googleProvider, signInWithPopup } from '../../firebaseConfig';
+import {
+  auth,
+  googleProvider,
+  signInWithPopup,
+  appleProvider,
+} from '../../firebaseConfig';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -23,7 +28,7 @@ const Signup = () => {
     e.preventDefault();
 
     console.log(user);
-    dispatch(registerUser(user));
+    dispatch(registerUser({ ...user, role }));
   };
 
   const handleGoogleSignIn = async () => {
@@ -44,6 +49,17 @@ const Signup = () => {
       alert('Google sign-in failed');
       console.error(error);
     }
+  };
+
+  const AppleSignIn = () => {
+    const signInWithApple = async () => {
+      try {
+        const result = await signInWithPopup(auth, appleProvider);
+        console.log(result.user); // User is signed in
+      } catch (error) {
+        console.error(error); // Handle errors here
+      }
+    };
   };
 
   return (
@@ -109,7 +125,7 @@ const Signup = () => {
                 >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
-                <button className="btn btn-light">
+                <button className="btn btn-light" onClick={AppleSignIn}>
                   <FontAwesomeIcon icon={faApple} />
                 </button>
               </div>

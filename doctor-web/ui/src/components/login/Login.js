@@ -8,6 +8,7 @@ import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { auth, googleProvider, signInWithPopup } from '../../firebaseConfig';
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -17,9 +18,32 @@ const Login = () => {
     password: '',
   });
 
+  const [role, setRole] = useState('doctor');
+  const [googleToken, setGoogleToken] = useState(null);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(userLogin(user));
+    dispatch(userLogin(user, role));
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const token = await result.user.getIdToken();
+
+      setGoogleToken(token);
+      console.log('RESULT - ', result);
+      console.log('RESULT USER - ', result?.user);
+      console.log('TOKEN USER - ', token);
+
+      // setName(result.user.displayName);
+      // setEmail(result.user.email);
+
+      alert('Success: Google sign-in successful');
+    } catch (error) {
+      alert('Google sign-in failed');
+      console.error(error);
+    }
   };
 
   return (
@@ -75,7 +99,10 @@ const Login = () => {
                 </span>
               </div>
               <div className="alternative-login mt-3">
-                <button className="btn btn-light mr-2">
+                <button
+                  className="btn btn-light mr-2"
+                  onClick={handleGoogleSignIn}
+                >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
                 <button className="btn btn-light">
