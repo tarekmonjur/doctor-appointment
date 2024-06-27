@@ -6,7 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 
 async function bootstrap() {
-  console.log(dotenv.config());
+  dotenv.config();
   const app = await NestFactory.create(AppModule, {
     logger: ['log', 'error', 'warn'],
   });

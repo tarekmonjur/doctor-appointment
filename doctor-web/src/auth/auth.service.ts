@@ -2,6 +2,7 @@ import { Injectable, HttpStatus } from '@nestjs/common';
 import { FirebaseService } from '../firebase/firebase.service';
 import * as admin from 'firebase-admin';
 import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
 import { IApiResponse, IUnsafeObject } from '@common/types';
 import { FirebaseAuthError } from 'firebase-admin/lib/utils/error';
 
@@ -53,7 +54,7 @@ export class AuthService {
 
   /**
    * REGISTRATION METHOD
-   * @param param0 { email: String, password: String, googleToken: String }
+   * @param param0 { name: string, email: String, password: String, role: string, token: String, provider: String }
    */
   async register({
     name,
@@ -156,6 +157,101 @@ export class AuthService {
           },
         };
       }
+    }
+  }
+
+  /**
+   * LOGIN METHOD
+   * @param param0 { email: String, token: String, provider: String }
+   */
+  async login({
+    email,
+    token,
+    role = 'customer',
+    provider = false,
+  }: LoginDto): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      let userRecord: any;
+
+      if (token && provider) {
+        userRecord = await this.verifyProviderToken(token, provider);
+
+        // Check if user exists..
+        const user = await this.firebaseService
+          .getAuth()
+          .getUser(userRecord.uid);
+
+        if (!user) {
+          // Automatically register user if they don't exist..
+          await this.register({
+            name: userRecord.displayName,
+            email: userRecord.email,
+            password: '',
+            token: token,
+            role: role,
+            provider: provider,
+          });
+        }
+
+        // Re-fetch the user record after registration..
+        userRecord = await this.firebaseService
+          .getAuth()
+          .getUser(userRecord.uid);
+      } else {
+        // The client should handle login with email/password..
+        // We can also verify our user with token which is provided from client..
+        const user = await this.firebaseService.getAuth().getUserByEmail(email);
+
+        if (!user) {
+          return {
+            statusCode: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid credentials',
+            data: null,
+            error: {
+              code: HttpStatus.UNAUTHORIZED,
+              message: 'Invalid credentials',
+            },
+          };
+        }
+
+        userRecord = user;
+      }
+
+      return {
+        message: 'User logged in successfully',
+        statusCode: HttpStatus.OK,
+        data: {
+          userId: userRecord.uid,
+          email: userRecord.email,
+          name: userRecord.displayName,
+          emailVerified: userRecord.emailVerified,
+          photoUrl: userRecord.photoURL,
+        },
+      };
+    } catch (error) {
+      const firebaseError = error as FirebaseAuthError;
+
+      if (firebaseError.code === 'auth/user-not-found') {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid credentials',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid credentials',
+          },
+        };
+      }
+
+      return {
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: 'An unexpected error occurred',
+        data: null,
+        error: {
+          code: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An unexpected error occurred',
+        },
+      };
     }
   }
 }
