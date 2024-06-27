@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './Login.css';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { userLogin } from '../../features/auth/authActions';
+// import { userLogin } from '../../features/auth/authActions';
 
 import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -23,7 +23,7 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(userLogin(user, role));
+    // dispatch(userLogin(user, role));
   };
 
   const handleGoogleSignIn = async () => {

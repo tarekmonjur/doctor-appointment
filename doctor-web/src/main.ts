@@ -3,17 +3,26 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from '@app/app.module';
 import { VersioningType } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as dotenv from 'dotenv'
 
 async function bootstrap() {
+  console.log(dotenv.config())
   const app = await NestFactory.create(AppModule, {
     logger: ['log', 'error', 'warn'],
   });
-  app.enableCors();
+  app.enableCors({
+    origin: ['http://localhost:3001/*'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
+    allowedHeaders: 'Content-Type, Authorization', 
+  });
   app.setGlobalPrefix('api', { exclude: ['/health/(.*)', '/api/docs/(.*)'] });
   app.enableVersioning({
     type: VersioningType.URI,
     prefix: 'v',
   });
+  
 
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
   if (process.env.NODE_ENV === 'production') {
@@ -44,6 +53,8 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
+  console.log(config);
+  
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),
