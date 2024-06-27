@@ -53,7 +53,6 @@ async function bootstrap() {
 
   const config = app.get(ConfigService);
   console.log(config);
-
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),
