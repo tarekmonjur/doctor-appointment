@@ -50,6 +50,8 @@ export class AuthService {
       console.log('APPLE PROVIDER TOKEN USER - ', providerUser);
       return providerUser;
     }
+
+    return providerUser;
   }
 
   /**
@@ -165,7 +167,6 @@ export class AuthService {
    * @param param0 { email: String, token: String, provider: String }
    */
   async login({
-    email,
     token,
     role = 'customer',
     provider = false,
@@ -200,7 +201,11 @@ export class AuthService {
       } else {
         // The client should handle login with email/password..
         // We can also verify our user with token which is provided from client..
-        const user = await this.firebaseService.getAuth().getUserByEmail(email);
+        // const user = await this.firebaseService.getAuth().getUserByEmail(email);
+        const decodedToken = await this.verifyProviderToken(token, false);
+        const user = await this.firebaseService
+          .getAuth()
+          .getUser(decodedToken.uid);
 
         if (!user) {
           return {

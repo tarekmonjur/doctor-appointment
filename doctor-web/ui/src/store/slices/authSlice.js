@@ -33,6 +33,39 @@ const authSignup = (payload) => async (dispatch) => {
   }
 };
 
+
+// Async action for login
+const authLogin = (payload) => async (dispatch) => {
+  dispatch(authLoginRequest());
+  try {
+    const response = await apiClient.request({
+      method: 'post',
+      url: 'api/auth/login',
+      data: payload,
+    });
+    dispatch(authLoginSuccess(response.data));
+  } catch (error) {
+    // Enhanced error logging
+    if (error.response) {
+      // Server responded with a status other than 2xx
+      console.error(
+        'Server responded with an error:',
+        error.response.status,
+        error.response.data,
+      );
+      dispatch(authLoginFailure(error.response.data));
+    } else if (error.request) {
+      // Request was made but no response received
+      console.error('No response received:', error.request);
+      dispatch(authLoginFailure('No response received from server.'));
+    } else {
+      // Something happened in setting up the request
+      console.error('Error setting up request:', error.message);
+      dispatch(authLoginFailure(error.message));
+    }
+  }
+};
+
 // Initial state
 const initialState = {
   loading: false,
@@ -59,16 +92,30 @@ const AuthSlice = createSlice({
       state.user = null;
       state.error = action.payload;
     },
+    authLoginRequest: (state) => {
+      state.loading = true;
+      state.error = null;
+    },
+    authLoginSuccess: (state, action) => {
+      state.loading = false;
+      state.user = action.payload;
+      state.error = null;
+    },
+    authLoginFailure: (state, action) => {
+      state.loading = false;
+      state.user = null;
+      state.error = action.payload;
+    },
   },
 });
 
 // Export actions and reducer
-export const { authSignupRequest, authSignupSuccess, authSignupFailure } =
+export const { authSignupRequest, authSignupSuccess, authSignupFailure, authLoginRequest, authLoginSuccess, authLoginFailure } =
   AuthSlice.actions;
 export default AuthSlice.reducer;
 
 // Export the async action
-export { authSignup };
+export { authSignup, authLogin };
 
 // store/slices/authSlice.js
 

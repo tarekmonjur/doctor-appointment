@@ -1,9 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class LoginDto {
-  @ApiProperty({ description: 'Email of the user' })
-  email: string;
-
   @ApiProperty({ description: 'Google Authentication Token' })
   token?: string;
 

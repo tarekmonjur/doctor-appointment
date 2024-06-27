@@ -15,7 +15,6 @@ const DEFAULT_TIMEOUT = 30_000;
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: DEFAULT_TIMEOUT,
-  withCredentials: true,
   timeoutErrorMessage:
     'Server took too long to respond. Please try again later.',
   headers: {

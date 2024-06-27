@@ -22,7 +22,7 @@ const Signup = () => {
     email: '',
     password: '',
   });
-  const [role, setRole] = useState('doctor');
+  const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
   const [formValidation, setFormValidation] = useState({
@@ -62,6 +62,7 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { valid, errors } = handleValidation();
+
     if (!valid) {
       setFormValidation({
         ...formValidation,
@@ -114,6 +115,8 @@ const Signup = () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
+
+      console.log("");
 
       setGoogleToken(token);
       alert('Success: Google sign-in successful');
