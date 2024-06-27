@@ -125,7 +125,6 @@ const Signup = () => {
       const message = error?.status === 429 ? error.message : '';
       const errorMsg = message ? `${message}, ${error.error}` : error.error;
       console.log('Signup failed: ', error);
-
       setFormValidation({
         ...formValidation,
         errors: {},
