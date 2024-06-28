@@ -1,5 +1,11 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  OAuthProvider,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
 
 console.log('PROCESSS -- ', process.env);
 
@@ -16,5 +22,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
+const appleProvider = new OAuthProvider('apple.com');
 
-export { auth, googleProvider, signInWithPopup };
+export { signInWithPopup, auth, googleProvider, appleProvider, signInWithEmailAndPassword };

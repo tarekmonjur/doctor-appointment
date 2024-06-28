@@ -1,25 +1,134 @@
 import React, { useState } from 'react';
 import './Login.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { userLogin } from '../../features/auth/authActions';
-
+// import { userLogin } from '../../features/auth/authActions';
 import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { auth, googleProvider, signInWithPopup, signInWithEmailAndPassword } from '../../firebaseConfig';
+import { unwrapResult } from '@reduxjs/toolkit';
+import { authLogin } from '../../store/slices/authSlice';
 
 const Login = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const [user, setUser] = useState({
     userName: '',
     password: '',
   });
+  const [formValidation, setFormValidation] = useState({
+    errors: {},
+    message: '',
+    loading: false,
+    valid: true,
+  });
 
-  const handleSubmit = (e) => {
+  const [role] = useState('doctor');
+  const [googleToken, setGoogleToken] = useState(null);
+
+  const handleValidation = () => {
+    const errors = {};
+    let valid = true;
+
+    if (!user.userName.trim()) {
+      errors.name = 'Name is required';
+      valid = false;
+    }
+    // if (!user.email.trim()) {
+    //   errors.email = 'Email is required';
+    //   valid = false;
+    // }
+    if (!user.password.trim()) {
+      errors.password = 'Password is required';
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    dispatch(userLogin(user));
+    // dispatch(userLogin(user, role));
+    const { valid, errors } = handleValidation();
+
+    if (!valid) {
+      setFormValidation({
+        ...formValidation,
+        errors,
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: '',
+        loading: true,
+      });
+
+      const userCredential = await signInWithEmailAndPassword(auth, user.userName, user.password);
+      const idToken = await userCredential.user.getIdToken();
+
+      const response = unwrapResult(
+        await dispatch(authLogin({ token: idToken, role })),
+      );
+      console.log("REPONSE - ", response);
+      if (
+        response.statusCode === 200
+      ) {
+        setFormValidation({
+          ...formValidation,
+          errors: {},
+          message: '',
+          loading: false,
+        });
+        console.log('response -- ', response);
+        // Clear the Forms & Redirect to the profile page..
+        // history.push('/profile');
+        setUser({
+          userName: '',
+          password: '',
+        });
+        navigate('/profile');
+      }
+    } catch (err) {
+      const error = err;
+      const message = error?.status === 429 ? error.message : '';
+      const errorMsg = message ? `${message}, ${error.error}` : error.error;
+      console.log('Signup failed: ', error);
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: errorMsg ?? 'Login failed',
+        loading: false,
+      });
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const token = await result.user.getIdToken();
+
+      setGoogleToken(token);
+      console.log('RESULT - ', result);
+      console.log('RESULT USER - ', result?.user);
+      console.log('TOKEN USER - ', token);
+
+      // setName(result.user.displayName);
+      // setEmail(result.user.email);
+
+      alert('Success: Google sign-in successful');
+    } catch (error) {
+      alert('Google sign-in failed');
+      console.error(error);
+    }
   };
 
   return (
@@ -47,6 +156,11 @@ const Login = () => {
                       setUser({ ...user, userName: e.target.value })
                     }
                   />
+                  {formValidation.errors.email && (
+                    <small className="text-danger">
+                      {formValidation.errors.email}
+                    </small>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="password">Password</label>
@@ -59,6 +173,11 @@ const Login = () => {
                       setUser({ ...user, password: e.target.value })
                     }
                   />
+                  {formValidation.errors.email && (
+                    <small className="text-danger">
+                      {formValidation.errors.email}
+                    </small>
+                  )}
                 </div>
                 <div className="form-group">
                   <a href="#forgot-password" className="forgot-password">
@@ -75,7 +194,10 @@ const Login = () => {
                 </span>
               </div>
               <div className="alternative-login mt-3">
-                <button className="btn btn-light mr-2">
+                <button
+                  className="btn btn-light mr-2"
+                  onClick={handleGoogleSignIn}
+                >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
                 <button className="btn btn-light">
