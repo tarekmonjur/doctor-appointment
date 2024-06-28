@@ -7,7 +7,12 @@ import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { auth, googleProvider, signInWithPopup, signInWithEmailAndPassword } from '../../firebaseConfig';
+import {
+  auth,
+  googleProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+} from '../../firebaseConfig';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { authLogin } from '../../store/slices/authSlice';
 
@@ -72,16 +77,18 @@ const Login = () => {
         loading: true,
       });
 
-      const userCredential = await signInWithEmailAndPassword(auth, user.userName, user.password);
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        user.userName,
+        user.password,
+      );
       const idToken = await userCredential.user.getIdToken();
 
       const response = unwrapResult(
         await dispatch(authLogin({ token: idToken, role })),
       );
-      console.log("REPONSE - ", response);
-      if (
-        response.statusCode === 200
-      ) {
+      console.log('REPONSE - ', response);
+      if (response.statusCode === 200) {
         setFormValidation({
           ...formValidation,
           errors: {},
@@ -152,9 +159,7 @@ const Login = () => {
                     className="form-control"
                     id="username"
                     name="username"
-                    onChange={(e) =>
-                      setUser({ ...user, userName: e.target.value })
-                    }
+                    onChange={(e) => handleChange('username', e)}
                   />
                   {formValidation.errors.email && (
                     <small className="text-danger">
@@ -169,9 +174,7 @@ const Login = () => {
                     className="form-control"
                     id="password"
                     name="password"
-                    onChange={(e) =>
-                      setUser({ ...user, password: e.target.value })
-                    }
+                    onChange={(e) => handleChange('password', e)}
                   />
                   {formValidation.errors.email && (
                     <small className="text-danger">

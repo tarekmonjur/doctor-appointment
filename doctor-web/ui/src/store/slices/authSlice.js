@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import apiClient from '../api/api'; // adjust the path as necessary
 
 // Async action for signup
@@ -32,7 +32,6 @@ const authSignup = (payload) => async (dispatch) => {
     }
   }
 };
-
 
 // Async action for login
 const authLogin = (payload) => async (dispatch) => {
@@ -110,60 +109,15 @@ const AuthSlice = createSlice({
 });
 
 // Export actions and reducer
-export const { authSignupRequest, authSignupSuccess, authSignupFailure, authLoginRequest, authLoginSuccess, authLoginFailure } =
-  AuthSlice.actions;
+export const {
+  authSignupRequest,
+  authSignupSuccess,
+  authSignupFailure,
+  authLoginRequest,
+  authLoginSuccess,
+  authLoginFailure,
+} = AuthSlice.actions;
 export default AuthSlice.reducer;
 
 // Export the async action
 export { authSignup, authLogin };
-
-// store/slices/authSlice.js
-
-// import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-// import axios from 'axios';
-
-// export const authSignup = createAsyncThunk(
-//   'auth/signup',
-//   async (userData, { rejectWithValue }) => {
-//     try {
-//       const response = await axios.post('/api/auth/register', userData);
-//       return response.data;
-//     } catch (error) {
-//       return rejectWithValue(error.response.data);
-//     }
-//   },
-// );
-
-// const AuthSlice = createSlice({
-//   name: 'auth',
-//   initialState: {
-//     user: null,
-//     loading: false,
-//     error: null,
-//   },
-//   reducers: {},
-//   extraReducers: (builder) => {
-//     builder
-//       .addCase(authSignup.pending, (state) => {
-//         state.loading = true;
-//         state.error = null;
-//       })
-//       .addCase(authSignup.fulfilled, (state, action) => {
-//         state.loading = false;
-//         state.user = action.payload;
-//       })
-//       .addCase(authSignup.rejected, (state, action) => {
-//         state.loading = false;
-//         state.error = action.payload;
-//       });
-//   },
-// });
-
-// // export default authSlice.reducer;
-
-// // Export actions
-// export const { authSignupRequest, authSignupSuccess, authSignupFailure } =
-//   AuthSlice.actions;
-
-// // Export reducer
-// export default AuthSlice.reducer;
