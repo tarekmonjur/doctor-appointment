@@ -33,7 +33,6 @@ const authSignup = (payload) => async (dispatch) => {
   }
 };
 
-// Async action for login
 const authLogin = (payload) => async (dispatch) => {
   dispatch(authLoginRequest());
   try {
