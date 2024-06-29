@@ -179,27 +179,39 @@ export const authLogin = createAsyncThunk(
   },
 );
 
-// Async action for logout
 export const authLogout = createAsyncThunk(
   'auth/logout',
-  async ({ rejectWithValue }) => {
+  async (_, thunkAPI) => {
     try {
+      const state = thunkAPI.getState();
+      const authSlice = state.authSlice;
+      const session_id = authSlice.user ? authSlice.user.session_id : null;
+      const accessToken = authSlice.user ? authSlice.user.access_token : '';
+      const provider = authSlice.user ? authSlice.user.provider : null;
+
       const response = await apiClient.request({
-        method: 'get',
-        url: 'api/user/logout',
+        method: 'post',
+        url: 'api/auth/logout',
+        params: { session_id },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
       });
+
+      // Handle logout specific to Google provider
+      // if (provider === 'GOOGLE') {
+      //   try {
+      //     await GoogleSignin.revokeAccess();
+      //     await GoogleSignin.signOut();
+      //   } catch (error) {
+      //     console.log('Google signOut Failed');
+      //   }
+      // }
+
       return response.data;
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
-      } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
-      }
+      console.log('Failed to logout:', error);
+      return thunkAPI.rejectWithValue(error);
     }
   },
 );

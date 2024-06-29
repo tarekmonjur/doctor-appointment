@@ -128,7 +128,10 @@ const Login = () => {
         });
 
         if (response?.data?.idToken) {
-          const singInToken = await signInWithCustomToken(auth, response?.data?.idToken);
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
           if (singInToken?.user) {
             // Store Token for Local storage..
             localStorage.setItem('accessToken', singInToken?.user?.accessToken);
@@ -156,7 +159,8 @@ const Login = () => {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
 
-      // setGoogleToken(token);
+      setGoogleToken(token);
+      navigate('/login');
       console.log('RESULT - ', result);
       console.log('RESULT USER - ', result?.user);
       console.log('TOKEN USER - ', token);
