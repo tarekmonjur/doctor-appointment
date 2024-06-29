@@ -10,12 +10,12 @@ import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { authSignup } from '../../store/slices/authSlice';
-
 import {
   auth,
   googleProvider,
   signInWithPopup,
   appleProvider,
+  signInWithCustomToken,
 } from '../../firebaseConfig';
 import axios from 'axios';
 
@@ -139,7 +139,6 @@ const Signup = () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
-
       setGoogleToken(token);
       alert('Success: Google sign-in successful');
     } catch (error) {

@@ -43,7 +43,7 @@ const Login = () => {
   });
 
   const [role] = useState('doctor');
-  const [googleToken, setGoogleToken] = useState(null);
+  // const [googleToken, setGoogleToken] = useState(null);
 
   const notify = (message) => toast(message);
 
@@ -148,7 +148,7 @@ const Login = () => {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
 
-      setGoogleToken(token);
+      // setGoogleToken(token);
       console.log('RESULT - ', result);
       console.log('RESULT USER - ', result?.user);
       console.log('TOKEN USER - ', token);

@@ -55,6 +55,27 @@ export class AuthService {
   }
 
   /**
+   * GENERATE TOKEN FOR USER
+   * @param uid
+   * @returns
+   */
+  private async generateToken(uid: string): Promise<string> {
+    return await this.firebaseService.getAuth().createCustomToken(uid);
+  }
+
+  /**
+   * THE ROLE CHECKER METHOD
+   * @param role
+   * @returns
+   */
+  private roleChecker(role: string): boolean {
+    if (role !== 'doctor' && role !== 'customer' && role !== 'admin') {
+      return false;
+    }
+    return true;
+  }
+
+  /**
    * REGISTRATION METHOD
    * @param param0 { name: string, email: String, password: String, role: string, token: String, provider: String }
    */
@@ -69,6 +90,21 @@ export class AuthService {
     try {
       let userRecord: any;
 
+      // Role checked..
+      const validRole = this.roleChecker(role);
+
+      if (validRole === false) {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid Role',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid Role',
+          },
+        };
+      }
+
       if (token) {
         userRecord = await this.verifyProviderToken(token, provider);
       }
@@ -81,6 +117,8 @@ export class AuthService {
           displayName: name,
         });
       }
+
+      console.log('user record - ', userRecord);
 
       // Add/update user profile in Firestore
       await this.firebaseService
@@ -95,9 +133,15 @@ export class AuthService {
             role: role,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             isVerified: userRecord.emailVerified,
+            bio: '',
+            experience: 0,
+            expertise_list: [],
           },
           { merge: true },
         );
+
+      // Generate a new id token..
+      const idToken = await this.generateToken(userRecord.uid);
 
       return {
         message: 'User registered successfully!',
@@ -111,6 +155,7 @@ export class AuthService {
           creationTime: userRecord.metadata?.creationTime,
           lastSignInTime: userRecord.metadata?.lastSignInTime,
           lastRefreshTime: userRecord.metadata?.lastRefreshTime,
+          idToken,
         },
       };
     } catch (error) {
@@ -174,6 +219,21 @@ export class AuthService {
     try {
       let userRecord: any;
 
+      // Role checked..
+      const validRole = this.roleChecker(role);
+
+      if (validRole === false) {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid Role',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid Role',
+          },
+        };
+      }
+
       if (token && provider) {
         userRecord = await this.verifyProviderToken(token, provider);
 
@@ -222,6 +282,9 @@ export class AuthService {
         userRecord = user;
       }
 
+      // Generate a new id token..
+      const idToken = await this.generateToken(userRecord.uid);
+
       return {
         message: 'User logged in successfully',
         statusCode: HttpStatus.OK,
@@ -231,6 +294,7 @@ export class AuthService {
           name: userRecord.displayName,
           emailVerified: userRecord.emailVerified,
           photoUrl: userRecord.photoURL,
+          idToken,
         },
       };
     } catch (error) {

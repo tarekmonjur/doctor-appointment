@@ -22,8 +22,6 @@ export class FirebaseService {
     };
     // console.log(firebaseConfig);
     // console.log(process.env);
-    
-    
 
     this.admin = admin.initializeApp({
       credential: admin.credential.cert(firebaseConfig as admin.ServiceAccount),
