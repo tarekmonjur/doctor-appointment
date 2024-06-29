@@ -179,6 +179,31 @@ export const authLogin = createAsyncThunk(
   },
 );
 
+// Async action for logout
+export const authLogout = createAsyncThunk(
+  'auth/logout',
+  async ({ rejectWithValue }) => {
+    try {
+      const response = await apiClient.request({
+        method: 'get',
+        url: 'api/user/logout',
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response) {
+        // Server responded with a status other than 2xx
+        return rejectWithValue(error.response.data);
+      } else if (error.request) {
+        // Request was made but no response received
+        return rejectWithValue('No response received from server.');
+      } else {
+        // Something happened in setting up the request
+        return rejectWithValue(error.message);
+      }
+    }
+  },
+);
+
 // Initial state
 const initialState = {
   loading: false,
@@ -220,6 +245,26 @@ const AuthSlice = createSlice({
         state.isAuthenticated = true;
       })
       .addCase(authLogin.rejected, (state, action) => {
+        state.loading = false;
+        state.user = null;
+        state.error = action.payload;
+      })
+      .addCase(authLogout.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(authLogout.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+        state.isAuthenticated = false;
+        // Delete the token..
+        const accessToken = localStorage.getItem('accessToken');
+        if (accessToken) {
+          localStorage.removeItem('accessToken');
+        }
+      })
+      .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
         state.user = null;
         state.error = action.payload;

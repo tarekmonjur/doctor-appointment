@@ -14,6 +14,7 @@ import {
   googleProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
 } from '../../firebaseConfig';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { authLogin } from '../../store/slices/authSlice';
@@ -107,7 +108,6 @@ const Login = () => {
       const response = unwrapResult(
         await dispatch(authLogin({ token: idToken, role })),
       );
-      console.log('REPONSE - ', response);
       if (response.statusCode === 200) {
         setFormValidation({
           ...formValidation,
@@ -119,14 +119,22 @@ const Login = () => {
         notify(response.message);
 
         // navigate('/profile');
-        console.log('response -- ', response);
+        // console.log('response -- ', response);
         // Clear the Forms & Redirect to the profile page..
         // history.push('/profile');
         setUser({
           email: '',
           password: '',
         });
-        navigate('/profile');
+
+        if (response?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(auth, response?.data?.idToken);
+          if (singInToken?.user) {
+            // Store Token for Local storage..
+            localStorage.setItem('accessToken', singInToken?.user?.accessToken);
+            navigate('/profile');
+          }
+        }
       }
     } catch (err) {
       const error = err;

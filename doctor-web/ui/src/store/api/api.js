@@ -24,6 +24,10 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
+  const accessToken = localStorage.getItem('accessToken');
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
   const abortController = new AbortController();
   setTimeout(() => abortController.abort(), DEFAULT_TIMEOUT + 5000);
   config.signal = abortController.signal;

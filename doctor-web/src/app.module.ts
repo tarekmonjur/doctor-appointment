@@ -21,6 +21,7 @@ import { AuthMiddleware } from './auth/middleware/auth.middleware';
 import { RolesGuard } from './auth/guard/roles.guard';
 import { FirebaseModule } from './firebase/firebase.module';
 import { ProfileModule } from './profile/profile.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { ProfileModule } from './profile/profile.module';
     AuthModule,
     FirebaseModule,
     ProfileModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [

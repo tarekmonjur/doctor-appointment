@@ -46,9 +46,34 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import { Navbar, Nav } from 'react-bootstrap';
 import './NavBar.css';
 import { useSelector } from 'react-redux';
+import axios from 'axios';
+// import { unwrapResult } from '@reduxjs/toolkit';
+// import { authLogout } from '../../store/slices/authSlice';
 
 const NavBar = () => {
+  // const dispatch = useDispatch();
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const handleLogout = async() => {
+    // const response = unwrapResult(
+    //   await dispatch(authLogout()),
+    // );
+
+    const accessToken = localStorage.getItem('accessToken');
+
+    if (accessToken) {
+      const response = await axios.get('http://localhost:3000/user/logout', {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+        },
+      });
+  
+      console.log('response -- ', response);
+      
+    }
+  };
 
   return (
     <Navbar expand="lg">
@@ -78,7 +103,7 @@ const NavBar = () => {
             </>
           )}
           {isAuthenticated && (
-            <Nav.Link as={Link} to="/logout">
+            <Nav.Link as={Link} onClick={handleLogout}>
               Logout
             </Nav.Link>
           )}
