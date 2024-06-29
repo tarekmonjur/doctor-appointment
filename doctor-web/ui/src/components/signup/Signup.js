@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import './Signup.css';
 import signupBackground from '../../assets/images/doc_image.jpg'; // Ensure the image exists
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { authSignup } from '../../store/slices/authSlice';
+
 import {
   auth,
   googleProvider,
@@ -23,6 +26,15 @@ const Signup = () => {
     email: '',
     password: '',
   });
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const navigate = useNavigate;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/profile');
+    }
+  }, [isAuthenticated, navigate]);
+
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
@@ -60,6 +72,8 @@ const Signup = () => {
     return { valid, errors };
   };
 
+  const notify = (message) => toast(message);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { valid, errors } = handleValidation();
@@ -96,13 +110,22 @@ const Signup = () => {
           message: '',
           loading: false,
         });
+        notify(response.message);
+        setUser({
+          name: '',
+          email: '',
+          password: '',
+        });
+        navigate('/profile');
       }
+
       console.log('response', response);
     } catch (err) {
       const error = err;
       const message = error?.status === 429 ? error.message : '';
       const errorMsg = message ? `${message}, ${error.error}` : error.error;
       console.log('Signup failed: ', error);
+
       setFormValidation({
         ...formValidation,
         errors: {},
@@ -116,8 +139,6 @@ const Signup = () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
-
-      console.log('');
 
       setGoogleToken(token);
       alert('Success: Google sign-in successful');
@@ -148,6 +169,7 @@ const Signup = () => {
           </div>
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="signup-form">
+              <ToastContainer />
               <h1 className="text-center">Signup</h1>
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
@@ -195,8 +217,12 @@ const Signup = () => {
                     </small>
                   )}
                 </div>
-                <button type="submit" className="btn btn-primary w-100">
-                  Signup
+                <button
+                  disabled={formValidation.loading}
+                  type="submit"
+                  className="btn btn-primary w-100"
+                >
+                  {!formValidation.loading ? 'Signup' : 'Loading...'}
                 </button>
               </form>
               <div className="text-center mt-3">

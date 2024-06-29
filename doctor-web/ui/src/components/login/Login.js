@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './Login.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-// import { userLogin } from '../../features/auth/authActions';
+import { useDispatch, useSelector } from 'react-redux';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 import loginBackground from '../../assets/images/doc_image.jpg';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
@@ -21,9 +23,18 @@ const Login = () => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState({
-    userName: '',
+    email: '',
     password: '',
   });
+
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/profile');
+    }
+  }, [isAuthenticated, navigate]);
+
   const [formValidation, setFormValidation] = useState({
     errors: {},
     message: '',
@@ -34,12 +45,14 @@ const Login = () => {
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
+  const notify = (message) => toast(message);
+
   const handleValidation = () => {
     const errors = {};
     let valid = true;
 
-    if (!user.userName.trim()) {
-      errors.name = 'Name is required';
+    if (!user.email.trim()) {
+      errors.email = 'email is required';
       valid = false;
     }
     // if (!user.email.trim()) {
@@ -52,6 +65,13 @@ const Login = () => {
     }
 
     return { valid, errors };
+  };
+
+  const handleChange = (field, event) => {
+    setUser({
+      ...user,
+      [field]: event.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -79,7 +99,7 @@ const Login = () => {
 
       const userCredential = await signInWithEmailAndPassword(
         auth,
-        user.userName,
+        user.email,
         user.password,
       );
       const idToken = await userCredential.user.getIdToken();
@@ -95,11 +115,15 @@ const Login = () => {
           message: '',
           loading: false,
         });
+
+        notify(response.message);
+
+        // navigate('/profile');
         console.log('response -- ', response);
         // Clear the Forms & Redirect to the profile page..
         // history.push('/profile');
         setUser({
-          userName: '',
+          email: '',
           password: '',
         });
         navigate('/profile');
@@ -115,6 +139,7 @@ const Login = () => {
         message: errorMsg ?? 'Login failed',
         loading: false,
       });
+      notify('login Failed');
     }
   };
 
@@ -131,9 +156,9 @@ const Login = () => {
       // setName(result.user.displayName);
       // setEmail(result.user.email);
 
-      alert('Success: Google sign-in successful');
+      notify('Success: Google sign-in successful');
     } catch (error) {
-      alert('Google sign-in failed');
+      notify('Google sign-in failed');
       console.error(error);
     }
   };
@@ -150,16 +175,17 @@ const Login = () => {
           </div>
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="login-form">
+              <ToastContainer />
               <h1>Welcome Back</h1>
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
-                  <label htmlFor="username">Username</label>
+                  <label htmlFor="username">Email</label>
                   <input
                     type="text"
                     className="form-control"
-                    id="username"
-                    name="username"
-                    onChange={(e) => handleChange('username', e)}
+                    id="email"
+                    name="email"
+                    onChange={(e) => handleChange('email', e)}
                   />
                   {formValidation.errors.email && (
                     <small className="text-danger">
@@ -187,8 +213,12 @@ const Login = () => {
                     Forgot Password?
                   </a>
                 </div>
-                <button type="submit" className="btn custom-btn-block">
-                  Login
+                <button
+                  disabled={formValidation.loading}
+                  type="submit"
+                  className="btn custom-btn-block"
+                >
+                  {!formValidation.loading ? 'Login' : 'Loading...'}
                 </button>
               </form>
               <div className="signup-option mt-3">
