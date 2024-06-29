@@ -9,6 +9,7 @@ import Profile from './components/profile/Profile';
 import Logout from './components/Logout';
 import LoginPage from './components/login/Login';
 import Signup from './components/signup/Signup';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   return (
@@ -17,11 +18,20 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/" element={<Layout />}>
-          <Route path="/availability" element={<Availability />} />
-          <Route path="/bookings" element={<Bookings />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/logout" element={<Logout />} />
-          <Route path="/" element={<Availability />} />
+          <Route
+            path="/availability"
+            element={<ProtectedRoute element={Availability} />}
+          />
+          <Route
+            path="/bookings"
+            element={<ProtectedRoute element={Bookings} />}
+          />
+          <Route
+            path="/profile"
+            element={<ProtectedRoute element={Profile} />}
+          />
+          <Route path="/logout" element={<ProtectedRoute element={Logout} />} />
+          <Route path="/" element={<ProtectedRoute element={Availability} />} />
         </Route>
       </Routes>
     </Router>

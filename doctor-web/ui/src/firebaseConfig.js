@@ -1,7 +1,12 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-
-console.log('PROCESSS -- ', process.env);
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  OAuthProvider,
+  signInWithEmailAndPassword,
+  signInWithCustomToken,
+} from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -16,5 +21,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
+const appleProvider = new OAuthProvider('apple.com');
 
-export { auth, googleProvider, signInWithPopup };
+export { signInWithPopup, auth, googleProvider, appleProvider, signInWithEmailAndPassword, signInWithCustomToken };

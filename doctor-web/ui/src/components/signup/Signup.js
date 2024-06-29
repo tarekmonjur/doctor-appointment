@@ -1,13 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import './Signup.css';
-import signupBackground from '../../assets/images/doc_image.jpg'; // Make sure you have the image
+import signupBackground from '../../assets/images/doc_image.jpg'; // Ensure the image exists
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
-import { useDispatch } from 'react-redux';
-import { registerUser } from '../../features/auth/authActions';
-import { auth, googleProvider, signInWithPopup } from '../../firebaseConfig';
+import { useDispatch, useSelector } from 'react-redux';
+import { unwrapResult } from '@reduxjs/toolkit';
+import { authSignup } from '../../store/slices/authSlice';
+import {
+  auth,
+  googleProvider,
+  signInWithPopup,
+  appleProvider,
+  signInWithCustomToken,
+} from '../../firebaseConfig';
+import axios from 'axios';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -16,33 +26,133 @@ const Signup = () => {
     email: '',
     password: '',
   });
-  const [role, setRole] = useState('doctor');
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const navigate = useNavigate;
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/profile');
+    }
+  }, [isAuthenticated, navigate]);
+
+  const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const [formValidation, setFormValidation] = useState({
+    errors: {},
+    message: '',
+    loading: false,
+    valid: true,
+  });
 
-    console.log(user);
-    dispatch(registerUser(user));
+  const handleChange = (field, event) => {
+    setUser({
+      ...user,
+      [field]: event.target.value,
+    });
+  };
+
+  const handleValidation = () => {
+    const errors = {};
+    let valid = true;
+
+    if (!user.name.trim()) {
+      errors.name = 'Name is required';
+      valid = false;
+    }
+    if (!user.email.trim()) {
+      errors.email = 'Email is required';
+      valid = false;
+    }
+    if (!user.password.trim()) {
+      errors.password = 'Password is required';
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const notify = (message) => toast(message);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const { valid, errors } = handleValidation();
+
+    if (!valid) {
+      setFormValidation({
+        ...formValidation,
+        errors,
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: '',
+        loading: true,
+      });
+      const response = unwrapResult(
+        await dispatch(authSignup({ ...user, role })),
+      );
+      if (
+        !response.data &&
+        !response.error &&
+        response.success &&
+        response.status === 201
+      ) {
+        setFormValidation({
+          ...formValidation,
+          errors: {},
+          message: '',
+          loading: false,
+        });
+        notify(response.message);
+        setUser({
+          name: '',
+          email: '',
+          password: '',
+        });
+        navigate('/profile');
+      }
+
+      console.log('response', response);
+    } catch (err) {
+      const error = err;
+      const message = error?.status === 429 ? error.message : '';
+      const errorMsg = message ? `${message}, ${error.error}` : error.error;
+      console.log('Signup failed: ', error);
+
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: errorMsg ?? 'Signup failed',
+        loading: false,
+      });
+    }
   };
 
   const handleGoogleSignIn = async () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
-
       setGoogleToken(token);
-      console.log('RESULT - ', result);
-      console.log('RESULT USER - ', result?.user);
-      console.log('TOKEN USER - ', token);
-
-      // setName(result.user.displayName);
-      // setEmail(result.user.email);
-
       alert('Success: Google sign-in successful');
     } catch (error) {
       alert('Google sign-in failed');
       console.error(error);
+    }
+  };
+
+  const AppleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, appleProvider);
+      console.log(result.user); // User is signed in
+    } catch (error) {
+      console.error(error); // Handle errors here
     }
   };
 
@@ -58,6 +168,7 @@ const Signup = () => {
           </div>
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="signup-form">
+              <ToastContainer />
               <h1 className="text-center">Signup</h1>
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
@@ -67,8 +178,13 @@ const Signup = () => {
                     className="form-control"
                     id="name"
                     name="name"
-                    onChange={(e) => setUser({ ...user, name: e.target.value })}
+                    onChange={(e) => handleChange('name', e)}
                   />
+                  {formValidation.errors.name && (
+                    <small className="text-danger">
+                      {formValidation.errors.name}
+                    </small>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="email">Email</label>
@@ -77,10 +193,13 @@ const Signup = () => {
                     className="form-control"
                     id="email"
                     name="email"
-                    onChange={(e) =>
-                      setUser({ ...user, email: e.target.value })
-                    }
+                    onChange={(e) => handleChange('email', e)}
                   />
+                  {formValidation.errors.email && (
+                    <small className="text-danger">
+                      {formValidation.errors.email}
+                    </small>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="password">Password</label>
@@ -89,13 +208,20 @@ const Signup = () => {
                     className="form-control"
                     id="password"
                     name="password"
-                    onChange={(e) =>
-                      setUser({ ...user, password: e.target.value })
-                    }
+                    onChange={(e) => handleChange('password', e)}
                   />
+                  {formValidation.errors.password && (
+                    <small className="text-danger">
+                      {formValidation.errors.password}
+                    </small>
+                  )}
                 </div>
-                <button type="submit" className="btn btn-primary w-100">
-                  Signup
+                <button
+                  disabled={formValidation.loading}
+                  type="submit"
+                  className="btn btn-primary w-100"
+                >
+                  {!formValidation.loading ? 'Signup' : 'Loading...'}
                 </button>
               </form>
               <div className="text-center mt-3">
@@ -109,7 +235,7 @@ const Signup = () => {
                 >
                   <FontAwesomeIcon icon={faGoogle} />
                 </button>
-                <button className="btn btn-light">
+                <button className="btn btn-light" onClick={AppleSignIn}>
                   <FontAwesomeIcon icon={faApple} />
                 </button>
               </div>
