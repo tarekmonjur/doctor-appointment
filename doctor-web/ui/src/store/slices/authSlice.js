@@ -183,20 +183,18 @@ export const authLogout = createAsyncThunk(
   'auth/logout',
   async (_, thunkAPI) => {
     try {
-      const state = thunkAPI.getState();
-      const authSlice = state.authSlice;
-      const session_id = authSlice.user ? authSlice.user.session_id : null;
-      const accessToken = authSlice.user ? authSlice.user.access_token : '';
-      const provider = authSlice.user ? authSlice.user.provider : null;
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'get',
+          url: 'api/user/logout',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
 
-      const response = await apiClient.request({
-        method: 'post',
-        url: 'api/auth/logout',
-        params: { session_id },
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+        return response.data;
+      }
 
       // Handle logout specific to Google provider
       // if (provider === 'GOOGLE') {
@@ -207,10 +205,33 @@ export const authLogout = createAsyncThunk(
       //     console.log('Google signOut Failed');
       //   }
       // }
-
-      return response.data;
     } catch (error) {
       console.log('Failed to logout:', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const fetchUserProfile = createAsyncThunk(
+  'api/profile',
+  async (_, thunkAPI) => {
+    try {
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'get',
+          url: 'api/profile', // Adjust the endpoint URL according to your API
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        return response.data;
+      } else {
+        throw new Error('Access token not found.');
+      }
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
       return thunkAPI.rejectWithValue(error);
     }
   },
@@ -231,6 +252,21 @@ const AuthSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+        state.isAuthenticated = true;
+      })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.user = null;
+        state.error = action.payload;
+      })
       .addCase(authSignup.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -272,6 +308,7 @@ const AuthSlice = createSlice({
         state.isAuthenticated = false;
         // Delete the token..
         const accessToken = localStorage.getItem('accessToken');
+        console.log(accessToken, 'logout successfull');
         if (accessToken) {
           localStorage.removeItem('accessToken');
         }

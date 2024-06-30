@@ -9,29 +9,43 @@ import Profile from './components/profile/Profile';
 import Logout from './components/Logout';
 import LoginPage from './components/login/Login';
 import Signup from './components/signup/Signup';
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute from './lib/ProtectedRoute';
+import GuestRoute from './lib/guestRoute';
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<Signup />} />
+        {/* <Route path="/login" element={<GuestRoute element={<LoginPage />} />} />
+        <Route path="/signup" element={<GuestRoute element={<Signup />} />} /> */}
+        <Route path="/login" element={<LoginPage> </LoginPage>} />
+        <Route path="/signup" element={<Signup> </Signup>} />
         <Route path="/" element={<Layout />}>
           <Route
             path="/availability"
-            element={<ProtectedRoute element={Availability} />}
+            element={<ProtectedRoute element={<Availability />} />}
           />
           <Route
             path="/bookings"
-            element={<ProtectedRoute element={Bookings} />}
+            element={<ProtectedRoute element={<Bookings />} />}
           />
           <Route
             path="/profile"
-            element={<ProtectedRoute element={Profile} />}
+            element={
+              <ProtectedRoute>
+                {' '}
+                <Profile />{' '}
+              </ProtectedRoute>
+            }
           />
-          <Route path="/logout" element={<ProtectedRoute element={Logout} />} />
-          <Route path="/" element={<ProtectedRoute element={Availability} />} />
+          <Route
+            path="/logout"
+            element={<ProtectedRoute element={<Logout />} />}
+          />
+          <Route
+            path="/"
+            element={<ProtectedRoute element={<Availability />} />}
+          />
         </Route>
       </Routes>
     </Router>

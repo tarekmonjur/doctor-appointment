@@ -29,12 +29,6 @@ const Signup = () => {
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const navigate = useNavigate;
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/profile');
-    }
-  }, [isAuthenticated, navigate]);
-
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
@@ -116,7 +110,7 @@ const Signup = () => {
           email: '',
           password: '',
         });
-        navigate('/profile');
+        // navigate('/profile');
       }
 
       console.log('response', response);
@@ -221,7 +215,7 @@ const Signup = () => {
                   type="submit"
                   className="btn btn-primary w-100"
                 >
-                  {!formValidation.loading ? 'Signup' : 'Loading...'}
+                  {formValidation.loading ? 'Signup' : 'Loading...'}
                 </button>
               </form>
               <div className="text-center mt-3">

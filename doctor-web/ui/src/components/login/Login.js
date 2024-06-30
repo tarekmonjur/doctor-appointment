@@ -44,7 +44,7 @@ const Login = () => {
   });
 
   const [role] = useState('doctor');
-  // const [googleToken, setGoogleToken] = useState(null);
+  const [googleToken, setGoogleToken] = useState(null);
 
   const notify = (message) => toast(message);
 
@@ -118,7 +118,7 @@ const Login = () => {
 
         notify(response.message);
 
-        // navigate('/profile');
+        navigate('/profile');
         // console.log('response -- ', response);
         // Clear the Forms & Redirect to the profile page..
         // history.push('/profile');
@@ -154,21 +154,34 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (e) => {
+    e.preventDefault();
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
 
-      setGoogleToken(token);
-      navigate('/login');
-      console.log('RESULT - ', result);
-      console.log('RESULT USER - ', result?.user);
-      console.log('TOKEN USER - ', token);
+      const response = unwrapResult(
+        await dispatch(authLogin({ token, role, provider: 'google' })),
+      );
+
+      if (response.statusCode === 200) {
+        if (response?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
+          console.log(singInToken);
+          if (singInToken?.user) {
+            // Store Token for Local storage..
+            localStorage.setItem('accessToken', singInToken?.user?.accessToken);
+            notify(response.message);
+            navigate('/profile');
+          }
+        }
+      }
 
       // setName(result.user.displayName);
       // setEmail(result.user.email);
-
-      notify('Success: Google sign-in successful');
     } catch (error) {
       notify('Google sign-in failed');
       console.error(error);

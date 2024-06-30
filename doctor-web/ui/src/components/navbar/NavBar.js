@@ -40,21 +40,28 @@
 
 // export default NavBar;
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Navbar, Nav } from 'react-bootstrap';
 import './NavBar.css';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
+import { authLogout } from '../../store/slices/authSlice';
+import { unwrapResult } from '@reduxjs/toolkit';
+import { useNavigate } from 'react-router-dom';
+
 // import { unwrapResult } from '@reduxjs/toolkit';
 // import { authLogout } from '../../store/slices/authSlice';
 
 const NavBar = () => {
   // const dispatch = useDispatch();
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const isAuthenticated = localStorage.getItem('accessToken');
 
-  const handleLogout = async() => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
     // const response = unwrapResult(
     //   await dispatch(authLogout()),
     // );
@@ -62,16 +69,18 @@ const NavBar = () => {
     const accessToken = localStorage.getItem('accessToken');
 
     if (accessToken) {
-      const response = await axios.get('http://localhost:3000/user/logout', {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
-        },
-      });
-  
-      console.log('response -- ', response);
-      
+      // const response = await axios.get('http://localhost:3000/user/logout', {
+      //   headers: {
+      //     Accept: 'application/json',
+      //     'Content-Type': 'application/json',
+      //     Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+      //   },
+      // });
+
+      const responseLogout = unwrapResult(await dispatch(authLogout()));
+
+      navigate('/login');
+      console.log('response logout', responseLogout);
     }
   };
 
