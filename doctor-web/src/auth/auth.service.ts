@@ -118,8 +118,6 @@ export class AuthService {
         });
       }
 
-      console.log('user record - ', userRecord);
-
       // Add/update user profile in Firestore
       await this.firebaseService
         .getFirestore()
