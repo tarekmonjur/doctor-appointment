@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from '@app/app.module';
-import { VersioningType } from '@nestjs/common';
+import { VersioningType, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 
@@ -23,6 +23,14 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
+  // global validation enabled..
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
   if (process.env.NODE_ENV === 'production') {

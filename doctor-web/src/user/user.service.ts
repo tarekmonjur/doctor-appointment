@@ -12,11 +12,7 @@ export class UserService {
    */
   async logout(userId: string): Promise<IApiResponse<IUnsafeObject>> {
     try {
-      const revokeToken = await this.firebaseService
-        .getAuth()
-        .revokeRefreshTokens(userId);
-
-      console.log('rovkeToken - ', revokeToken);
+      await this.firebaseService.getAuth().revokeRefreshTokens(userId);
 
       return {
         statusCode: HttpStatus.OK,
@@ -26,6 +22,47 @@ export class UserService {
     } catch (error) {
       // Handle errors if necessary
       throw new Error('Failed to logout');
+    }
+  }
+
+  /**
+   * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
+   * @param userId
+   * @returns
+   */
+  async verifyUserProfileEmail(
+    userId: string,
+  ): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      const userRecord = await this.firebaseService.getAuth().getUser(userId);
+
+      if (userRecord?.emailVerified) {
+        // Update the isVerified field of firestore DB..
+        await this.firebaseService
+          .getFirestore()
+          .collection('profiles')
+          .doc(userId)
+          .set({ isVerified: true }, { merge: true });
+
+        return {
+          message: 'Email verified successfully',
+          statusCode: HttpStatus.OK,
+          data: null,
+        };
+      } else {
+        // Email not verified then..
+        return {
+          message: 'Email not verified',
+          statusCode: HttpStatus.BAD_REQUEST,
+          data: null,
+        };
+      }
+    } catch (error) {
+      return {
+        message: 'An error occurred while verifying email',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        data: null,
+      };
     }
   }
 }

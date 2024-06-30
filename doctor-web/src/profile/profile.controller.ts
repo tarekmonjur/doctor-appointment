@@ -28,7 +28,6 @@ export class ProfileController {
     description: 'Bad request.',
   })
   async getProfile(@Req() req: any): Promise<IApiResponse<IUnsafeObject>> {
-    console.log('THE REQUST OBJECT - ', req);
     const userId = req.user.uid;
     return this.profileService.getProfile(userId);
   }
@@ -47,7 +46,6 @@ export class ProfileController {
     @Req() req: any,
     @Body() profileDto: ProfileDto,
   ): Promise<IApiResponse<IUnsafeObject>> {
-    console.log('THE REQUST OBJECT - ', req);
     const userId = req.user.uid;
     return this.profileService.updateProfile(userId, profileDto);
   }
