@@ -51,18 +51,40 @@ export class ProfileService {
   async updateProfile(
     userId: string,
     profileDto: ProfileDto,
+    file: Express.Multer.File | undefined,
   ): Promise<IApiResponse<IUnsafeObject>> {
     try {
+      let photoUrl = profileDto?.photoUrl;
+
+      if (file) {
+        const bucket = this.firebaseService.getStorage().bucket();
+        const fileName = `${userId}/${Date.now()}-${file.originalname}`;
+        const fileUpload = bucket.file(fileName);
+
+        await fileUpload.save(file.buffer, {
+          metadata: {
+            contentType: file.mimetype,
+          },
+        });
+
+        photoUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+      }
+
+      const updatedProfile = {
+        ...profileDto,
+        photoUrl,
+      };
+
       await this.firebaseService
         .getFirestore()
         .collection('profiles')
         .doc(userId)
-        .set(profileDto, { merge: true });
+        .set(updatedProfile, { merge: true });
 
       return {
         message: 'Profile updated successfully',
         statusCode: HttpStatus.OK,
-        data: profileDto as any,
+        data: updatedProfile as any,
       };
     } catch (error) {
       return {

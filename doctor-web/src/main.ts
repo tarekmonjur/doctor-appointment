@@ -4,6 +4,7 @@ import { AppModule } from '@app/app.module';
 import { VersioningType, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
+import multer from 'multer';
 
 async function bootstrap() {
   dotenv.config();
@@ -23,6 +24,7 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
+
   // global validation enabled..
   app.useGlobalPipes(
     new ValidationPipe({
@@ -31,6 +33,11 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  // Multer configurations..
+  const storage = multer.memoryStorage();
+  const upload = multer({ storage });
+  app.use(upload.single('file'));
 
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
   if (process.env.NODE_ENV === 'production') {
