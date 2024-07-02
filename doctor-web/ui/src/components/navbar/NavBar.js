@@ -55,7 +55,6 @@ import { useNavigate } from 'react-router-dom';
 // import { authLogout } from '../../store/slices/authSlice';
 
 const NavBar = () => {
-  // const dispatch = useDispatch();
   const isAuthenticated = localStorage.getItem('accessToken');
 
   const dispatch = useDispatch();
@@ -77,10 +76,10 @@ const NavBar = () => {
       //   },
       // });
 
-      const responseLogout = unwrapResult(await dispatch(authLogout()));
+      unwrapResult(await dispatch(authLogout()));
 
       navigate('/login');
-      console.log('response logout', responseLogout);
+      console.log('response logout');
     }
   };
 

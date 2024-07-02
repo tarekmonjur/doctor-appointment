@@ -103,11 +103,14 @@ const Login = () => {
         user.email,
         user.password,
       );
+      console.log(userCredential);
       const idToken = await userCredential.user.getIdToken();
+      console.log(idToken);
 
       const response = unwrapResult(
         await dispatch(authLogin({ token: idToken, role })),
       );
+      console.log(response);
       if (response.statusCode === 200) {
         setFormValidation({
           ...formValidation,
@@ -234,9 +237,9 @@ const Login = () => {
                   )}
                 </div>
                 <div className="form-group">
-                  <a href="#forgot-password" className="forgot-password">
+                  <Link to="/forgotPassword" className="forgot-password">
                     Forgot Password?
-                  </a>
+                  </Link>
                 </div>
                 <button
                   disabled={formValidation.loading}

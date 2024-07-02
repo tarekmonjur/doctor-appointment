@@ -27,7 +27,7 @@ const Signup = () => {
     password: '',
   });
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-  const navigate = useNavigate;
+  const navigate = useNavigate();
 
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
@@ -104,15 +104,15 @@ const Signup = () => {
           message: '',
           loading: false,
         });
-        notify(response.message);
         setUser({
           name: '',
           email: '',
           password: '',
         });
-        // navigate('/profile');
+        notify('User Register Successfully');
       }
 
+      navigate('/profile');
       console.log('response', response);
     } catch (err) {
       const error = err;
@@ -133,6 +133,7 @@ const Signup = () => {
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
+      navigate('/profile');
       setGoogleToken(token);
       alert('Success: Google sign-in successful');
     } catch (error) {
@@ -215,7 +216,7 @@ const Signup = () => {
                   type="submit"
                   className="btn btn-primary w-100"
                 >
-                  {formValidation.loading ? 'Signup' : 'Loading...'}
+                  {formValidation.loading ? 'Loading...' : 'Signup'}
                 </button>
               </form>
               <div className="text-center mt-3">

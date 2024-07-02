@@ -126,6 +126,7 @@
 
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import apiClient from '../api/api'; // adjust the path as necessary
+import { auth } from '../../firebaseConfig';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -237,6 +238,44 @@ export const fetchUserProfile = createAsyncThunk(
   },
 );
 
+export const updateUserProfile = createAsyncThunk(
+  'api/profileUpdate',
+  async (_, thunkAPI) => {
+    try {
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'put',
+          url: 'api/profile', // Adjust the endpoint URL according to your API
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        return response.data;
+      } else {
+        throw new Error('Access token not found.');
+      }
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const resetPassword = createAsyncThunk(
+  'auth/resetPassword',
+  async ({ newPassword }, { rejectWithValue }) => {
+    try {
+      const user = auth.currentUser;
+      await user.updatePassword(newPassword); // Assuming you are using Firebase Auth
+      return { success: true };
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  },
+);
+
 // Initial state
 const initialState = {
   loading: false,
@@ -316,6 +355,30 @@ const AuthSlice = createSlice({
       .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
         state.user = null;
+        state.error = action.payload;
+      })
+      .addCase(updateUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(resetPassword.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.payload;
       });
   },
