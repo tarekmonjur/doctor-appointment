@@ -7,9 +7,11 @@ import * as dotenv from 'dotenv';
 
 async function bootstrap() {
   dotenv.config();
+
   const app = await NestFactory.create(AppModule, {
     logger: ['log', 'error', 'warn'],
   });
+
   app.enableCors({
     origin: ['http://localhost:3000', 'http://localhost:3001'],
     // origin: '*',
@@ -23,6 +25,7 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
+
   // global validation enabled..
   app.useGlobalPipes(
     new ValidationPipe({
@@ -33,6 +36,7 @@ async function bootstrap() {
   );
 
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
+
   if (process.env.NODE_ENV === 'production') {
     swaggerApiServer = `http://dev.doctorappointment.com`;
   }
@@ -48,9 +52,11 @@ async function bootstrap() {
     .addTag('availability')
     .addBearerAuth()
     .build();
+
   const document = SwaggerModule.createDocument(app, swaggerConfig, {
     extraModels: [],
   });
+
   SwaggerModule.setup('/api/docs', app, document, {
     customCss:
       '.topbar-wrapper a svg { visibility: hidden; }' +
@@ -61,7 +67,7 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-  console.log(config);
+
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),

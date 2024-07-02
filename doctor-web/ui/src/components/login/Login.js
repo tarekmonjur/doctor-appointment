@@ -30,11 +30,11 @@ const Login = () => {
 
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/profile');
-    }
-  }, [isAuthenticated, navigate]);
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     navigate('/profile');
+  //   }
+  // }, [isAuthenticated, navigate]);
 
   const [formValidation, setFormValidation] = useState({
     errors: {},
@@ -44,7 +44,7 @@ const Login = () => {
   });
 
   const [role] = useState('doctor');
-  // const [googleToken, setGoogleToken] = useState(null);
+  const [googleToken, setGoogleToken] = useState(null);
 
   const notify = (message) => toast(message);
 
@@ -103,11 +103,14 @@ const Login = () => {
         user.email,
         user.password,
       );
+      console.log(userCredential);
       const idToken = await userCredential.user.getIdToken();
+      console.log(idToken);
 
       const response = unwrapResult(
         await dispatch(authLogin({ token: idToken, role })),
       );
+      console.log(response);
       if (response.statusCode === 200) {
         setFormValidation({
           ...formValidation,
@@ -118,17 +121,16 @@ const Login = () => {
 
         notify(response.message);
 
-        // navigate('/profile');
-        // console.log('response -- ', response);
-        // Clear the Forms & Redirect to the profile page..
-        // history.push('/profile');
         setUser({
           email: '',
           password: '',
         });
 
         if (response?.data?.idToken) {
-          const singInToken = await signInWithCustomToken(auth, response?.data?.idToken);
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
           if (singInToken?.user) {
             // Store Token for Local storage..
             localStorage.setItem('accessToken', singInToken?.user?.accessToken);
@@ -151,20 +153,34 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (e) => {
+    e.preventDefault();
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
 
-      // setGoogleToken(token);
-      console.log('RESULT - ', result);
-      console.log('RESULT USER - ', result?.user);
-      console.log('TOKEN USER - ', token);
+      const response = unwrapResult(
+        await dispatch(authLogin({ token, role, provider: 'google' })),
+      );
+
+      if (response.statusCode === 200) {
+        if (response?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
+          console.log(singInToken);
+          if (singInToken?.user) {
+            // Store Token for Local storage..
+            localStorage.setItem('accessToken', singInToken?.user?.accessToken);
+            notify(response.message);
+            navigate('/profile');
+          }
+        }
+      }
 
       // setName(result.user.displayName);
       // setEmail(result.user.email);
-
-      notify('Success: Google sign-in successful');
     } catch (error) {
       notify('Google sign-in failed');
       console.error(error);
@@ -217,9 +233,9 @@ const Login = () => {
                   )}
                 </div>
                 <div className="form-group">
-                  <a href="#forgot-password" className="forgot-password">
+                  <Link to="/forgotPassword" className="forgot-password">
                     Forgot Password?
-                  </a>
+                  </Link>
                 </div>
                 <button
                   disabled={formValidation.loading}

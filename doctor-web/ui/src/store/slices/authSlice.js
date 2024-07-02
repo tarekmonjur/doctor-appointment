@@ -126,6 +126,8 @@
 
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import apiClient from '../api/api'; // adjust the path as necessary
+import { auth } from '../../firebaseConfig';
+import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -179,27 +181,113 @@ export const authLogin = createAsyncThunk(
   },
 );
 
-// Async action for logout
 export const authLogout = createAsyncThunk(
   'auth/logout',
-  async ({ rejectWithValue }) => {
+  async (_, thunkAPI) => {
     try {
-      const response = await apiClient.request({
-        method: 'get',
-        url: 'api/user/logout',
-      });
-      return response.data;
-    } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
-      } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'get',
+          url: 'api/user/logout',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        return response.data;
       }
+
+      // Handle logout specific to Google provider
+      // if (provider === 'GOOGLE') {
+      //   try {
+      //     await GoogleSignin.revokeAccess();
+      //     await GoogleSignin.signOut();
+      //   } catch (error) {
+      //     console.log('Google signOut Failed');
+      //   }
+      // }
+    } catch (error) {
+      console.log('Failed to logout:', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const fetchUserProfile = createAsyncThunk(
+  'api/profile',
+  async (_, thunkAPI) => {
+    try {
+      const accessToken = localStorage.getItem('accessToken');
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'get',
+          url: 'api/profile', // Adjust the endpoint URL according to your API
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        return response.data;
+      } else {
+        throw new Error('Access token not found.');
+      }
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const updateUserProfile = createAsyncThunk(
+  'api/profileUpdate',
+  async (payload, thunkAPI) => {
+    try {
+      const accessToken = localStorage.getItem('accessToken');
+      console.log("MY PAYLOAD -- ", payload);
+      if (accessToken) {
+        const response = await apiClient.request({
+          method: 'put',
+          url: 'api/profile',
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          data: payload,
+        });
+
+        return response.data;
+      } else {
+        throw new Error('Access token not found.');
+      }
+    } catch (error) {
+      console.error('Failed to fetch user profile:', error);
+      return thunkAPI.rejectWithValue(error);
+    }
+  },
+);
+
+export const resetPassword = createAsyncThunk(
+  'auth/resetPassword',
+  async ({ newPassword }, { rejectWithValue }) => {
+    try {
+      const user = auth.currentUser;
+      await user.updatePassword(newPassword); // Assuming you are using Firebase Auth
+      return { success: true };
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  },
+);
+
+export const sendPasswordResetEmailRequest = createAsyncThunk(
+  'auth/sendPasswordResetEmail',
+  async ({ email }, { rejectWithValue }) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return { message: 'Password reset email sent successfully' };
+    } catch (error) {
+      return rejectWithValue(error.message);
     }
   },
 );
@@ -219,6 +307,21 @@ const AuthSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+        state.isAuthenticated = true;
+      })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.user = null;
+        state.error = action.payload;
+      })
       .addCase(authSignup.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -260,6 +363,7 @@ const AuthSlice = createSlice({
         state.isAuthenticated = false;
         // Delete the token..
         const accessToken = localStorage.getItem('accessToken');
+        console.log(accessToken, 'logout successfull');
         if (accessToken) {
           localStorage.removeItem('accessToken');
         }
@@ -267,6 +371,30 @@ const AuthSlice = createSlice({
       .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
         state.user = null;
+        state.error = action.payload;
+      })
+      .addCase(updateUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(updateUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(resetPassword.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.payload;
       });
   },

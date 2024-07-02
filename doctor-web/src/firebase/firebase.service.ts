@@ -25,6 +25,7 @@ export class FirebaseService {
 
     this.admin = admin.initializeApp({
       credential: admin.credential.cert(firebaseConfig as admin.ServiceAccount),
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
     });
   }
 
@@ -34,5 +35,9 @@ export class FirebaseService {
 
   getFirestore() {
     return this.admin.firestore();
+  }
+
+  getStorage() {
+    return this.admin.storage();
   }
 }

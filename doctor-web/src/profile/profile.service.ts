@@ -2,6 +2,7 @@ import { Injectable, HttpStatus } from '@nestjs/common';
 import { FirebaseService } from '../firebase/firebase.service';
 import { ProfileDto } from './dto/profile.dto';
 import { IApiResponse, IUnsafeObject } from '@common/types';
+import { classToPlain } from 'class-transformer';
 
 @Injectable()
 export class ProfileService {
@@ -51,18 +52,55 @@ export class ProfileService {
   async updateProfile(
     userId: string,
     profileDto: ProfileDto,
+    file?: Express.Multer.File,
   ): Promise<IApiResponse<IUnsafeObject>> {
     try {
+      let photoUrl = profileDto?.photoUrl;
+
+      if (file && file !== undefined) {
+        const bucket = this.firebaseService.getStorage().bucket();
+        const fileName = `${userId}/${Date.now()}-${file.originalname}`;
+        const fileUpload = bucket.file(fileName);
+
+        await fileUpload.save(file.buffer, {
+          metadata: {
+            contentType: file.mimetype,
+          },
+        });
+
+        // photoUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+        const [downloadURL] = await fileUpload.getSignedUrl({
+          action: 'read',
+          expires: '03-09-3000',
+        });
+
+        photoUrl = downloadURL;
+      }
+
+      let updatedProfile = { ...profileDto };
+
+      if (photoUrl) {
+        updatedProfile = {
+          ...profileDto,
+          photoUrl,
+        };
+      }
+
+      console.log('updatedProfile', updatedProfile);
+
+      // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
+      const updatedProfilePlain = classToPlain(updatedProfile);
+
       await this.firebaseService
         .getFirestore()
         .collection('profiles')
         .doc(userId)
-        .set(profileDto, { merge: true });
+        .set(updatedProfilePlain, { merge: true });
 
       return {
         message: 'Profile updated successfully',
         statusCode: HttpStatus.OK,
-        data: profileDto as any,
+        data: updatedProfilePlain as any,
       };
     } catch (error) {
       return {

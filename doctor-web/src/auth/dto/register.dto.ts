@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsString,
-  IsBoolean,
   IsEmail,
   IsNotEmpty,
   MinLength,
@@ -34,8 +33,6 @@ export class RegisterDto {
   @ApiProperty({ description: 'Google Authentication Token' })
   token?: string;
 
-  @IsString()
-  @IsBoolean()
   @IsOptional()
   @ApiProperty({ description: 'Providers type', enum: ['apple', 'google'] })
   provider?: 'google' | 'apple' | false;
