@@ -127,6 +127,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import apiClient from '../api/api'; // adjust the path as necessary
 import { auth } from '../../firebaseConfig';
+import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -270,6 +271,18 @@ export const resetPassword = createAsyncThunk(
       const user = auth.currentUser;
       await user.updatePassword(newPassword); // Assuming you are using Firebase Auth
       return { success: true };
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  },
+);
+
+export const sendPasswordResetEmailRequest = createAsyncThunk(
+  'auth/sendPasswordResetEmail',
+  async ({ email }, { rejectWithValue }) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return { message: 'Password reset email sent successfully' };
     } catch (error) {
       return rejectWithValue(error.message);
     }
