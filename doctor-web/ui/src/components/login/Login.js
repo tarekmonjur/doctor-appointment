@@ -30,11 +30,11 @@ const Login = () => {
 
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/profile');
-    }
-  }, [isAuthenticated, navigate]);
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     navigate('/profile');
+  //   }
+  // }, [isAuthenticated, navigate]);
 
   const [formValidation, setFormValidation] = useState({
     errors: {},
@@ -121,10 +121,6 @@ const Login = () => {
 
         notify(response.message);
 
-        navigate('/profile');
-        // console.log('response -- ', response);
-        // Clear the Forms & Redirect to the profile page..
-        // history.push('/profile');
         setUser({
           email: '',
           password: '',

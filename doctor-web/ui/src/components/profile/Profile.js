@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
 import { FaEdit } from 'react-icons/fa'; // Import Font Awesome edit icon
+import './Profile.css';
 import {
   fetchUserProfile,
   updateUserProfile,
@@ -12,12 +13,12 @@ const Profile = () => {
   const dispatch = useDispatch();
   const [profileData, setProfileData] = useState(null); // State to store profile data
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formFields, setFormFields] = useState({
     name: '',
     expertise_list: [],
     experience: '',
     bio: '',
-    imageUrl: '',
+    photoUrl: '',
   });
 
   useEffect(() => {
@@ -26,7 +27,7 @@ const Profile = () => {
         const resultAction = await dispatch(fetchUserProfile());
         // const profile = unwrapResult(resultAction);
         setProfileData(resultAction.payload.data);
-        setFormData(resultAction); // Populate form data with fetched profile
+        setFormFields(resultAction); // Populate form data with fetched profile
       } catch (error) {
         console.error('Fetching profile failed:', error);
       }
@@ -37,8 +38,8 @@ const Profile = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+    setFormFields({
+      ...formFields,
       [name]: value,
     });
   };
@@ -49,9 +50,31 @@ const Profile = () => {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    const formData = new FormData();
+
+    console.log('FORM FIELDS - ', formFields);
+
+    formData.append('name', String(formFields.name));
+    formData.append('bio', String(formFields.bio));
+    formData.append('experience', Number(formFields.experience));
+    // formData.append('expertiseList', formFields?.expertise_list?.length ? [ ...formFields.expertise_list] : [] || []);
+    // formData.append('expertiseList', ['']);
+
+    if (formFields.photoUrl) {
+      formData.append('file', formFields.photoUrl);
+    }
+
+    // Check if values are present in formData
+    for (let [key, value] of formData.entries()) {
+      console.log(` FormData here - ${key}: ${value} - ${typeof value}`);
+    }
+
     try {
       const resultAction = await dispatch(updateUserProfile(formData));
-      unwrapResult(resultAction);
+      const unwrapResultResponse = unwrapResult(resultAction);
+
+      console.log('UNWRAP RESULT RESPONSE - ', unwrapResultResponse);
+
       setIsEditing(false);
       // Optionally, you can fetch the profile again to update local state with the latest data
       // await fetchProfile();
@@ -60,12 +83,12 @@ const Profile = () => {
     }
   };
 
-  const doctorName = 'Dr. John Doe';
-  const specialization = 'Cardiologist';
-  const experience = '10';
-  const description =
-    'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin eget turpis eu ligula ultricies dictum.';
-  const imageUrl = 'https://via.placeholder.com/150'; // Placeholder image URL
+  // const doctorName = 'Dr. John Doe';
+  // const specialization = 'Cardiologist';
+  // const experience = '10';
+  // const description =
+  //   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin eget turpis eu ligula ultricies dictum.';
+  // const imageUrl = 'https://via.placeholder.com/150'; // Placeholder image URL
 
   if (!profileData) {
     return <div>Loading...</div>;
@@ -77,14 +100,14 @@ const Profile = () => {
         <div className="col-md-7">
           <div className="card shadow-sm">
             <img
-              src={formData.imageUrl || 'https://via.placeholder.com/150'}
+              src={formFields.imageUrl || 'https://via.placeholder.com/150'}
               alt="Doctor's profile"
               className="rounded-circle mx-auto d-block mt-3"
               style={{ width: '150px', height: '150px', objectFit: 'cover' }}
             />
             <div className="card-body text-center">
               {isEditing ? (
-                <form onSubmit={handleFormSubmit}>
+                <form onSubmit={handleFormSubmit} type="multipart/form-data">
                   <div className="form-group">
                     <label htmlFor="name">Name</label>
                     <input
@@ -92,7 +115,7 @@ const Profile = () => {
                       className="form-control"
                       id="name"
                       name="name"
-                      value={formData.name}
+                      value={formFields.name}
                       onChange={handleChange}
                     />
                   </div>
@@ -103,7 +126,7 @@ const Profile = () => {
                       className="form-control"
                       id="expertise_list"
                       name="expertise_list"
-                      value={formData.expertise_list}
+                      value={formFields.expertise_list}
                       onChange={handleChange}
                     />
                   </div>
@@ -114,7 +137,7 @@ const Profile = () => {
                       className="form-control"
                       id="experience"
                       name="experience"
-                      value={formData.experience}
+                      value={formFields.experience}
                       onChange={handleChange}
                     />
                   </div>
@@ -124,7 +147,7 @@ const Profile = () => {
                       className="form-control"
                       id="bio"
                       name="bio"
-                      value={formData.bio}
+                      value={formFields.bio}
                       onChange={handleChange}
                     ></textarea>
                   </div>
@@ -134,8 +157,8 @@ const Profile = () => {
                       type="file"
                       className="form-control"
                       id="imageUrl"
-                      name="imageUrl"
-                      value={formData.imageUrl}
+                      name="photoUrl"
+                      value={formFields.photoUrl}
                       onChange={handleChange}
                     />
                   </div>
@@ -146,20 +169,20 @@ const Profile = () => {
               ) : (
                 <div className="card-body text-center">
                   <h3 className="card-title">
-                    {profileData.name || doctorName}
+                    {profileData.name}
                   </h3>
                   <p className="card-subtitle mb-2 text-muted">
                     {profileData.expertise_list <= 0
                       ? 'No Experties'
                       : profileData.expertise_list.map((speciality, index) => (
-                          <p key={index}>{speciality}</p>
-                        ))}
+                        <p key={index}>{speciality}</p>
+                      ))}
                   </p>
                   <p className="card-text">
                     <span className="text-muted">Experience:</span>{' '}
                     {profileData.experience}+ years
                   </p>
-                  <p className="card-text">{profileData.bio || description}</p>
+                  <p className="card-text">{profileData.bio}</p>
                   <button
                     onClick={handleEditClick}
                     className="btn btn-link text-secondary"

@@ -4,13 +4,14 @@ import { AppModule } from '@app/app.module';
 import { VersioningType, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
-import multer from 'multer';
 
 async function bootstrap() {
   dotenv.config();
+
   const app = await NestFactory.create(AppModule, {
     logger: ['log', 'error', 'warn'],
   });
+
   app.enableCors({
     origin: ['http://localhost:3000', 'http://localhost:3001'],
     // origin: '*',
@@ -34,12 +35,8 @@ async function bootstrap() {
     }),
   );
 
-  // Multer configurations..
-  const storage = multer.memoryStorage();
-  const upload = multer({ storage });
-  app.use(upload.single('file'));
-
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
+
   if (process.env.NODE_ENV === 'production') {
     swaggerApiServer = `http://dev.doctorappointment.com`;
   }
@@ -55,9 +52,11 @@ async function bootstrap() {
     .addTag('availability')
     .addBearerAuth()
     .build();
+
   const document = SwaggerModule.createDocument(app, swaggerConfig, {
     extraModels: [],
   });
+
   SwaggerModule.setup('/api/docs', app, document, {
     customCss:
       '.topbar-wrapper a svg { visibility: hidden; }' +
@@ -68,7 +67,7 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-  console.log(config);
+
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),

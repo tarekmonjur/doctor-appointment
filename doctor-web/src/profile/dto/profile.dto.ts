@@ -9,12 +9,6 @@ export class ProfileDto {
 
   @IsOptional()
   @IsString()
-  @ApiPropertyOptional({ description: 'Email of the profile' })
-  email?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiPropertyOptional({ description: 'Photo URL of the profile' })
   photoUrl?: string;
 
   @IsOptional()

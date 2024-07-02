@@ -241,16 +241,19 @@ export const fetchUserProfile = createAsyncThunk(
 
 export const updateUserProfile = createAsyncThunk(
   'api/profileUpdate',
-  async (_, thunkAPI) => {
+  async (payload, thunkAPI) => {
     try {
       const accessToken = localStorage.getItem('accessToken');
+      console.log("MY PAYLOAD -- ", payload);
       if (accessToken) {
         const response = await apiClient.request({
           method: 'put',
-          url: 'api/profile', // Adjust the endpoint URL according to your API
+          url: 'api/profile',
           headers: {
+            'Content-Type': 'multipart/form-data',
             Authorization: `Bearer ${accessToken}`,
           },
+          data: payload,
         });
 
         return response.data;

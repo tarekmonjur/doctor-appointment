@@ -1,4 +1,14 @@
-import { Controller, Get, Put, Body, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Put,
+  Body,
+  Req,
+  UseGuards,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ProfileService } from './profile.service';
 import { ProfileDto } from './dto/profile.dto';
 import { RolesGuard } from '../auth/guard/roles.guard';
@@ -8,6 +18,8 @@ import {
   ApiResponse,
   ApiTags,
   ApiBearerAuth,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
 
 @Controller('profile')
@@ -33,7 +45,35 @@ export class ProfileController {
   }
 
   @Put()
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }),
+  )
   @ApiOperation({ summary: 'Update profile details' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', nullable: true },
+        bio: { type: 'string', nullable: true },
+        experience: {
+          type: 'number',
+          nullable: true,
+          default: 0,
+        },
+        expertiseList: {
+          type: 'array',
+          items: { type: 'string' },
+          nullable: true,
+        },
+        file: {
+          type: 'string',
+          format: 'binary',
+          nullable: true,
+        },
+      },
+    },
+  })
   @ApiResponse({
     status: 200,
     description: 'Profile updated successfully.',
@@ -45,8 +85,9 @@ export class ProfileController {
   async updateProfile(
     @Req() req: any,
     @Body() profileDto: ProfileDto,
+    @UploadedFile() file?: Express.Multer.File,
   ): Promise<IApiResponse<IUnsafeObject>> {
     const userId = req.user.uid;
-    return this.profileService.updateProfile(userId, profileDto);
+    return this.profileService.updateProfile(userId, profileDto, file);
   }
 }
