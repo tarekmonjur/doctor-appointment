@@ -59,7 +59,6 @@ export class ProfileController {
         experience: {
           type: 'string',
           nullable: true,
-          default: 0,
         },
         expertiseList: {
           type: 'array',

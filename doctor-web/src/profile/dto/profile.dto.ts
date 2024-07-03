@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsNumber } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class ProfileDto {
   @IsOptional()
@@ -17,9 +17,9 @@ export class ProfileDto {
   bio?: string;
 
   @IsOptional()
-  @IsNumber()
+  @IsString()
   @ApiPropertyOptional({ description: 'Experience of the profile' })
-  experience?: number;
+  experience?: string;
 
   @IsOptional()
   @IsString()
