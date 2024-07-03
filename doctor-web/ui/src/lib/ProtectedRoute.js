@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children }) => {
   //     //   try {
   //     //     const response = unwrapResult(await dispatch(authChecker()));
   //     //     if (response.status !== 200) {
-  //     //       unwrapResult(await dispatch(authLogout()));
+  //     //       unwrapResult(await dispatch(auathLogout()));
   //     //       // navigate('/login', { replace: true });
   //     //     }
   //     //   } catch (error) {
