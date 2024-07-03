@@ -25,6 +25,30 @@ export class UserService {
     }
   }
 
+  
+  /**
+   * CHECKING USER AUTHENTICATION
+   * @param userId
+   * @returns
+   */
+  async userAuthChecker(userId: string): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      const userRecord = await this.firebaseService.getAuth().getUser(userId);
+
+      return {
+        message: 'User auth checked successfully',
+        statusCode: HttpStatus.OK,
+        data: { ...userRecord },
+      }
+    } catch (error) {
+      return {
+        message: 'An error occurred while checking user auth email',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        data: null,
+      };
+    }
+  }
+
   /**
    * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
    * @param userId
@@ -52,7 +76,7 @@ export class UserService {
       } else {
         // Email not verified then..
         return {
-          message: 'Email not verified',
+          message: 'Email not verified, please check your email for verification link.',
           statusCode: HttpStatus.BAD_REQUEST,
           data: null,
         };

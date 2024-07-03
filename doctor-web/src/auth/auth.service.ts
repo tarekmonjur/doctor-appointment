@@ -133,7 +133,7 @@ export class AuthService {
             isVerified: userRecord.emailVerified,
             bio: '',
             experience: 0,
-            expertise_list: [],
+            expertiseList: [],
           },
           { merge: true },
         );

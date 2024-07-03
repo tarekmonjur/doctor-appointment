@@ -103,14 +103,14 @@ const Login = () => {
         user.email,
         user.password,
       );
-      console.log(userCredential);
+      // console.log(userCredential);
       const idToken = await userCredential.user.getIdToken();
-      console.log(idToken);
+      // console.log(idToken);
 
       const response = unwrapResult(
         await dispatch(authLogin({ token: idToken, role })),
       );
-      console.log(response);
+      // console.log(response);
       if (response.statusCode === 200) {
         setFormValidation({
           ...formValidation,
@@ -134,7 +134,7 @@ const Login = () => {
           if (singInToken?.user) {
             // Store Token for Local storage..
             localStorage.setItem('accessToken', singInToken?.user?.accessToken);
-            navigate('/profile');
+            navigate('/profile', { replace: true });
           }
         }
       }
