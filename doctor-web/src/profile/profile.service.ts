@@ -58,6 +58,7 @@ export class ProfileService {
       let photoUrl = profileDto?.photoUrl;
 
       if (file && file !== undefined) {
+        // Uplaoding image to firestore's root bucket..
         const bucket = this.firebaseService.getStorage().bucket();
         const fileName = `${userId}/${Date.now()}-${file.originalname}`;
         const fileUpload = bucket.file(fileName);
@@ -86,7 +87,7 @@ export class ProfileService {
         };
       }
 
-      console.log('updatedProfile', updatedProfile);
+      // console.log('updatedProfile', updatedProfile);
 
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
       const updatedProfilePlain = classToPlain(updatedProfile);
@@ -107,6 +108,7 @@ export class ProfileService {
         message: 'An error occurred while updating the profile',
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         data: null,
+        error: error as any,
       };
     }
   }

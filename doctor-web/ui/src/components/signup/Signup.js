@@ -29,6 +29,12 @@ const Signup = () => {
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/profile');
+    }
+  }, [isAuthenticated]);
+
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
 
@@ -104,15 +110,15 @@ const Signup = () => {
           message: '',
           loading: false,
         });
+        notify(response.message);
         setUser({
           name: '',
           email: '',
           password: '',
         });
-        notify('User Register Successfully');
       }
-
       navigate('/profile');
+
       console.log('response', response);
     } catch (err) {
       const error = err;
