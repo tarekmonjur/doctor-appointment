@@ -307,42 +307,6 @@ const ForgotPassword = () => {
                     )}
                   </div>
                 )}
-                {step === 2 && (
-                  <>
-                    <div className="form-group">
-                      <label htmlFor="newPassword">New Password</label>
-                      <input
-                        type="password"
-                        className="form-control"
-                        id="newPassword"
-                        name="newPassword"
-                        value={formData.newPassword}
-                        onChange={handleChange}
-                      />
-                      {formValidation.errors.newPassword && (
-                        <small className="text-danger">
-                          {formValidation.errors.newPassword}
-                        </small>
-                      )}
-                    </div>
-                    <div className="form-group">
-                      <label htmlFor="confirmPassword">Confirm Password</label>
-                      <input
-                        type="password"
-                        className="form-control"
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                      />
-                      {formValidation.errors.confirmPassword && (
-                        <small className="text-danger">
-                          {formValidation.errors.confirmPassword}
-                        </small>
-                      )}
-                    </div>
-                  </>
-                )}
                 {formValidation.errors.submit && (
                   <div className="alert alert-danger" role="alert">
                     {formValidation.errors.submit}

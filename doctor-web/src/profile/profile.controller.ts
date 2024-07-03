@@ -57,7 +57,7 @@ export class ProfileController {
         name: { type: 'string', nullable: true },
         bio: { type: 'string', nullable: true },
         experience: {
-          type: 'number',
+          type: 'string',
           nullable: true,
           default: 0,
         },

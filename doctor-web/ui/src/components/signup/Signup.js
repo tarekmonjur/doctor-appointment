@@ -117,7 +117,7 @@ const Signup = () => {
           password: '',
         });
       }
-      // navigate('/profile');
+      navigate('/profile');
 
       console.log('response', response);
     } catch (err) {

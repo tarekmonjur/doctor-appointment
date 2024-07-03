@@ -8,87 +8,120 @@ import {
 } from '../../store/slices/authSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
+import { ToastContainer, toast } from 'react-toastify';
 
 const Profile = () => {
   const dispatch = useDispatch();
   const [profileData, setProfileData] = useState(null); // State to store profile data
   const [isEditing, setIsEditing] = useState(false);
+  const [tags, setTags] = useState([]);
+  const [inputValue, setInputValue] = useState('');
   const [formFields, setFormFields] = useState({
     name: '',
     expertise_list: [],
-    experience: '',
+    experience: Number(),
     bio: '',
     photoUrl: '',
+    imageUrl: '',
   });
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const resultAction = await dispatch(fetchUserProfile());
-        // const profile = unwrapResult(resultAction);
-        setProfileData(resultAction.payload.data);
-        setFormFields(resultAction); // Populate form data with fetched profile
+        const profile = unwrapResult(resultAction);
+        console.log(profile);
+        setProfileData(profile.data);
+        setFormFields({
+          name: profile.data.name,
+          expertise_list: profile.data.expertise_list,
+          experience: profile.data.experience,
+          bio: profile.data.bio,
+          photoUrl: profile.data.photoUrl,
+          imageUrl: profile.data.imageUrl,
+        }); // Update formFields with the correct data
       } catch (error) {
-        console.error('Fetching profile failed:', error);
+        console.error(error.message);
       }
     };
 
     fetchProfile();
   }, [dispatch]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormFields({
-      ...formFields,
-      [name]: value,
-    });
-  };
-
   const handleEditClick = () => {
     setIsEditing(true);
+    setFormFields({
+      name: profileData.name,
+      expertise_list: profileData.expertise_list,
+      experience: profileData.experience,
+      bio: profileData.bio,
+      photoUrl: profileData.photoUrl,
+      imageUrl: profileData.imageUrl,
+    }); // Populate form fields with existing data
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === 'expertise_list') {
+      setFormFields({
+        ...formFields,
+        expertise_list: [...formFields.expertise_list, value],
+      });
+    } else {
+      setFormFields({
+        ...formFields,
+        [name]: value,
+      });
+    }
   };
 
   const handleFormSubmit = async (e) => {
+    console.log('after submit', e);
     e.preventDefault();
     const formData = new FormData();
-
-    console.log('FORM FIELDS - ', formFields);
 
     formData.append('name', String(formFields.name));
     formData.append('bio', String(formFields.bio));
     formData.append('experience', Number(formFields.experience));
-    // formData.append('expertiseList', formFields?.expertise_list?.length ? [ ...formFields.expertise_list] : [] || []);
-    // formData.append('expertiseList', ['']);
-
+    formData.append('expertiseList', JSON.stringify(formFields.expertise_list));
     if (formFields.photoUrl) {
       formData.append('file', formFields.photoUrl);
     }
 
-    // Check if values are present in formData
-    for (let [key, value] of formData.entries()) {
-      console.log(` FormData here - ${key}: ${value} - ${typeof value}`);
-    }
-
     try {
       const resultAction = await dispatch(updateUserProfile(formData));
-      const unwrapResultResponse = unwrapResult(resultAction);
-
+      console.log(resultAction.payload);
+      const unwrapResultResponse = await unwrapResult(resultAction);
+      setProfileData(resultAction);
       console.log('UNWRAP RESULT RESPONSE - ', unwrapResultResponse);
 
       setIsEditing(false);
       // Optionally, you can fetch the profile again to update local state with the latest data
       // await fetchProfile();
+      // return resultAction;
+
+      console.log(unwrapResult);
     } catch (error) {
-      console.error('Updating profile failed:', error);
+      console.error('Updating profile failed:', profileData);
+      if (error.error && error.error.statusCode === 400) {
+        toast.error(error.error.message);
+      } else {
+        toast.error('An error occurred while updating your profile.');
+      }
     }
   };
 
-  // const doctorName = 'Dr. John Doe';
-  // const specialization = 'Cardiologist';
-  // const experience = '10';
-  // const description =
-  //   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin eget turpis eu ligula ultricies dictum.';
-  // const imageUrl = 'https://via.placeholder.com/150'; // Placeholder image URL
+  const addTag = (event) => {
+    if (event.key === 'Enter' && inputValue.trim() !== '') {
+      event.preventDefault();
+      setTags([...tags, inputValue.trim()]);
+      setInputValue('');
+    }
+  };
+
+  const removeTag = (indexToRemove) => {
+    setTags(tags.filter((_, index) => index !== indexToRemove));
+  };
 
   if (!profileData) {
     return <div>Loading...</div>;
@@ -96,6 +129,7 @@ const Profile = () => {
 
   return (
     <div className="container">
+      <ToastContainer />
       <div className="row justify-content-center mt-4">
         <div className="col-md-7">
           <div className="card shadow-sm">
@@ -121,14 +155,48 @@ const Profile = () => {
                   </div>
                   <div className="form-group">
                     <label htmlFor="expertise_list">Expertise List</label>
-                    <input
+                    {/* <input
                       type="text"
                       className="form-control"
                       id="expertise_list"
                       name="expertise_list"
-                      value={formFields.expertise_list}
+                      value={
+                        formFields.expertise_list.length
+                          ? formFields.expertise_list[
+                              formFields.expertise_list.length - 1
+                            ]
+                          : ''
+                      }
                       onChange={handleChange}
                     />
+                    <ul>
+                      {formFields.expertise_list.map((expertise, index) => (
+                        <li key={index}>{expertise}</li>
+                      ))}
+                    </ul> */}
+                    <div className="tags-input-wrapper">
+                      <div className="tags">
+                        {tags.map((tag, index) => (
+                          <div key={index} className="tag">
+                            {tag}
+                            <span
+                              className="remove-tag"
+                              onClick={() => removeTag(index)}
+                            >
+                              x
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <input
+                        className="tagsInput"
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={addTag}
+                        placeholder="Press enter to add tags"
+                      />
+                    </div>
                   </div>
                   <div className="form-group">
                     <label htmlFor="experience">Experience</label>
@@ -168,15 +236,15 @@ const Profile = () => {
                 </form>
               ) : (
                 <div className="card-body text-center">
-                  <h3 className="card-title">
-                    {profileData.name}
-                  </h3>
+                  <h3 className="card-title">{profileData.name}</h3>
                   <p className="card-subtitle mb-2 text-muted">
-                    {profileData.expertise_list <= 0
-                      ? 'No Experties'
-                      : profileData.expertise_list.map((speciality, index) => (
+                    {profileData.expertise_list.length ? (
+                      profileData.expertise_list.map((speciality, index) => (
                         <p key={index}>{speciality}</p>
-                      ))}
+                      ))
+                    ) : (
+                      <p>No Experties</p>
+                    )}
                   </p>
                   <p className="card-text">
                     <span className="text-muted">Experience:</span>{' '}
@@ -200,6 +268,212 @@ const Profile = () => {
 };
 
 export default Profile;
+
+// import React, { useState, useEffect } from 'react';
+// import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
+// import { FaEdit } from 'react-icons/fa'; // Import Font Awesome edit icon
+// import './Profile.css';
+// import {
+//   fetchUserProfile,
+//   updateUserProfile,
+// } from '../../store/slices/authSlice';
+// import { useDispatch, useSelector } from 'react-redux';
+// import { unwrapResult } from '@reduxjs/toolkit';
+
+// const Profile = () => {
+//   const dispatch = useDispatch();
+//   const [profileData, setProfileData] = useState(null); // State to store profile data
+//   const [isEditing, setIsEditing] = useState(false);
+//   const [formFields, setFormFields] = useState({
+//     name: '',
+//     expertise_list: [],
+//     experience: Number(1),
+//     bio: '',
+//     photoUrl: '',
+//   });
+
+//   useEffect(() => {
+//     const fetchProfile = async () => {
+//       try {
+//         const resultAction = await dispatch(fetchUserProfile());
+//         const profile = unwrapResult(resultAction);
+//         console.log(profile);
+//         setProfileData(resultAction.payload.data);
+//         setFormFields(resultAction); // Populate form data with fetched profile
+//       } catch (error) {
+//         console.error(setProfileData.message);
+//       }
+//     };
+
+//     fetchProfile();
+//   }, [dispatch]);
+
+//   const handleChange = (e) => {
+//     const { name, value } = e.target;
+//     setFormFields({
+//       ...formFields,
+//       [name]: value,
+//     });
+//   };
+
+//   const handleEditClick = () => {
+//     setIsEditing(true);
+//   };
+
+//   const handleFormSubmit = async (e) => {
+//     e.preventDefault();
+//     const formData = new FormData();
+
+//     console.log('FORM FIELDS - ', formFields);
+
+//     formData.append('name', String(formFields.name));
+//     formData.append('bio', String(formFields.bio));
+//     formData.append('experience', Number(formFields.experience));
+//     // formData.append('expertiseList', formFields?.expertise_list?.length ? [ ...formFields.expertise_list] : [] || []);
+//     // formData.append('expertiseList', ['']);
+
+//     if (formFields.photoUrl) {
+//       formData.append('file', formFields.photoUrl);
+//     }
+
+//     // Check if values are present in formData
+//     for (let [key, value] of formData.entries()) {
+//       console.log(` FormData here - ${key}: ${value} - ${typeof value}`);
+//     }
+
+//     try {
+//       const resultAction = await dispatch(updateUserProfile(formData));
+//       const unwrapResultResponse = unwrapResult(resultAction);
+
+//       console.log('UNWRAP RESULT RESPONSE - ', unwrapResultResponse);
+
+//       setIsEditing(false);
+//       // Optionally, you can fetch the profile again to update local state with the latest data
+//       // await fetchProfile();
+
+//       console.log(unwrapResult);
+//     } catch (error) {
+//       console.error('Updating profile failed:');
+//     }
+//   };
+
+//   // const doctorName = 'Dr. John Doe';
+//   // const specialization = 'Cardiologist';
+//   // const experience = '10';
+//   // const description =
+//   //   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin eget turpis eu ligula ultricies dictum.';
+//   // const imageUrl = 'https://via.placeholder.com/150'; // Placeholder image URL
+
+//   if (!profileData) {
+//     return <div>Loading...</div>;
+//   }
+
+//   return (
+//     <div className="container">
+//       <div className="row justify-content-center mt-4">
+//         <div className="col-md-7">
+//           <div className="card shadow-sm">
+//             <img
+//               src={formFields.imageUrl || 'https://via.placeholder.com/150'}
+//               alt="Doctor's profile"
+//               className="rounded-circle mx-auto d-block mt-3"
+//               style={{ width: '150px', height: '150px', objectFit: 'cover' }}
+//             />
+//             <div className="card-body text-center">
+//               {isEditing ? (
+//                 <form onSubmit={handleFormSubmit} type="multipart/form-data">
+//                   <div className="form-group">
+//                     <label htmlFor="name">Name</label>
+//                     <input
+//                       type="text"
+//                       className="form-control"
+//                       id="name"
+//                       name="name"
+//                       value={formFields.name}
+//                       onChange={handleChange}
+//                     />
+//                   </div>
+//                   <div className="form-group">
+//                     <label htmlFor="expertise_list">Expertise List</label>
+//                     <input
+//                       type="text"
+//                       className="form-control"
+//                       id="expertise_list"
+//                       name="expertise_list"
+//                       value={formFields.expertise_list}
+//                       onChange={handleChange}
+//                     />
+//                   </div>
+//                   <div className="form-group">
+//                     <label htmlFor="experience">Experience</label>
+//                     <input
+//                       type="text"
+//                       className="form-control"
+//                       id="experience"
+//                       name="experience"
+//                       value={formFields.experience}
+//                       onChange={handleChange}
+//                     />
+//                   </div>
+//                   <div className="form-group">
+//                     <label htmlFor="bio">Bio</label>
+//                     <textarea
+//                       className="form-control"
+//                       id="bio"
+//                       name="bio"
+//                       value={formFields.bio}
+//                       onChange={handleChange}
+//                     ></textarea>
+//                   </div>
+//                   <div className="form-group">
+//                     <label htmlFor="imageUrl">Image URL</label>
+//                     <input
+//                       type="file"
+//                       className="form-control"
+//                       id="imageUrl"
+//                       name="photoUrl"
+//                       value={formFields.photoUrl}
+//                       onChange={handleChange}
+//                     />
+//                   </div>
+//                   <button type="submit" className="btn btn-primary">
+//                     Save
+//                   </button>
+//                 </form>
+//               ) : (
+//                 <div className="card-body text-center">
+//                   <h3 className="card-title">{profileData.name}</h3>
+//                   <p className="card-subtitle mb-2 text-muted">
+//                     {profileData.expertise_list <= 0
+//                       ? 'No Experties'
+//                       : profileData?.expertise_list?.map(
+//                           (speciality, index) => (
+//                             <p key={index}>{speciality}</p>
+//                           ),
+//                         )}
+//                   </p>
+//                   <p className="card-text">
+//                     <span className="text-muted">Experience:</span>{' '}
+//                     {profileData.experience}+ years
+//                   </p>
+//                   <p className="card-text">{profileData.bio}</p>
+//                   <button
+//                     onClick={handleEditClick}
+//                     className="btn btn-link text-secondary"
+//                   >
+//                     <FaEdit /> Edit
+//                   </button>
+//                 </div>
+//               )}
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Profile;
 
 // import React, { useState, useEffect } from 'react';
 // import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
