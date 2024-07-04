@@ -47,4 +47,21 @@ export class UserController {
     const userId = req.user.uid;
     return this.userService.verifyUserProfileEmail(userId);
   }
+
+  @Get('/auth-check')
+  @ApiOperation({ summary: 'Auth user check' })
+  @ApiResponse({
+    status: 200,
+    description: 'The user is there in the system.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'The user is there in the system.',
+  })
+  async authCheck(
+    @Req() req: any,
+  ): Promise<IApiResponse<IUnsafeObject>> {
+    const userId = req.user.uid;
+    return this.userService.userAuthChecker(userId);
+  }
 }

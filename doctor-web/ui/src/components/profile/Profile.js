@@ -14,16 +14,17 @@ const Profile = () => {
   const dispatch = useDispatch();
   const [profileData, setProfileData] = useState(null); // State to store profile data
   const [isEditing, setIsEditing] = useState(false);
-  const [tags, setTags] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [formFields, setFormFields] = useState({
     name: '',
-    expertise_list: [],
-    experience: Number(),
+    expertiseList: [],
+    experience: '',
     bio: '',
     photoUrl: '',
-    imageUrl: '',
   });
+  const [photoPreviewUrl, setPreviewUrl] = useState('');
+  // const { user } = useSelector((state) => state.auth.user);
+  // console.log(user);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -34,38 +35,38 @@ const Profile = () => {
         setProfileData(profile.data);
         setFormFields({
           name: profile.data.name,
-          expertise_list: profile.data.expertise_list,
+          expertiseList: profile.data.expertiseList,
           experience: profile.data.experience,
           bio: profile.data.bio,
-          photoUrl: profile.data.photoUrl,
-          imageUrl: profile.data.imageUrl,
+          photoUrl: '',
         }); // Update formFields with the correct data
+        setPreviewUrl(profile.data.photoUrl);
       } catch (error) {
-        console.error(error.message);
+        toast(error.message);
       }
     };
 
     fetchProfile();
-  }, [dispatch]);
+  }, [dispatch, isEditing]);
 
   const handleEditClick = () => {
     setIsEditing(true);
     setFormFields({
       name: profileData.name,
-      expertise_list: profileData.expertise_list,
+      expertiseList: profileData.expertiseList,
       experience: profileData.experience,
       bio: profileData.bio,
-      photoUrl: profileData.photoUrl,
-      imageUrl: profileData.imageUrl,
+      photoUrl: '',
     }); // Populate form fields with existing data
+    setPreviewUrl(profileData.photoUrl);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (name === 'expertise_list') {
+    if (name === 'expertiseList') {
       setFormFields({
         ...formFields,
-        expertise_list: [...formFields.expertise_list, value],
+        expertiseList: [...formFields.expertiseList, value],
       });
     } else {
       setFormFields({
@@ -73,6 +74,14 @@ const Profile = () => {
         [name]: value,
       });
     }
+  };
+
+  // TO HANDLE FILES ON CHANGE..
+  const handleFileChange = (e) => {
+    setFormFields((prevData) => ({
+      ...prevData,
+      photoUrl: e.target.files[0],
+    }));
   };
 
   const handleFormSubmit = async (e) => {
@@ -83,10 +92,17 @@ const Profile = () => {
     formData.append('name', String(formFields.name));
     formData.append('bio', String(formFields.bio));
     formData.append('experience', Number(formFields.experience));
-    formData.append('expertiseList', JSON.stringify(formFields.expertise_list));
+
+    formFields.expertiseList.forEach((item) =>
+      formData.append('expertiseList', item),
+    );
+
     if (formFields.photoUrl) {
+      console.log('FORM FiELD - PHTO -- ', formFields.photoUrl);
       formData.append('file', formFields.photoUrl);
     }
+
+    console.log('formFields data all - ', formFields);
 
     try {
       const resultAction = await dispatch(updateUserProfile(formData));
@@ -114,13 +130,25 @@ const Profile = () => {
   const addTag = (event) => {
     if (event.key === 'Enter' && inputValue.trim() !== '') {
       event.preventDefault();
-      setTags([...tags, inputValue.trim()]);
+      // setTags([...tags, inputValue.trim()]);
+      setFormFields({
+        ...formFields,
+        expertiseList: formFields.expertiseList?.length
+          ? [...formFields.expertiseList, inputValue.trim()]
+          : [inputValue.trim()],
+      });
       setInputValue('');
     }
   };
 
   const removeTag = (indexToRemove) => {
-    setTags(tags.filter((_, index) => index !== indexToRemove));
+    // setTags(tags.filter((_, index) => index !== indexToRemove));
+    setFormFields({
+      ...formFields,
+      expertiseList: formFields.expertiseList.filter(
+        (_, index) => index !== indexToRemove,
+      ),
+    });
   };
 
   if (!profileData) {
@@ -134,7 +162,7 @@ const Profile = () => {
         <div className="col-md-7">
           <div className="card shadow-sm">
             <img
-              src={formFields.imageUrl || 'https://via.placeholder.com/150'}
+              src={photoPreviewUrl || 'https://via.placeholder.com/150'}
               alt="Doctor's profile"
               className="rounded-circle mx-auto d-block mt-3"
               style={{ width: '150px', height: '150px', objectFit: 'cover' }}
@@ -176,25 +204,27 @@ const Profile = () => {
                     </ul> */}
                     <div className="tags-input-wrapper">
                       <div className="tags">
-                        {tags.map((tag, index) => (
-                          <div key={index} className="tag">
-                            {tag}
-                            <span
-                              className="remove-tag"
-                              onClick={() => removeTag(index)}
-                            >
-                              x
-                            </span>
-                          </div>
-                        ))}
+                        {formFields?.expertiseList &&
+                          formFields?.expertiseList?.length &&
+                          formFields?.expertiseList?.map((tag, index) => (
+                            <div key={index} className="tag">
+                              {tag}
+                              <span
+                                className="remove-tag"
+                                onClick={() => removeTag(index)}
+                              >
+                                x
+                              </span>
+                            </div>
+                          ))}
                       </div>
                       <input
-                        className="tagsInput"
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         onKeyDown={addTag}
                         placeholder="Press enter to add tags"
+                        className="tagsInput"
                       />
                     </div>
                   </div>
@@ -220,14 +250,13 @@ const Profile = () => {
                     ></textarea>
                   </div>
                   <div className="form-group">
-                    <label htmlFor="imageUrl">Image URL</label>
+                    <label htmlFor="imageUrl">Image File</label>
                     <input
                       type="file"
                       className="form-control"
-                      id="imageUrl"
-                      name="photoUrl"
-                      value={formFields.photoUrl}
-                      onChange={handleChange}
+                      id="file"
+                      name="file"
+                      onChange={handleFileChange}
                     />
                   </div>
                   <button type="submit" className="btn btn-primary">
@@ -238,8 +267,9 @@ const Profile = () => {
                 <div className="card-body text-center">
                   <h3 className="card-title">{profileData.name}</h3>
                   <p className="card-subtitle mb-2 text-muted">
-                    {profileData.expertise_list.length ? (
-                      profileData.expertise_list.map((speciality, index) => (
+                    {profileData?.expertiseList &&
+                    profileData.expertiseList?.length ? (
+                      profileData.expertiseList?.map((speciality, index) => (
                         <p key={index}>{speciality}</p>
                       ))
                     ) : (

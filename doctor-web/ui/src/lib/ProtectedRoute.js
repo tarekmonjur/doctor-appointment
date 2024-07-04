@@ -1,33 +1,31 @@
-// // src/components/ProtectedRoute.js
-// import Profile from '../components/profile/Profile';
-
-// import React, { useEffect } from 'react';
-// import { Navigate, Outlet } from 'react-router-dom';
-// import { useSelector } from 'react-redux';
-
-// const ProtectedRoute = ({ element }) => {
-//   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-
-//   useEffect(() => {
-//     const authToken = localStorage.getItem('accessToken');
-//     if (isAuthenticated || authToken) {
-//     }
-//   }, [isAuthenticated]);
-//   console.log(isAuthenticated);
-
-//   return isAuthenticated ? <element /> : <Navigate to="/login" />;
-// };
-
-// export default ProtectedRoute;
-
-// src/components/ProtectedRoute.js
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { authChecker, authLogout } from '../store/slices/authSlice';
+import { unwrapResult } from '@reduxjs/toolkit';
 
 const ProtectedRoute = ({ children }) => {
-  // const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-  const isAuthenticated = localStorage.getItem('accessToken');
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  // useEffect(() => {
+  //   (async () => {
+  //     unwrapResult(await dispatch(authChecker()));
+  //     // if (isAuthenticated) {
+  //     //   try {
+  //     //     const response = unwrapResult(await dispatch(authChecker()));
+  //     //     if (response.status !== 200) {
+  //     //       unwrapResult(await dispatch(auathLogout()));
+  //     //       // navigate('/login', { replace: true });
+  //     //     }
+  //     //   } catch (error) {
+  //     //     // unwrapResult(await dispatch(authLogout()));
+  //     //     // navigate('/login', { replace: true });
+  //     //   }
+  //     // }
+  //   })();
+  // }, []);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;

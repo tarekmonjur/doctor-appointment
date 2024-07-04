@@ -25,6 +25,7 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
+  
 
   // global validation enabled..
   app.useGlobalPipes(
@@ -67,7 +68,6 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),

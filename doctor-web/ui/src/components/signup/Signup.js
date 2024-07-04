@@ -9,13 +9,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
-import { authSignup } from '../../store/slices/authSlice';
+import { authSignup, userVerification } from '../../store/slices/authSlice';
 import {
   auth,
   googleProvider,
   signInWithPopup,
   appleProvider,
   signInWithCustomToken,
+  sendEmailVerification,
 } from '../../firebaseConfig';
 import axios from 'axios';
 
@@ -29,11 +30,11 @@ const Signup = () => {
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/profile');
-    }
-  }, [isAuthenticated]);
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     navigate('/profile');
+  //   }
+  // }, [isAuthenticated]);
 
   const [role] = useState('doctor');
   const [googleToken, setGoogleToken] = useState(null);
@@ -98,12 +99,7 @@ const Signup = () => {
       const response = unwrapResult(
         await dispatch(authSignup({ ...user, role })),
       );
-      if (
-        !response.data &&
-        !response.error &&
-        response.success &&
-        response.status === 201
-      ) {
+      if (response.statusCode === 201) {
         setFormValidation({
           ...formValidation,
           errors: {},
@@ -116,8 +112,27 @@ const Signup = () => {
           email: '',
           password: '',
         });
+
+        if (response?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
+
+          if (singInToken?.user) {
+            try {
+              await sendEmailVerification(singInToken.user);
+              notify('Check your Email to verify!');
+            } catch (error) {
+              notify('Failed to Sending Email!');
+            }
+
+            // Store Token for Local storage..
+            localStorage.setItem('accessToken', singInToken?.user?.accessToken);
+            navigate('/verify');
+          }
+        }
       }
-      navigate('/profile');
 
       console.log('response', response);
     } catch (err) {
@@ -125,7 +140,6 @@ const Signup = () => {
       const message = error?.status === 429 ? error.message : '';
       const errorMsg = message ? `${message}, ${error.error}` : error.error;
       console.log('Signup failed: ', error);
-
       setFormValidation({
         ...formValidation,
         errors: {},

@@ -1,133 +1,9 @@
-// import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-// import apiClient from '../api/api'; // adjust the path as necessary
-
-// // Async action for signup
-// const authSignup = (payload) => async (dispatch) => {
-//   dispatch(authSignupRequest());
-//   try {
-//     const response = await apiClient.request({
-//       method: 'post',
-//       url: 'api/auth/register',
-//       data: payload,
-//     });
-//     dispatch(authSignupSuccess(response.data));
-//   } catch (error) {
-//     // Enhanced error logging
-//     if (error.response) {
-//       // Server responded with a status other than 2xx
-//       console.error(
-//         'Server responded with an error:',
-//         error.response.status,
-//         error.response.data,
-//       );
-//       dispatch(authSignupFailure(error.response.data));
-//     } else if (error.request) {
-//       // Request was made but no response received
-//       console.error('No response received:', error.request);
-//       dispatch(authSignupFailure('No response received from server.'));
-//     } else {
-//       // Something happened in setting up the request
-//       console.error('Error setting up request:', error.message);
-//       dispatch(authSignupFailure(error.message));
-//     }
-//   }
-// };
-
-// const authLogin = (payload) => async (dispatch) => {
-//   dispatch(authLoginRequest());
-//   try {
-//     const response = await apiClient.request({
-//       method: 'post',
-//       url: 'api/auth/login',
-//       data: payload,
-//     });
-//     dispatch(authLoginSuccess(response.data));
-//   } catch (error) {
-//     // Enhanced error logging
-//     if (error.response) {
-//       // Server responded with a status other than 2xx
-//       console.error(
-//         'Server responded with an error:',
-//         error.response.status,
-//         error.response.data,
-//       );
-//       dispatch(authLoginFailure(error.response.data));
-//     } else if (error.request) {
-//       // Request was made but no response received
-//       console.error('No response received:', error.request);
-//       dispatch(authLoginFailure('No response received from server.'));
-//     } else {
-//       // Something happened in setting up the request
-//       console.error('Error setting up request:', error.message);
-//       dispatch(authLoginFailure(error.message));
-//     }
-//   }
-// };
-
-// // Initial state
-// const initialState = {
-//   loading: false,
-//   user: null,
-//   error: null,
-//   isAuthenticate: false,
-// };
-
-// // Slice
-// const AuthSlice = createSlice({
-//   name: 'auth',
-//   initialState,
-//   reducers: {
-//     authSignupRequest: (state) => {
-//       state.loading = true;
-//       state.error = null;
-//     },
-//     authSignupSuccess: (state, action) => {
-//       state.loading = false;
-//       state.user = action.payload;
-//       state.error = null;
-//       state.isAuthenticate = true;
-//     },
-//     authSignupFailure: (state, action) => {
-//       state.loading = false;
-//       state.user = null;
-//       state.error = action.payload;
-//     },
-//     authLoginRequest: (state) => {
-//       state.loading = true;
-//       state.error = null;
-//     },
-//     authLoginSuccess: (state, action) => {
-//       state.loading = false;
-//       state.user = action.payload;
-//       state.error = null;
-//       state.isAuthenticate = true;
-//     },
-//     authLoginFailure: (state, action) => {
-//       state.loading = false;
-//       state.user = null;
-//       state.error = action.payload;
-//     },
-//   },
-// });
-
-// // Export actions and reducer
-// export const {
-//   authSignupRequest,
-//   authSignupSuccess,
-//   authSignupFailure,
-//   authLoginRequest,
-//   authLoginSuccess,
-//   authLoginFailure,
-// } = AuthSlice.actions;
-// export default AuthSlice.reducer;
-
-// // Export the async action
-// export { authSignup, authLogin };
-
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, current } from '@reduxjs/toolkit';
 import apiClient from '../api/api'; // adjust the path as necessary
 import { auth } from '../../firebaseConfig';
 import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
+
+const accessToken = localStorage.getItem('accessToken');
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -140,6 +16,62 @@ export const authSignup = createAsyncThunk(
         data: payload,
       });
       return response.data;
+    } catch (error) {
+      if (error.response) {
+        // Server responded with a status other than 2xx
+        return rejectWithValue(error.response.data);
+      } else if (error.request) {
+        // Request was made but no response received
+        return rejectWithValue('No response received from server.');
+      } else {
+        // Something happened in setting up the request
+        return rejectWithValue(error.message);
+      }
+    }
+  },
+);
+
+export const authChecker = createAsyncThunk(
+  'auth/checker',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.request({
+        method: 'get',
+        url: 'api/user/auth-check',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      return response;
+    } catch (error) {
+      if (error.response) {
+        // Server responded with a status other than 2xx
+        return rejectWithValue(error.response.data);
+      } else if (error.request) {
+        // Request was made but no response received
+        return rejectWithValue('No response received from server.');
+      } else {
+        // Something happened in setting up the request
+        return rejectWithValue(error.message);
+      }
+    }
+  },
+);
+
+export const userVerification = createAsyncThunk(
+  'user/verify',
+  async (_, { rejectWithValue }) => {
+    try {
+      const responded = await apiClient.request({
+        method: 'post',
+        url: 'api/user/verify-user',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      return responded;
     } catch (error) {
       if (error.response) {
         // Server responded with a status other than 2xx
@@ -185,7 +117,6 @@ export const authLogout = createAsyncThunk(
   'auth/logout',
   async (_, thunkAPI) => {
     try {
-      const accessToken = localStorage.getItem('accessToken');
       if (accessToken) {
         const response = await apiClient.request({
           method: 'get',
@@ -218,7 +149,6 @@ export const fetchUserProfile = createAsyncThunk(
   'api/profile',
   async (_, thunkAPI) => {
     try {
-      const accessToken = localStorage.getItem('accessToken');
       if (accessToken) {
         const response = await apiClient.request({
           method: 'get',
@@ -243,8 +173,6 @@ export const updateUserProfile = createAsyncThunk(
   'api/profileUpdate',
   async (payload, thunkAPI) => {
     try {
-      const accessToken = localStorage.getItem('accessToken');
-      console.log('MY PAYLOAD -- ', payload);
       if (accessToken) {
         const response = await apiClient.request({
           method: 'put',
@@ -297,7 +225,7 @@ const initialState = {
   loading: false,
   user: null,
   error: null,
-  isAuthenticated: false,
+  isAuthenticated: localStorage.getItem('accessToken') ? true : false,
 };
 
 // Slice
@@ -307,13 +235,33 @@ const AuthSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(authChecker.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(authChecker.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+
+        if (action?.payload?.status === 200) {
+          state.isAuthenticated = true;
+        } else {
+          state.isAuthenticated = false;
+          localStorage.removeItem('accessToken');
+        }
+      })
+      .addCase(authChecker.rejected, (state, action) => {
+        state.loading = false;
+        state.user = null;
+        state.error = action.payload;
+      })
       .addCase(fetchUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchUserProfile.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = action.payload;
+        state.user = action.payload?.data;
         state.error = null;
         state.isAuthenticated = true;
       })
@@ -360,12 +308,11 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.user = action.payload;
         state.error = null;
-        state.isAuthenticated = false;
         // Delete the token..
         const accessToken = localStorage.getItem('accessToken');
-        console.log(accessToken, 'logout successfull');
         if (accessToken) {
           localStorage.removeItem('accessToken');
+          state.isAuthenticated = false;
         }
       })
       .addCase(authLogout.rejected, (state, action) => {
@@ -378,9 +325,17 @@ const AuthSlice = createSlice({
         state.error = null;
       })
       .addCase(updateUserProfile.fulfilled, (state, action) => {
+        const placeholderData = current(state.user);
+        const actionData = action?.payload?.data;
+
+        console.log('PLACEHOLDER - ', placeholderData);
+        console.log('ACTION DATA - ', actionData);
+
         state.loading = false;
-        state.user = action.payload;
+        state.user = { ...placeholderData, ...actionData };
         state.error = null;
+
+        console.log('REDUX USER STORE ON UPDATE - ', state.user);
       })
       .addCase(updateUserProfile.rejected, (state, action) => {
         state.loading = false;
@@ -394,6 +349,17 @@ const AuthSlice = createSlice({
         state.loading = false;
       })
       .addCase(resetPassword.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(userVerification.pending, (state, action) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(userVerification.fulfilled, (state, action) => {
+        state.loading = false;
+      })
+      .addCase(userVerification.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

@@ -12,6 +12,7 @@ import Signup from './components/signup/Signup';
 import ProtectedRoute from './lib/ProtectedRoute';
 import GuestRoute from './lib/guestRoute';
 import ForgotPassword from './components/login/ForgotPassword';
+import Verify from './components/Verify';
 
 function App() {
   return (
@@ -21,11 +22,21 @@ function App() {
         <Route path="/signup" element={<GuestRoute element={<Signup />} />} /> */}
         <Route path="/login" element={<LoginPage> </LoginPage>} />
         <Route path="/signup" element={<Signup> </Signup>} />
+
         <Route
           path="/forgotPassword"
           element={<ForgotPassword> </ForgotPassword>}
         />
 
+        <Route
+          path="/verify"
+          element={
+            <ProtectedRoute>
+              {' '}
+              <Verify />{' '}
+            </ProtectedRoute>
+          }
+        />
         <Route path="/" element={<Layout />}>
           <Route
             path="/availability"
