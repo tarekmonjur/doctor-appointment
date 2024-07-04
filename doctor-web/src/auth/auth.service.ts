@@ -1,0 +1,324 @@
+import { Injectable, HttpStatus } from '@nestjs/common';
+import { FirebaseService } from '../firebase/firebase.service';
+import * as admin from 'firebase-admin';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { IApiResponse, IUnsafeObject } from '@common/types';
+import { FirebaseAuthError } from 'firebase-admin/lib/utils/error';
+
+@Injectable()
+export class AuthService {
+  constructor(private readonly firebaseService: FirebaseService) {}
+
+  /**
+   * VERIFY PROVIDER TOKEN
+   * @param token
+   * @param type
+   * @returns
+   */
+  private async verifyProviderToken(
+    token: string,
+    type: 'google' | 'apple' | false,
+  ) {
+    const providerUser = await this.firebaseService
+      .getAuth()
+      .verifyIdToken(token);
+
+    if (!providerUser) {
+      return {
+        statusCode: HttpStatus.UNAUTHORIZED,
+        message: 'Invalid token',
+        data: null,
+        error: {
+          code: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid token',
+        },
+      };
+    }
+
+    if (type === 'google') {
+      return {
+        uid: providerUser.uid || providerUser.user_id,
+        email: providerUser.email,
+        displayName: providerUser.name || '',
+        photoURL: providerUser.picture || '',
+        emailVerified: providerUser.email_verified,
+      };
+    }
+
+    if (type === 'apple') {
+      console.log('APPLE PROVIDER TOKEN USER - ', providerUser);
+      return providerUser;
+    }
+
+    return providerUser;
+  }
+
+  /**
+   * GENERATE TOKEN FOR USER
+   * @param uid
+   * @returns
+   */
+  private async generateToken(uid: string): Promise<string> {
+    return await this.firebaseService.getAuth().createCustomToken(uid);
+  }
+
+  /**
+   * THE ROLE CHECKER METHOD
+   * @param role
+   * @returns
+   */
+  private roleChecker(role: string): boolean {
+    if (role !== 'doctor' && role !== 'customer' && role !== 'admin') {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * REGISTRATION METHOD
+   * @param param0 { name: string, email: String, password: String, role: string, token: String, provider: String }
+   */
+  async register({
+    name,
+    email,
+    password,
+    role = 'customer',
+    token,
+    provider = false,
+  }: RegisterDto): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      let userRecord: any;
+
+      // Role checked..
+      const validRole = this.roleChecker(role);
+
+      if (validRole === false) {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid Role',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid Role',
+          },
+        };
+      }
+
+      if (token) {
+        userRecord = await this.verifyProviderToken(token, provider);
+      }
+
+      // If user exists, optionally update their profile
+      if (!provider) {
+        userRecord = await this.firebaseService.getAuth().createUser({
+          email,
+          password: password,
+          displayName: name,
+        });
+      }
+
+      // Add/update user profile in Firestore
+      await this.firebaseService
+        .getFirestore()
+        .collection('profiles')
+        .doc(userRecord.uid)
+        .set(
+          {
+            name: !provider ? name : userRecord.displayName,
+            email: !provider ? email : userRecord.email,
+            photoUrl: !provider ? '' : userRecord.photoURL,
+            role: role,
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            isVerified: userRecord.emailVerified,
+            bio: '',
+            experience: 0,
+            expertise_list: [],
+          },
+          { merge: true },
+        );
+
+      // Generate a new id token..
+      const idToken = await this.generateToken(userRecord.uid);
+
+      return {
+        message: 'User registered successfully!',
+        statusCode: HttpStatus.CREATED,
+        data: {
+          userId: userRecord.uid,
+          email: userRecord.email,
+          name: userRecord.displayName,
+          emailVerified: userRecord.emailVerified,
+          photoUrl: userRecord.photoURL,
+          creationTime: userRecord.metadata?.creationTime,
+          lastSignInTime: userRecord.metadata?.lastSignInTime,
+          lastRefreshTime: userRecord.metadata?.lastRefreshTime,
+          idToken,
+        },
+      };
+    } catch (error) {
+      const firebaseError = error as FirebaseAuthError;
+      if (firebaseError.code) {
+        switch (firebaseError.code) {
+          case 'auth/email-already-exists':
+            return {
+              statusCode: HttpStatus.CONFLICT,
+              message: 'Email already exists',
+              data: null,
+              error: {
+                code: HttpStatus.CONFLICT,
+                message: 'Email already exists',
+              },
+            };
+          case 'auth/weak-password':
+            return {
+              statusCode: HttpStatus.BAD_REQUEST,
+              message: 'Password is too weak',
+              data: null,
+              error: {
+                code: HttpStatus.BAD_REQUEST,
+                message: 'Password is too weak',
+              },
+            };
+          default:
+            return {
+              statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+              message: 'Registration failed',
+              data: null,
+              error: {
+                code: HttpStatus.INTERNAL_SERVER_ERROR,
+                message: 'Registration failed',
+              },
+            };
+        }
+      } else {
+        return {
+          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An unexpected error occurred',
+          data: null,
+          error: {
+            code: HttpStatus.INTERNAL_SERVER_ERROR,
+            message: 'An unexpected error occurred',
+          },
+        };
+      }
+    }
+  }
+
+  /**
+   * LOGIN METHOD
+   * @param param0 { email: String, token: String, provider: String }
+   */
+  async login({
+    token,
+    role = 'customer',
+    provider = false,
+  }: LoginDto): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      let userRecord: any;
+
+      // Role checked..
+      const validRole = this.roleChecker(role);
+
+      if (validRole === false) {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid Role',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid Role',
+          },
+        };
+      }
+
+      if (token && provider) {
+        userRecord = await this.verifyProviderToken(token, provider);
+
+        // Check if user exists..
+        const user = await this.firebaseService
+          .getAuth()
+          .getUser(userRecord.uid);
+
+        if (!user) {
+          // Automatically register user if they don't exist..
+          await this.register({
+            name: userRecord.displayName,
+            email: userRecord.email,
+            password: '',
+            token: token,
+            role: role,
+            provider: provider,
+          });
+        }
+
+        // Re-fetch the user record after registration..
+        userRecord = await this.firebaseService
+          .getAuth()
+          .getUser(userRecord.uid);
+      } else {
+        // The client should handle login with email/password..
+        // We can also verify our user with token which is provided from client..
+        // const user = await this.firebaseService.getAuth().getUserByEmail(email);
+        const decodedToken = await this.verifyProviderToken(token, false);
+        const user = await this.firebaseService
+          .getAuth()
+          .getUser(decodedToken.uid);
+
+        if (!user) {
+          return {
+            statusCode: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid credentials',
+            data: null,
+            error: {
+              code: HttpStatus.UNAUTHORIZED,
+              message: 'Invalid credentials',
+            },
+          };
+        }
+
+        userRecord = user;
+      }
+
+      // Generate a new id token..
+      const idToken = await this.generateToken(userRecord.uid);
+
+      return {
+        message: 'User logged in successfully',
+        statusCode: HttpStatus.OK,
+        data: {
+          userId: userRecord.uid,
+          email: userRecord.email,
+          name: userRecord.displayName,
+          emailVerified: userRecord.emailVerified,
+          photoUrl: userRecord.photoURL,
+          idToken,
+        },
+      };
+    } catch (error) {
+      const firebaseError = error as FirebaseAuthError;
+
+      if (firebaseError.code === 'auth/user-not-found') {
+        return {
+          statusCode: HttpStatus.UNAUTHORIZED,
+          message: 'Invalid credentials',
+          data: null,
+          error: {
+            code: HttpStatus.UNAUTHORIZED,
+            message: 'Invalid credentials',
+          },
+        };
+      }
+
+      return {
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: 'An unexpected error occurred',
+        data: null,
+        error: {
+          code: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An unexpected error occurred',
+        },
+      };
+    }
+  }
+}

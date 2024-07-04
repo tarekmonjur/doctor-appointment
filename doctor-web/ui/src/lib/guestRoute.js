@@ -1,0 +1,15 @@
+// src/components/ProtectedRoute.js
+import Profile from '../components/profile/Profile';
+import { Outlet } from 'react-router-dom';
+
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+
+const GuestRoute = ({ element }) => {
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  return isAuthenticated ? <Profile /> : element;
+};
+
+export default GuestRoute;
