@@ -236,11 +236,18 @@ export class AuthService {
         userRecord = await this.verifyProviderToken(token, provider);
 
         // Check if user exists..
-        const user = await this.firebaseService
+        const authUser = await this.firebaseService
           .getAuth()
           .getUser(userRecord.uid);
 
-        if (!user) {
+        // Check from DB also.. for existing user
+        const dbUser = await this.firebaseService
+          .getFirestore()
+          .collection('profiles')
+          .doc(userRecord.uid)
+          .get();
+
+        if (authUser && dbUser.exists === false) {
           // Automatically register user if they don't exist..
           await this.register({
             name: userRecord.displayName,

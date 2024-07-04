@@ -3,8 +3,6 @@ import apiClient from '../api/api'; // adjust the path as necessary
 import { auth } from '../../firebaseConfig';
 import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
 
-const accessToken = localStorage.getItem('accessToken');
-
 // Async action for signup
 export const authSignup = createAsyncThunk(
   'auth/signup',
@@ -34,6 +32,7 @@ export const authSignup = createAsyncThunk(
 export const authChecker = createAsyncThunk(
   'auth/checker',
   async (_, { rejectWithValue }) => {
+    const accessToken = localStorage.getItem('accessToken');
     try {
       const response = await apiClient.request({
         method: 'get',
@@ -62,6 +61,7 @@ export const authChecker = createAsyncThunk(
 export const userVerification = createAsyncThunk(
   'user/verify',
   async (_, { rejectWithValue }) => {
+    const accessToken = localStorage.getItem('accessToken');
     try {
       const responded = await apiClient.request({
         method: 'post',
@@ -116,6 +116,7 @@ export const authLogin = createAsyncThunk(
 export const authLogout = createAsyncThunk(
   'auth/logout',
   async (_, thunkAPI) => {
+    const accessToken = localStorage.getItem('accessToken');
     try {
       if (accessToken) {
         const response = await apiClient.request({
@@ -148,11 +149,13 @@ export const authLogout = createAsyncThunk(
 export const fetchUserProfile = createAsyncThunk(
   'api/profile',
   async (_, thunkAPI) => {
+    const accessToken = localStorage.getItem('accessToken');
+    console.log('ACCESS TOKEN HERE - ', accessToken);
     try {
       if (accessToken) {
         const response = await apiClient.request({
           method: 'get',
-          url: 'api/profile', // Adjust the endpoint URL according to your API
+          url: 'api/profile',
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -172,6 +175,7 @@ export const fetchUserProfile = createAsyncThunk(
 export const updateUserProfile = createAsyncThunk(
   'api/profileUpdate',
   async (payload, thunkAPI) => {
+    const accessToken = localStorage.getItem('accessToken');
     try {
       if (accessToken) {
         const response = await apiClient.request({
@@ -261,13 +265,16 @@ const AuthSlice = createSlice({
       })
       .addCase(fetchUserProfile.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = action.payload?.data;
-        state.error = null;
-        state.isAuthenticated = true;
+
+        if (action?.payload?.statusCode === 200) {
+          state.user = action?.payload?.data;
+          state.error = null;
+          state.isAuthenticated = true;
+          console.log('FETCHED HERE -- ', action?.payload?.data);
+        }
       })
       .addCase(fetchUserProfile.rejected, (state, action) => {
         state.loading = false;
-        state.user = null;
         state.error = action.payload;
       })
       .addCase(authSignup.pending, (state) => {
@@ -327,15 +334,9 @@ const AuthSlice = createSlice({
       .addCase(updateUserProfile.fulfilled, (state, action) => {
         const placeholderData = current(state.user);
         const actionData = action?.payload?.data;
-
-        console.log('PLACEHOLDER - ', placeholderData);
-        console.log('ACTION DATA - ', actionData);
-
         state.loading = false;
         state.user = { ...placeholderData, ...actionData };
         state.error = null;
-
-        console.log('REDUX USER STORE ON UPDATE - ', state.user);
       })
       .addCase(updateUserProfile.rejected, (state, action) => {
         state.loading = false;

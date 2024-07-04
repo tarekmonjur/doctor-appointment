@@ -169,18 +169,14 @@ const Login = () => {
             auth,
             response?.data?.idToken,
           );
-          console.log(singInToken);
           if (singInToken?.user) {
             // Store Token for Local storage..
             localStorage.setItem('accessToken', singInToken?.user?.accessToken);
             notify(response.message);
-            navigate('/profile');
+            navigate('/profile', { replace: true });
           }
         }
       }
-
-      // setName(result.user.displayName);
-      // setEmail(result.user.email);
     } catch (error) {
       notify('Google sign-in failed');
       console.error(error);
