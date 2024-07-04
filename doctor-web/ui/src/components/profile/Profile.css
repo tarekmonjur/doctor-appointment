@@ -1,5 +1,9 @@
 .card {
+  display: flex;
   min-width: 500px;
+  align-content: center;
+  justify-content: center;
+  margin-left: -85px;
 }
 
 @media (max-width: 768px) {
@@ -76,4 +80,8 @@ input {
   background: white;
   border-radius: 5px;
   padding: 0.5rem 0.5rem 0 0.1rem;
+}
+
+.card{
+  align-content: center;
 }

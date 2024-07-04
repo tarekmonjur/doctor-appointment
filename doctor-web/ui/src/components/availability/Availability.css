@@ -7,6 +7,27 @@
 .day-container .day-switch {
   flex: 1;
 }
+/* Availability.css */
+
+.day-container {
+  display: flex;
+  align-items: center;
+}
+
+.day-switch {
+  width: auto;
+  flex: 0 0 80px; /* Adjust the width as needed */
+}
+
+.time-slots-container {
+  flex: 1;
+}
+
+.dropdown-scrollable {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 
 .time-slots-container {
   flex: 2;

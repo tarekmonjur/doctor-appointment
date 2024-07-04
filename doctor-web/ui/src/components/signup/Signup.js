@@ -18,7 +18,7 @@ import {
   signInWithCustomToken,
   sendEmailVerification,
 } from '../../firebaseConfig';
-import axios from 'axios';
+import { authLogin } from '../../store/slices/authSlice';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -133,8 +133,6 @@ const Signup = () => {
           }
         }
       }
-
-      console.log('response', response);
     } catch (err) {
       const error = err;
       const message = error?.status === 429 ? error.message : '';
@@ -149,15 +147,32 @@ const Signup = () => {
     }
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (e) => {
+    e.preventDefault();
     try {
       const result = await signInWithPopup(auth, googleProvider);
       const token = await result.user.getIdToken();
-      navigate('/profile');
-      setGoogleToken(token);
-      alert('Success: Google sign-in successful');
+
+      const response = unwrapResult(
+        await dispatch(authLogin({ token, role, provider: 'google' })),
+      );
+
+      if (response.statusCode === 200) {
+        if (response?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(
+            auth,
+            response?.data?.idToken,
+          );
+          if (singInToken?.user) {
+            // Store Token for Local storage..
+            localStorage.setItem('accessToken', singInToken?.user?.accessToken);
+            notify(response.message);
+            navigate('/profile', { replace: true });
+          }
+        }
+      }
     } catch (error) {
-      alert('Google sign-in failed');
+      notify('Google sign-in failed');
       console.error(error);
     }
   };
