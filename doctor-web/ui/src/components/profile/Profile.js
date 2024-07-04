@@ -168,7 +168,7 @@ const Profile = () => {
                       className="form-control"
                       id="name"
                       name="name"
-                      value={formFields.name}
+                      value={formFields?.name}
                       onChange={handleChange}
                     />
                   </div>
@@ -226,7 +226,7 @@ const Profile = () => {
                       className="form-control"
                       id="experience"
                       name="experience"
-                      value={formFields.experience}
+                      value={formFields?.experience}
                       onChange={handleChange}
                     />
                   </div>
@@ -236,7 +236,7 @@ const Profile = () => {
                       className="form-control"
                       id="bio"
                       name="bio"
-                      value={formFields.bio}
+                      value={formFields?.bio}
                       onChange={handleChange}
                     ></textarea>
                   </div>
@@ -256,7 +256,7 @@ const Profile = () => {
                 </form>
               ) : (
                 <div className="card-body text-center">
-                  <h3 className="card-title">{profileData.name}</h3>
+                  <h3 className="card-title">{profileData?.name}</h3>
                   <p className="card-subtitle mb-2 text-muted">
                     {profileData?.expertiseList &&
                       profileData.expertiseList?.length ? (
@@ -269,9 +269,9 @@ const Profile = () => {
                   </p>
                   <p className="card-text">
                     <span className="text-muted">Experience:</span>{' '}
-                    {profileData.experience}+ years
+                    {profileData?.experience}+ years
                   </p>
-                  <p className="card-text">{profileData.bio}</p>
+                  <p className="card-text">{profileData?.bio}</p>
                   <button
                     onClick={handleEditClick}
                     className="btn btn-link text-secondary"
