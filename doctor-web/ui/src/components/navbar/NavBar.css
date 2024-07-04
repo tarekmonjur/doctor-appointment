@@ -17,3 +17,11 @@
   margin: 0 10px; /* Adjust spacing between links */
 }
 
+.brand{
+  padding: 1px 1px 10px 10px;
+}
+
+.active {
+  font-weight: bold;
+}
+

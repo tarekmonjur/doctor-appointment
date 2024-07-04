@@ -9,11 +9,13 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { ToastContainer, toast } from 'react-toastify';
+import { ScaleLoader } from 'react-spinners'; // Import Spinner
 
 const Profile = () => {
   const dispatch = useDispatch();
   const [profileData, setProfileData] = useState(null); // State to store profile data
   const [isEditing, setIsEditing] = useState(false);
+  let [loading, setLoading] = useState(true);
   const [inputValue, setInputValue] = useState('');
   const [formFields, setFormFields] = useState({
     name: '',
@@ -31,6 +33,7 @@ const Profile = () => {
       try {
         const resultAction = await dispatch(fetchUserProfile());
         const profile = unwrapResult(resultAction);
+        setLoading(false);
         console.log(profile);
         setProfileData(profile.data);
         setFormFields({
@@ -151,14 +154,18 @@ const Profile = () => {
     });
   };
 
-  if (!profileData) {
-    return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="flex text-center justify-center">
+        <ScaleLoader size={150} color={'#18A0FB'} loading={loading} />
+      </div>
+    );
   }
 
   return (
     <div className="container">
       <ToastContainer />
-      <div className="row justify-content-center mt-4">
+      <div className="row justify-content-center mt-4 center">
         <div className="col-md-7">
           <div className="card shadow-sm">
             <img

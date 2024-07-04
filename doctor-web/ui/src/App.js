@@ -40,11 +40,21 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route
             path="/availability"
-            element={<ProtectedRoute element={<Availability />} />}
+            element={
+              <ProtectedRoute>
+                {' '}
+                <Availability />{' '}
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/bookings"
-            element={<ProtectedRoute element={<Bookings />} />}
+            element={
+              <ProtectedRoute>
+                {' '}
+                <Bookings />{' '}
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/profile"
