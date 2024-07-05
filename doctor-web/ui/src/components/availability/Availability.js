@@ -111,7 +111,7 @@ const Availability = () => {
                   label={day.day}
                   checked={day.enabled}
                   onChange={() => handleToggle(dayIndex)}
-                  className="day-switch"
+                  className="day-switch custom-switch"
                 />
               </Col>
               <Col xs={9}>

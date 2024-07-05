@@ -5,7 +5,7 @@
 }
 
 .day-container .day-switch {
-  flex: 1;
+  flex: 1/2;
 }
 /* Availability.css */
 
@@ -15,7 +15,7 @@
 }
 
 .day-switch {
-  width: auto;
+  width: 30px;
   flex: 0 0 80px; /* Adjust the width as needed */
 }
 
@@ -70,4 +70,15 @@
 
 .d-flex.justify-content-between {
   margin-bottom: 1rem;
+}
+
+
+.small-switch {
+  transform: scale(0.7); 
+}
+
+.custom-switch .form-check-input {
+  display: block;
+  margin: 0 10px;
+  min-width: 40px;
 }

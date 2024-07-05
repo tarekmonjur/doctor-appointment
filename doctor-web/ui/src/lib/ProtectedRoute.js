@@ -5,9 +5,19 @@ import { authChecker, authLogout } from '../store/slices/authSlice';
 import { unwrapResult } from '@reduxjs/toolkit';
 
 const ProtectedRoute = ({ children }) => {
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+      dispatch(authChecker());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   // useEffect(() => {
   //   (async () => {
