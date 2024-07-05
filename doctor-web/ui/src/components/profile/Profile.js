@@ -194,7 +194,7 @@ const Profile = () => {
                       ))}
                     </ul> */}
                     <div className="tags-input-wrapper">
-                      <div className="tags">
+                      {/* <div className="tags">
                         {formFields?.expertiseList &&
                           formFields?.expertiseList?.length &&
                           formFields?.expertiseList?.map((tag, index) => (
@@ -208,7 +208,23 @@ const Profile = () => {
                               </span>
                             </div>
                           ))}
+                      </div> */}
+                      <div className="tags">
+                        {Array.isArray(formFields?.expertiseList) &&
+                          formFields.expertiseList.length > 0 &&
+                          formFields.expertiseList.map((tag, index) => (
+                            <div key={index} className="tag">
+                              {tag}
+                              <span
+                                className="remove-tag"
+                                onClick={() => removeTag(index)}
+                              >
+                                x
+                              </span>
+                            </div>
+                          ))}
                       </div>
+
                       <input
                         type="text"
                         value={inputValue}
@@ -250,18 +266,30 @@ const Profile = () => {
                       onChange={handleFileChange}
                     />
                   </div>
-                  <button type="submit" className="btn btn-primary">
-                    Save
-                  </button>
+                  <div className="divided">
+                    <button
+                      onClick={(e) => setIsEditing(false)}
+                      type="submit"
+                      className="btn btn-primary cancle"
+                    >
+                      Cancle
+                    </button>
+                    <button type="submit" className="btn btn-primary save">
+                      Save
+                    </button>
+                  </div>
                 </form>
               ) : (
                 <div className="card-body text-center">
-                  <h3 className="card-title">{profileData?.name}</h3>
-                  <p className="card-subtitle mb-2 text-muted">
+                  <h3 className="card-title ">{profileData?.name}</h3>
+                  <h4>Experties </h4>
+                  <p className="card-subtitle mb-2 text-muted  head-experties">
                     {profileData?.expertiseList &&
-                      profileData.expertiseList?.length ? (
+                    profileData.expertiseList?.length ? (
                       profileData.expertiseList?.map((speciality, index) => (
-                        <p key={index}>{speciality}</p>
+                        <p className="experties" key={index}>
+                          {speciality}
+                        </p>
                       ))
                     ) : (
                       <p>No Experties</p>

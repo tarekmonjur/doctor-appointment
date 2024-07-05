@@ -12,6 +12,11 @@
   width: 100%;
 }
 
+.book{
+  display: grid;
+  justify-content: center;
+}
+
 /* Set text color for navigation links */
 .nav-link {
   color: black !important;
