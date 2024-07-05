@@ -18,10 +18,10 @@ const Verify = () => {
         setMessage(response?.data.data.message ?? '');
       }
       if (response?.data?.data?.statusCode === 200) {
-        // After 3 second we will navigate user to profile page..
+        // After 2 second we will navigate user to profile page..
         setTimeout(() => {
           navigate('/profile');
-        }, 3000);
+        }, 2000);
       }
     } catch (_error) {
       notify('Server Error Occured!');

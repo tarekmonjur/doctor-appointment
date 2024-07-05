@@ -9,7 +9,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { ToastContainer, toast } from 'react-toastify';
-import { ScaleLoader } from 'react-spinners'; // Import Spinner
+import { ScaleLoader } from 'react-spinners';
 
 const Profile = () => {
   const dispatch = useDispatch();
