@@ -34,15 +34,14 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     console.log(error?.response);
-    const statusCode =
-      error?.response?.statusCode || error.response?.status || 500;
+    const statusCode = error?.response?.statusCode || error.response?.status || 500;
     const errorData = {
       ...error?.response,
       statusCode,
+      data: null,
       error: error.message,
       message: error?.response?.statusText ?? error.code,
     };
-    const errorResp = error.message;
     return Promise.reject(errorData);
   },
 );
