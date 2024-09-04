@@ -14,6 +14,7 @@ const Verify = () => {
   const fetchData = async () => {
     try {
       const response = unwrapResult(await dispatch(userVerification()));
+      console.log(response);
       if (response?.data?.data) {
         setMessage(response?.data.data.message ?? '');
       }
@@ -24,7 +25,7 @@ const Verify = () => {
         }, 2000);
       }
     } catch (_error) {
-      notify('Server Error Occured!');
+      notify('Server Error Occurred!');
       setMessage('Something wrong!!!');
     }
   };

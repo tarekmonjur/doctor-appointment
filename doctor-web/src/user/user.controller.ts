@@ -58,9 +58,7 @@ export class UserController {
     status: 400,
     description: 'The user is there in the system.',
   })
-  async authCheck(
-    @Req() req: any,
-  ): Promise<IApiResponse<IUnsafeObject>> {
+  async authCheck(@Req() req: any): Promise<IApiResponse<IUnsafeObject>> {
     const userId = req.user.uid;
     return this.userService.userAuthChecker(userId);
   }

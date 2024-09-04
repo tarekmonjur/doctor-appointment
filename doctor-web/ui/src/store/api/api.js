@@ -1,10 +1,6 @@
 import axios from 'axios';
-// import { getErrorResponse } from '../../utils';
 
 const { NODE_ENV } = process.env;
-
-// console.log({ REACT_APP_ENV });
-console.log(process.env);
 
 export const API_BASE_URL =
   NODE_ENV === 'development' && 'http://localhost:3000/';
@@ -37,14 +33,17 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const statusCode = error.response?.status || 500;
+    console.log(error?.response);
+    const statusCode =
+      error?.response?.statusCode || error.response?.status || 500;
     const errorData = {
       ...error?.response,
+      statusCode,
       error: error.message,
       message: error?.response?.statusText ?? error.code,
     };
     const errorResp = error.message;
-    return Promise.reject(errorResp);
+    return Promise.reject(errorData);
   },
 );
 

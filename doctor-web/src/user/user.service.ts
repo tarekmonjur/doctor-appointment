@@ -25,7 +25,6 @@ export class UserService {
     }
   }
 
-  
   /**
    * CHECKING USER AUTHENTICATION
    * @param userId
@@ -39,7 +38,7 @@ export class UserService {
         message: 'User auth checked successfully',
         statusCode: HttpStatus.OK,
         data: { ...userRecord },
-      }
+      };
     } catch (error) {
       return {
         message: 'An error occurred while checking user auth email',
@@ -76,7 +75,8 @@ export class UserService {
       } else {
         // Email not verified then..
         return {
-          message: 'Email not verified, please check your email for verification link.',
+          message:
+            'Email not verified, please check your email for verification link.',
           statusCode: HttpStatus.BAD_REQUEST,
           data: null,
         };

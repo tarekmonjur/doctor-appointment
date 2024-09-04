@@ -25,7 +25,6 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: 'v',
   });
-  
 
   // global validation enabled..
   app.useGlobalPipes(

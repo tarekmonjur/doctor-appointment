@@ -22,9 +22,8 @@ const Signup = () => {
   });
 
   // STORES FOR LOGIN..
-  const { isAuthenticated, loading, error, providerLoading, isVerifyNeeded } = useSelector(
-    (state) => state.auth,
-  );
+  const { isAuthenticated, loading, error, providerLoading, isVerifyNeeded } =
+    useSelector((state) => state.auth);
 
   const [role] = useState('doctor');
 
@@ -41,15 +40,31 @@ const Signup = () => {
       notify(error);
     }
 
-    if (isAuthenticated && !isVerifyNeeded && (!loading || !providerLoading) && !error) {
+    if (
+      isAuthenticated &&
+      !isVerifyNeeded &&
+      (!loading || !providerLoading) &&
+      !error
+    ) {
       navigate('/profile', { replace: true });
     }
 
-    if (isAuthenticated && isVerifyNeeded && (!loading || !providerLoading) && !error) {
+    if (
+      isAuthenticated &&
+      isVerifyNeeded &&
+      (!loading || !providerLoading) &&
+      !error
+    ) {
       navigate('/verify', { replace: true });
     }
-
-  }, [isAuthenticated, loading, error, navigate, providerLoading, isVerifyNeeded]);
+  }, [
+    isAuthenticated,
+    loading,
+    error,
+    navigate,
+    providerLoading,
+    isVerifyNeeded,
+  ]);
 
   const handleChange = (field, event) => {
     setUser({
@@ -241,10 +256,13 @@ const Signup = () => {
                     width: '100%',
                   }}
                 >
-                  <ScaleLoader size={50} color={'#18A0FB'} loading={providerLoading} />
+                  <ScaleLoader
+                    size={50}
+                    color={'#18A0FB'}
+                    loading={providerLoading}
+                  />
                 </div>
               )}
-
             </div>
           </div>
         </div>

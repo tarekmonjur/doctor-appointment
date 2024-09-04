@@ -10,7 +10,7 @@ const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useSelector((state) => state.auth);
 
   useEffect(() => {
-      dispatch(authChecker());
+    dispatch(authChecker());
   }, [dispatch]);
 
   useEffect(() => {

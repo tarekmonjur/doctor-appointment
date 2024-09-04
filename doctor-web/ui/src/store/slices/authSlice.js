@@ -9,6 +9,7 @@ import {
   googleProvider,
   sendEmailVerification,
 } from '../../firebaseConfig';
+import { APP_URL } from './../../types/const';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -61,7 +62,9 @@ export const authRegister = createAsyncThunk(
           );
 
           if (singInToken?.user) {
-            await sendEmailVerification(singInToken.user);
+            await sendEmailVerification(singInToken.user, {
+              url: APP_URL + '/login',
+            });
             return singInToken?.user;
           }
         }
@@ -407,12 +410,12 @@ const AuthSlice = createSlice({
 
         if (action?.payload?.error) {
           if (action?.payload?.statusCode === 409) {
-            state.error = "Email already exists, please try with another one.";
+            state.error = 'Email already exists, please try with another one.';
             state.isAuthenticated = false;
             return state;
           }
         }
-        
+
         if (action?.payload) {
           state.error = null;
           localStorage.setItem('accessToken', action?.payload?.accessToken);

@@ -37,7 +37,7 @@ const Login = () => {
 
   // REDUX ACTIONS EFFECTS WITH LOGIN USER..
   useEffect(() => {
-    if (!isAuthenticated && (!loading) && error) {
+    if (!isAuthenticated && !loading && error) {
       notify(error);
     }
 
@@ -211,7 +211,11 @@ const Login = () => {
                     width: '100%',
                   }}
                 >
-                  <ScaleLoader size={50} color={'#18A0FB'} loading={providerLoading} />
+                  <ScaleLoader
+                    size={50}
+                    color={'#18A0FB'}
+                    loading={providerLoading}
+                  />
                 </div>
               )}
             </div>
