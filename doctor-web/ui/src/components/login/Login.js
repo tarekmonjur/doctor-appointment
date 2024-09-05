@@ -10,11 +10,11 @@ import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { authLogin, authGoogleSignIn } from '../../store/slices/authSlice';
 import { ScaleLoader } from 'react-spinners';
+import { ToastErrorMessage } from './../common/ToastMessageWrapper';
 
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const notify = (message) => toast(message);
 
   // STORES FOR LOGIN..
   const { isAuthenticated, loading, error, providerLoading } = useSelector(
@@ -38,7 +38,10 @@ const Login = () => {
   // REDUX ACTIONS EFFECTS WITH LOGIN USER..
   useEffect(() => {
     if (!isAuthenticated && !loading && error) {
-      notify(error);
+      ToastErrorMessage({
+        title: error?.message,
+        message: error?.error?.message,
+      });
     }
 
     if (isAuthenticated && (!loading || !providerLoading) && !error) {
@@ -102,7 +105,10 @@ const Login = () => {
     try {
       dispatch(authGoogleSignIn({ role }));
     } catch (error) {
-      notify('Google sign-in failed');
+      ToastErrorMessage({
+        title: 'Google sign-in failed',
+        message: error?.message,
+      });
       console.error(error);
     }
   };
@@ -120,7 +126,16 @@ const Login = () => {
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
             <div className="login-form">
               <ToastContainer />
-              <h1>Welcome Back</h1>
+              {error?.statusCode === 403 ? (
+                <>
+                  <h1>Email is not verify</h1>{' '}
+                  <p>Please verify your email address <Link to="/verify"><strong>here</strong></Link></p>
+                </>
+              ) : (
+                <>
+                  <h1>Welcome Back</h1>
+                </>
+              )}
               <form onSubmit={handleSubmit}>
                 <div className="form-group">
                   <label htmlFor="username">Email</label>
@@ -185,7 +200,7 @@ const Login = () => {
               </form>
               <div className="signup-option mt-3">
                 <span>
-                  Don't have an account?<Link to="/Signup">Signup</Link>
+                  Don't have an account? <Link to="/Signup">Signup</Link>
                 </span>
               </div>
 

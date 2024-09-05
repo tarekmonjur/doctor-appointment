@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { auth, signInWithPopup, appleProvider } from '../../firebaseConfig';
 import { authGoogleSignIn, authRegister } from '../../store/slices/authSlice';
 import { ScaleLoader } from 'react-spinners';
+import { ToastErrorMessage } from './../common/ToastMessageWrapper';
 
 const Signup = () => {
   const dispatch = useDispatch();
@@ -37,7 +38,10 @@ const Signup = () => {
   // REDUX ACTIONS EFFECTS WITH LOGIN USER..
   useEffect(() => {
     if (!isAuthenticated && !loading && error) {
-      notify(error);
+      ToastErrorMessage({
+        title: error?.message,
+        message: error?.error?.message
+      });
     }
 
     if (
@@ -93,7 +97,6 @@ const Signup = () => {
     return { valid, errors };
   };
 
-  const notify = (message) => toast(message);
 
   // HANDLE LOGIN WITH CREDENTIALS..
   const handleSubmit = async (e) => {
@@ -127,8 +130,10 @@ const Signup = () => {
     try {
       dispatch(authGoogleSignIn({ role }));
     } catch (error) {
-      notify('Google sign-in failed');
-      console.error(error);
+      ToastErrorMessage({
+        title: error?.message,
+        message: error?.error?.message
+      });
     }
   };
 

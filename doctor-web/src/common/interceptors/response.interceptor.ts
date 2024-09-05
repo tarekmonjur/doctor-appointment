@@ -15,6 +15,7 @@ export class ApiResponseFormat implements IApiResponse {
     timestamp: new Date().toUTCString(),
   };
   statusCode: HttpStatus = HttpStatus.OK;
+  status: HttpStatus = HttpStatus.OK;
   error?: IApiResError;
   data: IUnsafeObject | null = null;
   message: string = 'Request Success';
@@ -28,7 +29,10 @@ export class ApiResponseFormat implements IApiResponse {
     if (response?.message) {
       this.message = response.message;
     }
+
     this.statusCode = response?.statusCode || statusCode;
+    this.status = this.statusCode;
+
     if (response?.error) {
       this.error = response.error;
     }

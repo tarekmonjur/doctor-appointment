@@ -328,4 +328,51 @@ export class AuthService {
       };
     }
   }
+
+  /**
+   * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
+   * @param userId
+   * @returns
+   */
+  async verifyUserProfileEmail(
+    stateCode: string,
+  ): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      const userRecord = await this.firebaseService
+        .getAuth()
+        .verifyIdToken(stateCode);
+
+      if (!userRecord?.emailVerified) {
+        // Update the isVerified field of firestore DB..
+        await this.firebaseService
+          .getFirestore()
+          .collection('profiles')
+          .doc(userRecord?.uid)
+          .set({ isVerified: true }, { merge: true });
+
+        return {
+          message: 'Email verified successfully',
+          statusCode: HttpStatus.OK,
+          data: null,
+        };
+      } else {
+        return {
+          message: 'Email already verified, please login.',
+          statusCode: HttpStatus.BAD_REQUEST,
+          data: null,
+        };
+      }
+    } catch (error) {
+      console.log(error);
+      return {
+        message: 'An error occurred while verifying email',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        data: null,
+        error: {
+          code: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An error occurred while verifying email',
+        },
+      };
+    }
+  }
 }

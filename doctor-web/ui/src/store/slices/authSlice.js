@@ -23,15 +23,15 @@ export const authSignup = createAsyncThunk(
       });
       return response.data;
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
       } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
@@ -63,22 +63,22 @@ export const authRegister = createAsyncThunk(
 
           if (singInToken?.user) {
             await sendEmailVerification(singInToken.user, {
-              url: APP_URL + '/login',
+              url: APP_URL + '/verify?state=' + response?.data?.data?.idToken,
             });
             return singInToken?.user;
           }
         }
       }
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
       } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
@@ -97,6 +97,16 @@ export const authLogin = createAsyncThunk(
         payload?.password,
       );
       const idToken = await userCredential.user.getIdToken();
+
+      if (!userCredential?.user?.emailVerified) {
+        return rejectWithValue({
+          statusCode: 403,
+          message: 'Your email is not verified.',
+          error: {
+            message: 'Please verify you email address.',
+          },
+        });
+      }
 
       const response = await apiClient.request({
         method: 'post',
@@ -119,15 +129,15 @@ export const authLogin = createAsyncThunk(
         }
       }
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
-      } else {
-        // Something happened in setting up the request
+      if (error?.data || error?.statusCode) {
         return rejectWithValue(error);
+      } else {
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
@@ -165,15 +175,15 @@ export const authGoogleSignIn = createAsyncThunk(
         }
       }
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
-      } else {
-        // Something happened in setting up the request
+      if (error?.data || error?.statusCode) {
         return rejectWithValue(error);
+      } else {
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
@@ -198,44 +208,113 @@ export const authChecker = createAsyncThunk(
 
       return response;
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
       } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
 );
 
-export const userVerification = createAsyncThunk(
-  'user/verify',
-  async (_, { rejectWithValue }) => {
-    const accessToken = localStorage.getItem('accessToken');
+/**
+ * AUTH REGISTER WITH CREDENTIALS...
+ */
+export const sendVerifyEmail = createAsyncThunk(
+  'auth/sendVerifyEmail',
+  async (payload, { rejectWithValue }) => {
     try {
-      const responded = await apiClient.request({
-        method: 'post',
-        url: 'api/user/verify-user',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        payload?.email,
+        payload?.password,
+      );
+      const idToken = await userCredential.user.getIdToken();
+      console.log({idToken});
 
-      return responded;
+      if (idToken) {
+        await sendEmailVerification(userCredential.user, {
+          url: APP_URL + '/verify?state=' + idToken,
+        });
+        return {
+          data: userCredential?.user,
+          statusCode: 200,
+          error: null,
+          message: 'Your email verification code successfully send.',
+        };
+      }
+
+      return rejectWithValue({
+        error: {
+          message: 'Something was wrong! Please try again',
+        },
+        message: 'Could not send verification email.',
+        data: null,
+        statusCode: 500,
+      });
     } catch (error) {
-      if (error.response) {
-        // Server responded with a status other than 2xx
-        return rejectWithValue(error.response.data);
-      } else if (error.request) {
-        // Request was made but no response received
-        return rejectWithValue('No response received from server.');
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
       } else {
-        // Something happened in setting up the request
-        return rejectWithValue(error.message);
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
+    }
+  },
+);
+
+export const verifyEmail = createAsyncThunk(
+  'user/verifyEmail',
+  async (stateCode, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.request({
+        method: 'post',
+        url: 'api/auth/verify-email',
+        data: { state_code: stateCode },
+      });
+      
+      if (response?.data?.statusCode === 200) {
+        const loginResponse = await apiClient.request({
+          method: 'post',
+          url: 'api/auth/login',
+          data: {
+            token: stateCode,
+            role: 'doctor',
+          },
+        });
+
+        if (loginResponse?.data?.statusCode === 200 && loginResponse?.data?.data?.idToken) {
+          const singInToken = await signInWithCustomToken(
+            auth,
+            loginResponse?.data?.data?.idToken,
+          );
+          console.log(singInToken);
+          if (singInToken?.user) {
+            return singInToken?.user;
+          }
+        }
+      }
+
+      return response?.data;
+    } catch (error) {
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
+      } else {
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
       }
     }
   },
@@ -258,7 +337,16 @@ export const authLogout = createAsyncThunk(
         return response.data;
       }
     } catch (error) {
-      return thunkAPI.rejectWithValue(error);
+      if (error?.data || error?.statusCode) {
+        return thunkAPI.rejectWithValue(error);
+      } else {
+        return thunkAPI.rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
     }
   },
 );
@@ -283,7 +371,16 @@ export const fetchUserProfile = createAsyncThunk(
       }
     } catch (error) {
       console.error('Failed to fetch user profile:', error);
-      return thunkAPI.rejectWithValue(error);
+      if (error?.data || error?.statusCode) {
+        return thunkAPI.rejectWithValue(error);
+      } else {
+        return thunkAPI.rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
     }
   },
 );
@@ -310,7 +407,16 @@ export const updateUserProfile = createAsyncThunk(
       }
     } catch (error) {
       console.error('Failed to fetch user profile:', error);
-      return thunkAPI.rejectWithValue(error);
+      if (error?.data || error?.statusCode) {
+        return thunkAPI.rejectWithValue(error);
+      } else {
+        return thunkAPI.rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
     }
   },
 );
@@ -323,7 +429,16 @@ export const resetPassword = createAsyncThunk(
       await user.updatePassword(newPassword); // Assuming you are using Firebase Auth
       return { success: true };
     } catch (error) {
-      return rejectWithValue(error.message);
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
+      } else {
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
     }
   },
 );
@@ -335,7 +450,16 @@ export const sendPasswordResetEmailRequest = createAsyncThunk(
       await sendPasswordResetEmail(auth, email);
       return { message: 'Password reset email sent successfully' };
     } catch (error) {
-      return rejectWithValue(error.message);
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
+      } else {
+        return rejectWithValue({
+          error: error,
+          message: error?.message,
+          data: null,
+          statusCode: error?.code || 500,
+        });
+      }
     }
   },
 );
@@ -368,14 +492,13 @@ const AuthSlice = createSlice({
         if (action?.payload?.data?.statusCode === 500) {
           state.isAuthenticated = false;
           localStorage.removeItem('accessToken');
-          return true;
-        }
-
-        if (action?.payload?.status === 200) {
-          state.isAuthenticated = true;
         } else {
-          state.isAuthenticated = false;
-          localStorage.removeItem('accessToken');
+          if (action?.payload?.status === 200) {
+            state.isAuthenticated = true;
+          } else {
+            state.isAuthenticated = false;
+            localStorage.removeItem('accessToken');
+          }
         }
       })
       .addCase(authChecker.rejected, (state, action) => {
@@ -384,6 +507,7 @@ const AuthSlice = createSlice({
         state.user = null;
         state.error = action.payload;
       })
+
       .addCase(fetchUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -401,6 +525,7 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
+
       .addCase(authRegister.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -408,12 +533,15 @@ const AuthSlice = createSlice({
       .addCase(authRegister.fulfilled, (state, action) => {
         state.loading = false;
 
-        if (action?.payload?.error) {
-          if (action?.payload?.statusCode === 409) {
-            state.error = 'Email already exists, please try with another one.';
-            state.isAuthenticated = false;
-            return state;
-          }
+        if (action?.payload?.error && action?.payload?.statusCode === 409) {
+          state.error = {
+            error: {
+              message: 'Please try with using another email address',
+            },
+            message: 'Email already exists.',
+          };
+          state.isAuthenticated = false;
+          return state;
         }
 
         if (action?.payload) {
@@ -427,24 +555,37 @@ const AuthSlice = createSlice({
         state.isAuthenticated = false;
         state.isVerifyNeeded = false;
         state.loading = false;
-        const serverErrorObj = action;
-
-        if (serverErrorObj?.payload?.code === 'auth/invalid-credential') {
-          state.error = 'Invalid Credentials. Please try again.';
-        } else if (serverErrorObj?.payload?.code === 'auth/user-not-found') {
-          state.error = 'User not found. Please sign up.';
-        } else if (serverErrorObj?.payload?.code === 'auth/too-many-requests') {
-          state.error =
-            'Too many requests and your account is suspended. Please reset your password.';
-        } else if (
-          serverErrorObj?.payload?.code === 'auth/network-request-failed'
-        ) {
-          state.error =
-            'Network request failed. Please check your internet connection.';
+        const serverErrorObj = action?.payload;
+        let message;
+        let errorMessage;
+        const code =
+          serverErrorObj?.error?.code || serverErrorObj?.error?.statusCode;
+        if (code === 'auth/invalid-credential') {
+          message = 'Invalid Credentials.';
+          errorMessage = 'Please try again with valid credentials';
+        } else if (code === 'auth/user-not-found') {
+          message = 'User not found.';
+          errorMessage = 'Please sign up with new account';
+        } else if (code === 'auth/too-many-requests') {
+          message = 'Too many requests.';
+          errorMessage =
+            'Your account is suspended. Please reset your password.';
+        } else if (code === 'auth/network-request-failed') {
+          message = 'Network request failed.';
+          errorMessage = 'Please check your internet connection.';
         } else {
-          state.error = 'Something went wrong. Please try again.';
+          message = 'Something went wrong';
         }
+
+        state.error = {
+          ...serverErrorObj,
+          error: {
+            message: errorMessage,
+          },
+          message,
+        };
       })
+
       .addCase(authGoogleSignIn.pending, (state) => {
         state.providerLoading = true;
         state.error = null;
@@ -468,6 +609,7 @@ const AuthSlice = createSlice({
           state.error = action.payload;
         }
       })
+
       .addCase(authLogin.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -484,24 +626,43 @@ const AuthSlice = createSlice({
       .addCase(authLogin.rejected, (state, action) => {
         state.isAuthenticated = false;
         state.loading = false;
-        const serverErrorObj = action;
-
-        if (serverErrorObj?.payload?.code === 'auth/invalid-credential') {
-          state.error = 'Invalid Credentials. Please try again.';
-        } else if (serverErrorObj?.payload?.code === 'auth/user-not-found') {
-          state.error = 'User not found. Please sign up.';
-        } else if (serverErrorObj?.payload?.code === 'auth/too-many-requests') {
-          state.error =
-            'Too many requests and your account is suspended. Please reset your password.';
-        } else if (
-          serverErrorObj?.payload?.code === 'auth/network-request-failed'
-        ) {
-          state.error =
-            'Network request failed. Please check your internet connection.';
+        const serverErrorObj = action?.payload;
+        let message;
+        let title;
+        const code =
+          serverErrorObj?.error?.code ||
+          serverErrorObj?.statusCode ||
+          serverErrorObj?.error?.statusCode;
+        if (code === 403) {
+          // email not verified
+          state.error = serverErrorObj;
         } else {
-          state.error = 'Something went wrong. Please try again.';
+          if (code === 'auth/invalid-credential') {
+            message = 'Invalid Credentials.';
+            title = 'Please try again with valid credentials';
+          } else if (code === 'auth/user-not-found') {
+            message = 'User not found.';
+            title = 'Please sign up with new account';
+          } else if (code === 'auth/too-many-requests') {
+            message = 'Too many requests.';
+            title = 'Your account is suspended. Please reset your password.';
+          } else if (code === 'auth/network-request-failed') {
+            message = 'Network request failed.';
+            title = 'Please check your internet connection.';
+          } else {
+            message = 'Something went wrong';
+          }
+
+          state.error = {
+            ...serverErrorObj,
+            error: {
+              message: title,
+            },
+            message,
+          };
         }
       })
+
       .addCase(authLogout.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -522,6 +683,7 @@ const AuthSlice = createSlice({
         state.user = null;
         state.error = action.payload;
       })
+
       .addCase(updateUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -537,6 +699,7 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
+
       .addCase(resetPassword.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -548,14 +711,71 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(userVerification.pending, (state, action) => {
+
+      .addCase(sendVerifyEmail.pending, (state, action) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(userVerification.fulfilled, (state, action) => {
+      .addCase(sendVerifyEmail.fulfilled, (state, action) => {
         state.loading = false;
+        state.error = null;
       })
-      .addCase(userVerification.rejected, (state, action) => {
+      .addCase(sendVerifyEmail.rejected, (state, action) => {
+        state.loading = false;
+        const serverErrorObj = action?.payload;
+        let message;
+        let errorMessage;
+        const code =
+          serverErrorObj?.error?.code ||
+          serverErrorObj?.statusCode ||
+          serverErrorObj?.error?.statusCode;
+
+        if (code === 'auth/invalid-credential') {
+          message = 'Invalid Credentials.';
+          errorMessage = 'Please try again with valid credentials';
+        } else if (code === 'auth/user-not-found') {
+          message = 'User not found.';
+          errorMessage = 'Please sign up with new account';
+        } else if (code === 'auth/too-many-requests') {
+          message = 'Too many requests.';
+          errorMessage =
+            'Your account is suspended. Please reset your password.';
+        } else if (code === 'auth/network-request-failed') {
+          message = 'Network request failed.';
+          errorMessage = 'Please check your internet connection.';
+        } else {
+          if (code === 500) {
+            state.error = serverErrorObj;
+            return;
+          } else {
+            message = 'Something went wrong';
+            errorMessage = 'Pleas try again later.'
+          }
+        }
+
+        state.error = {
+          ...serverErrorObj,
+          error: {
+            message: errorMessage,
+          },
+          message,
+        };
+      })
+
+      .addCase(verifyEmail.pending, (state, action) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(verifyEmail.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+        console.log('ppppp', action?.payload);
+        if (action?.payload && action?.payload?.accessToken) {
+          localStorage.setItem('accessToken', action?.payload?.accessToken);
+          state.isAuthenticated = true;
+        }
+      })
+      .addCase(verifyEmail.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       });

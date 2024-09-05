@@ -33,7 +33,10 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.log(error?.response);
+    console.log('response',error?.response);
+    if (error?.response?.data) {
+      return Promise.reject(error?.response?.data);
+    }
     const statusCode = error?.response?.statusCode || error.response?.status || 500;
     const errorData = {
       ...error?.response,
@@ -42,6 +45,7 @@ apiClient.interceptors.response.use(
       error: error.message,
       message: error?.response?.statusText ?? error.code,
     };
+    console.log('error', errorData);
     return Promise.reject(errorData);
   },
 );

@@ -30,12 +30,7 @@ function App() {
 
         <Route
           path="/verify"
-          element={
-            <ProtectedRoute>
-              {' '}
-              <Verify />{' '}
-            </ProtectedRoute>
-          }
+          element={<Verify />}
         />
         <Route path="/" element={<Layout />}>
           <Route
