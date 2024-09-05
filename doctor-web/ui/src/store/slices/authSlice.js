@@ -455,7 +455,9 @@ export const sendPasswordResetEmailRequest = createAsyncThunk(
   'auth/sendPasswordResetEmail',
   async ({ email }, { rejectWithValue }) => {
     try {
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email, {
+        url: APP_URL + '/login',
+      });
       return { message: 'Password reset email sent successfully' };
     } catch (error) {
       if (error?.data || error?.statusCode) {
