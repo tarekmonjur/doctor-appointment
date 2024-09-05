@@ -354,16 +354,17 @@ export class AuthService {
           message: 'Email verified successfully',
           statusCode: HttpStatus.OK,
           data: null,
+          error: null,
         };
       } else {
         return {
-          message: 'Email already verified, please login.',
-          statusCode: HttpStatus.BAD_REQUEST,
+          message: 'Email already verified, trying to login.',
+          statusCode: HttpStatus.OK,
           data: null,
+          error: null,
         };
       }
     } catch (error) {
-      console.log(error);
       return {
         message: 'An error occurred while verifying email',
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,

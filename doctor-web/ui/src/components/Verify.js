@@ -73,7 +73,7 @@ const Verify = () => {
     if (isAuthenticated) {
       navigate('/');
     }
-    
+
     if (!isAuthenticated && error) {
       ToastErrorMessage({
         title: error?.message,
@@ -144,6 +144,12 @@ const Verify = () => {
         ToastSuccessMessage({
           title: response?.message,
         });
+
+        if (response?.data?.emailVerified) {
+          setTimeout(() => {
+            navigate('/login');
+          }, 2000);
+        }
       }
     } catch (_error) {
     }

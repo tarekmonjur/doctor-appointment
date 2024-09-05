@@ -234,15 +234,24 @@ export const sendVerifyEmail = createAsyncThunk(
         payload?.email,
         payload?.password,
       );
+
+      if (userCredential?.user?.emailVerified) {
+        return {
+          data: userCredential?.user,
+          statusCode: 200,
+          error: null,
+          message: 'Email already verified.',
+        };
+      }
+
       const idToken = await userCredential.user.getIdToken();
-      console.log({idToken});
 
       if (idToken) {
         await sendEmailVerification(userCredential.user, {
           url: APP_URL + '/verify?state=' + idToken,
         });
         return {
-          data: userCredential?.user,
+          data: null,
           statusCode: 200,
           error: null,
           message: 'Your email verification code successfully send.',
@@ -297,7 +306,6 @@ export const verifyEmail = createAsyncThunk(
             auth,
             loginResponse?.data?.data?.idToken,
           );
-          console.log(singInToken);
           if (singInToken?.user) {
             return singInToken?.user;
           }
