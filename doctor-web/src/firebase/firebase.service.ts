@@ -4,6 +4,9 @@ import * as admin from 'firebase-admin';
 @Injectable()
 export class FirebaseService {
   private admin: admin.app.App;
+  collections = {
+    availability_slots: 'availabilitySlots',
+  };
 
   constructor() {
     const firebaseConfig = {
@@ -20,8 +23,6 @@ export class FirebaseService {
       client_x509_cert_url: process.env.FIREBASE_CLIENT_X509_CERT_URL,
       universe_domain: process.env.FIREBASE_UNIVERSE_DOMAIN,
     };
-    // console.log(firebaseConfig);
-    // console.log(process.env);
 
     this.admin = admin.initializeApp({
       credential: admin.credential.cert(firebaseConfig as admin.ServiceAccount),
@@ -34,6 +35,10 @@ export class FirebaseService {
   }
 
   getFirestore() {
+    return this.admin.firestore();
+  }
+
+  getFireStore() {
     return this.admin.firestore();
   }
 

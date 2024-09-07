@@ -39,4 +39,19 @@ export class AuthController {
   async login(@Body() body: LoginDto) {
     return this.authService.login(body);
   }
+
+  @Post('/verify-email')
+  @ApiOperation({ summary: 'Verify User Email' })
+  @ApiResponse({
+    status: 200,
+    description: 'Verify email successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request.',
+  })
+  async verifyUserProfile(@Body() body: any) {
+    const stateCode = body?.state_code;
+    return this.authService.verifyUserProfileEmail(stateCode);
+  }
 }

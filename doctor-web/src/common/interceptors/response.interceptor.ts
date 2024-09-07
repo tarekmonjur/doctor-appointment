@@ -15,6 +15,7 @@ export class ApiResponseFormat implements IApiResponse {
     timestamp: new Date().toUTCString(),
   };
   statusCode: HttpStatus = HttpStatus.OK;
+  success: boolean = false;
   error?: IApiResError;
   data: IUnsafeObject | null = null;
   message: string = 'Request Success';
@@ -28,7 +29,16 @@ export class ApiResponseFormat implements IApiResponse {
     if (response?.message) {
       this.message = response.message;
     }
+
     this.statusCode = response?.statusCode || statusCode;
+
+    if (
+      this.statusCode >= HttpStatus.OK &&
+      this.statusCode < HttpStatus.BAD_REQUEST
+    ) {
+      this.success = true;
+    }
+
     if (response?.error) {
       this.error = response.error;
     }
@@ -47,10 +57,12 @@ export class ResponseInterceptor implements NestInterceptor {
   ): Observable<IApiResponse> {
     return next.handle().pipe(
       map((response: IApiResponse<IUnsafeObject>) => {
-        return new ApiResponseFormat(
+        const res = new ApiResponseFormat(
           response,
           context.switchToHttp().getResponse().statusCode,
         );
+        context.switchToHttp().getResponse().status(res.statusCode);
+        return res;
       }),
     );
   }

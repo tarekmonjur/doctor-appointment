@@ -26,40 +26,22 @@ export class UserService {
   }
 
   /**
-   * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
+   * CHECKING USER AUTHENTICATION
    * @param userId
    * @returns
    */
-  async verifyUserProfileEmail(
-    userId: string,
-  ): Promise<IApiResponse<IUnsafeObject>> {
+  async userAuthChecker(userId: string): Promise<IApiResponse<IUnsafeObject>> {
     try {
       const userRecord = await this.firebaseService.getAuth().getUser(userId);
 
-      if (userRecord?.emailVerified) {
-        // Update the isVerified field of firestore DB..
-        await this.firebaseService
-          .getFirestore()
-          .collection('profiles')
-          .doc(userId)
-          .set({ isVerified: true }, { merge: true });
-
-        return {
-          message: 'Email verified successfully',
-          statusCode: HttpStatus.OK,
-          data: null,
-        };
-      } else {
-        // Email not verified then..
-        return {
-          message: 'Email not verified',
-          statusCode: HttpStatus.BAD_REQUEST,
-          data: null,
-        };
-      }
+      return {
+        message: 'User auth checked successfully',
+        statusCode: HttpStatus.OK,
+        data: { ...userRecord },
+      };
     } catch (error) {
       return {
-        message: 'An error occurred while verifying email',
+        message: 'An error occurred while checking user auth email',
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         data: null,
       };

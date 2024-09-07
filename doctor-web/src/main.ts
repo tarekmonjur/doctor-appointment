@@ -46,10 +46,12 @@ async function bootstrap() {
     .setDescription('Doctor Appointment Booking API description')
     .setVersion('1.0')
     .addServer(swaggerApiServer)
-    .addTag('booking')
     .addTag('auth')
     .addTag('profile')
+    .addTag('user')
     .addTag('availability')
+    .addTag('booking')
+    .addTag('health')
     .addBearerAuth()
     .build();
 
@@ -67,7 +69,6 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-
   await app.listen(
     config.getOrThrow('PORT'),
     config.getOrThrow('HOSTNAME'),

@@ -1,117 +1,55 @@
-// import React from 'react';
-// import { Link } from 'react-router-dom';
-// import 'bootstrap/dist/css/bootstrap.min.css';
-// import { Navbar, Nav } from 'react-bootstrap';
-// import './NavBar.css';
-// import { useSelector } from 'react-redux';
-
-// const NavBar = () => {
-//   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-
-//   return (
-//     <Navbar expand="lg">
-//       <Navbar.Brand href="/">YourApp</Navbar.Brand>
-//       <Navbar.Toggle aria-controls="basic-navbar-nav" />
-//       <Navbar.Collapse id="basic-navbar-nav">
-//         <Nav className="mx-auto">
-//           <Nav.Link as={Link} to="/availability">
-//             Availability
-//           </Nav.Link>
-//           <Nav.Link as={Link} to="/bookings">
-//             Bookings
-//           </Nav.Link>
-//           <Nav.Link as={Link} to="/profile">
-//             Profile
-//           </Nav.Link>
-//           <Nav.Link href="/login" target="_blank" rel="noopener noreferrer">
-//             Login
-//           </Nav.Link>
-//           <Nav.Link href="/signup" target="_blank" rel="noopener noreferrer">
-//             Signup
-//           </Nav.Link>
-//           <Nav.Link as={Link} to="/logout">
-//             Logout
-//           </Nav.Link>
-//         </Nav>
-//       </Navbar.Collapse>
-//     </Navbar>
-//   );
-// };
-
-// export default NavBar;
-
-import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Navbar, Nav } from 'react-bootstrap';
 import './NavBar.css';
-import { useSelector, useDispatch } from 'react-redux';
-import axios from 'axios';
-import { authLogout } from '../../store/slices/authSlice';
+import { useDispatch } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { useNavigate } from 'react-router-dom';
-
-// import { unwrapResult } from '@reduxjs/toolkit';
-// import { authLogout } from '../../store/slices/authSlice';
+import { authLogout } from '../../store/slices/auth.slice';
 
 const NavBar = () => {
   const isAuthenticated = localStorage.getItem('accessToken');
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    // const response = unwrapResult(
-    //   await dispatch(authLogout()),
-    // );
-
     const accessToken = localStorage.getItem('accessToken');
-
     if (accessToken) {
-      // const response = await axios.get('http://localhost:3000/user/logout', {
-      //   headers: {
-      //     Accept: 'application/json',
-      //     'Content-Type': 'application/json',
-      //     Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
-      //   },
-      // });
-
       unwrapResult(await dispatch(authLogout()));
-
       navigate('/login');
-      console.log('response logout');
     }
   };
 
   return (
     <Navbar expand="lg">
-      <Navbar.Brand as={Link} to="/">
-        YourApp
+      <Navbar.Brand className="brand" as={NavLink} to="/">
+        Doctor Appointment
       </Navbar.Brand>
       <Navbar.Toggle aria-controls="basic-navbar-nav" />
       <Navbar.Collapse id="basic-navbar-nav">
         <Nav className="mx-auto">
-          <Nav.Link as={Link} to="/availability">
+          <Nav.Link as={NavLink} to="/availability" activeClassName="active">
             Availability
           </Nav.Link>
-          <Nav.Link as={Link} to="/bookings">
+          <Nav.Link as={NavLink} to="/bookings" activeClassName="active">
             Bookings
           </Nav.Link>
-          <Nav.Link as={Link} to="/profile">
+          <Nav.Link as={NavLink} to="/profile" activeClassName="active">
             Profile
           </Nav.Link>
           {!isAuthenticated && (
             <>
-              <Nav.Link as={Link} to="/login">
+              <Nav.Link as={NavLink} to="/login" activeClassName="active">
                 Login
               </Nav.Link>
-              <Nav.Link as={Link} to="/signup">
+              <Nav.Link as={NavLink} to="/signup" activeClassName="active">
                 Signup
               </Nav.Link>
             </>
           )}
           {isAuthenticated && (
-            <Nav.Link as={Link} onClick={handleLogout}>
+            <Nav.Link as={NavLink} to="/" onClick={handleLogout}>
               Logout
             </Nav.Link>
           )}

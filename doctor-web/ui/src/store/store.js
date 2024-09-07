@@ -1,51 +1,20 @@
-// import { combineReducers, configureStore } from '@reduxjs/toolkit';
-// import { persistReducer, persistStore } from 'redux-persist';
-// import { AuthSlice } from './slices/authSlice';
-
-// const rootPersistConfig = {
-//   key: 'root',
-//   // storage: AsyncStorage,
-//   blacklist: [AuthSlice.name],
-//   // whiteList: [ContextSlice.name],
-// };
-
-// const authPersistConfig = {
-//   key: 'auth',
-//   // storage: AsyncStorage,
-//   // whitelist: ['user', 'userDetails'],
-// };
-
-// const rootReducer = combineReducers({
-//   [AuthSlice.name]: persistReducer(authPersistConfig),
-// });
-
-// const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
-
-// export const store = configureStore({
-//   reducer: persistedReducer,
-//   middleware: (getDefaultMiddleware) =>
-//     getDefaultMiddleware({ serializableCheck: false }).concat([]),
-//   devTools: true,
-// });
-
-// export const persistedStore = persistStore(store);
-
-// // Infer the `RootState` and `AppDispatch` types from the store itself
-// export const AppState = store.getState;
-// // Inferred type: {posts: PostsState, comments: CommentsState, users: UsersState}
-// export const AppDispatch = store.dispatch;
-
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import authReducer from './slices/authSlice'; // Ensure the correct path and export
+import authReducer from './slices';
+import { AvailabilitySlice, BookingsSlice } from './slices';
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer,
+  [BookingsSlice.reducerPath]: BookingsSlice.reducer,
 });
 const store = configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({ serializableCheck: false }).concat([]),
-  devTools: true,
+    getDefaultMiddleware({ serializableCheck: false }).concat([
+      AvailabilitySlice.middleware,
+      BookingsSlice.middleware,
+    ]),
+  devTools: process.env.NODE_ENV === 'development' ? true : false,
 });
 
 export default store;

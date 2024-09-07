@@ -22,55 +22,59 @@ const Bookings = () => {
   ];
 
   return (
-    <Container fluid className="mt-4">
-      <h1 className="mb-4">Bookings</h1>
-      <p>See upcoming and past events booked through your event type links.</p>
-      <Tab.Container
-        id="bookings-tabs"
-        activeKey={key}
-        onSelect={(k) => setKey(k)}
-      >
-        <Nav variant="tabs" className="mb-3">
-          <Nav.Item>
-            <Nav.Link eventKey="upcoming">Upcoming</Nav.Link>
-          </Nav.Item>
-          <Nav.Item>
-            <Nav.Link eventKey="unconfirmed">Unconfirmed</Nav.Link>
-          </Nav.Item>
-          <Nav.Item>
-            <Nav.Link eventKey="recurring">Recurring</Nav.Link>
-          </Nav.Item>
-          <Nav.Item>
-            <Nav.Link eventKey="past">Past</Nav.Link>
-          </Nav.Item>
-          <Nav.Item>
-            <Nav.Link eventKey="canceled">Canceled</Nav.Link>
-          </Nav.Item>
-        </Nav>
-        <Tab.Content>
-          <Tab.Pane eventKey="upcoming">
-            {bookings.length > 0 ? (
-              bookings.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} />
-              ))
-            ) : (
-              <NoBookingsMessage />
-            )}
-          </Tab.Pane>
-          <Tab.Pane eventKey="unconfirmed">
-            <NoBookingsMessage />
-          </Tab.Pane>
-          <Tab.Pane eventKey="recurring">
-            <NoBookingsMessage />
-          </Tab.Pane>
-          <Tab.Pane eventKey="past">
-            <NoBookingsMessage />
-          </Tab.Pane>
-          <Tab.Pane eventKey="canceled">
-            <NoBookingsMessage />
-          </Tab.Pane>
-        </Tab.Content>
-      </Tab.Container>
+    <Container className="mt-4 d-flex flex-column">
+      <Row className="justify-content-center" style={{ width: '100%' }}>
+        <Col xs={6}>
+          <h1 className="mb-4">Bookings</h1>
+          <p>
+            See upcoming and past events booked through your event type links.
+          </p>
+        </Col>
+      </Row>
+      <Row className="justify-content-center" style={{ width: '100%' }}>
+        <Col xs={8}>
+          <Tab.Container
+            id="bookings-tabs"
+            activeKey={key}
+            onSelect={(k) => setKey(k)}
+          >
+            <Nav variant="tabs" className="mb-3">
+              <Nav.Item>
+                <Nav.Link eventKey="upcoming">Upcoming</Nav.Link>
+              </Nav.Item>
+              <Nav.Item>
+                <Nav.Link eventKey="unconfirmed">Unconfirmed</Nav.Link>
+              </Nav.Item>
+              <Nav.Item>
+                <Nav.Link eventKey="past">Past / Completed</Nav.Link>
+              </Nav.Item>
+              <Nav.Item>
+                <Nav.Link eventKey="canceled">Canceled</Nav.Link>
+              </Nav.Item>
+            </Nav>
+            <Tab.Content>
+              <Tab.Pane eventKey="upcoming">
+                {bookings.length > 0 ? (
+                  bookings.map((booking) => (
+                    <BookingCard key={booking.id} booking={booking} />
+                  ))
+                ) : (
+                  <NoBookingsMessage />
+                )}
+              </Tab.Pane>
+              <Tab.Pane eventKey="unconfirmed">
+                <NoBookingsMessage />
+              </Tab.Pane>
+              <Tab.Pane eventKey="past">
+                <NoBookingsMessage />
+              </Tab.Pane>
+              <Tab.Pane eventKey="canceled">
+                <NoBookingsMessage />
+              </Tab.Pane>
+            </Tab.Content>
+          </Tab.Container>
+        </Col>
+      </Row>
     </Container>
   );
 };

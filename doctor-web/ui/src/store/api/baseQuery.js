@@ -1,23 +1,30 @@
-import { useDispatch } from 'react-redux';
-import { authRefreshToken, reloadAuth } from '..';
 import apiClient from './api';
 
 export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
   return async (
-    { url, method, data, params, headers, extraConfig },
+    { url, method, data, params, headers, extraConfig, clientRequest },
     api,
-    extraOptions,
   ) => {
+    if (clientRequest) {
+      const result = clientRequest(api);
+      if (result?.error?.server !== true) {
+        return result;
+      }
+    }
+
     try {
-      const state = api.getState();
-      const accessToken = state?.authSlice?.user?.access_token ?? '';
+      const accessToken = localStorage.getItem('accessToken');
       headers = {
         ...headers,
       };
+
       if (!headers?.['xi-api-key']) {
         url = baseUrl + url;
-        headers.Authorization = `bearer ${accessToken}`;
+        headers.Authorization = `Bearer ${accessToken}`;
       }
+
+      url = '/api' + url;
+
       const result = await apiClient.request({
         url,
         method,
@@ -28,18 +35,13 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
       });
 
       return {
-        data: {
-          result: result.data,
-          headers: result.headers,
-          status: result.status,
-        },
+        data: result.data,
       };
     } catch (errors) {
       const error = errors;
-      console.log('axiosBaseQuery', error);
-      if (error?.status === 401) {
-        api.dispatch(reloadAuth(true));
-        api.dispatch(authRefreshToken());
+      // console.log('axiosBaseQuery', error);
+      if (error?.statusCode === 401) {
+        error.message = 'Something was wrong. Try again.';
       }
       return {
         error,

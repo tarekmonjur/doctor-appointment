@@ -1,0 +1,89 @@
+import { FirebaseService } from '@app/firebase/firebase.service';
+import { IAvailabilitySlot, IDay } from './type';
+import { Injectable } from '@nestjs/common';
+import { v7 as uuidv7 } from 'uuid';
+
+@Injectable()
+export class AvailabilityService {
+  constructor(private readonly firebaseService: FirebaseService) {}
+
+  async getAvailabilitySlots(doctorId?: string) {
+    const fireStore = this.firebaseService.getFireStore();
+    let availabilitySlots: any = fireStore.collection(
+      this.firebaseService.collections.availability_slots,
+    );
+
+    if (doctorId) {
+      availabilitySlots = availabilitySlots.where('uid', '==', doctorId);
+    }
+
+    availabilitySlots = await availabilitySlots.get();
+
+    return availabilitySlots.docs.map(
+      (doc: any) => doc.data() as IAvailabilitySlot,
+    );
+  }
+
+  async saveAvailabilitySlots(doctorId: string, payload: IAvailabilitySlot[]) {
+    const fireStore = this.firebaseService.getFireStore();
+
+    const deleteBatch = fireStore.batch();
+    const currentRef = await fireStore
+      .collection(this.firebaseService.collections.availability_slots)
+      .where('uid', '==', doctorId)
+      .get();
+    currentRef.forEach((doc) => deleteBatch.delete(doc.ref));
+    await deleteBatch.commit();
+
+    const validateTime = (timeValue: string) => {
+      let [hours, minutes] = timeValue?.split(':') as any[];
+      hours = +hours;
+      minutes = +minutes;
+
+      if (hours > 24 || hours <= 0) {
+        hours = 0;
+      }
+      if (minutes > 60 || minutes < 0) {
+        minutes = 0;
+      }
+      return { hours, minutes } as Record<string, number>;
+    };
+
+    const batch = fireStore.batch();
+    const availabilitySlots = [];
+
+    for (const slot of payload) {
+      const slotId = String(slot?.slot_id || uuidv7());
+      const docRef = fireStore
+        .collection(this.firebaseService.collections.availability_slots)
+        .doc(slotId);
+
+      if (!slot?.day || !doctorId || !slot?.start_time || !slot?.end_time) {
+        continue;
+      }
+
+      const startTime = validateTime(slot?.start_time);
+      const endTime = validateTime(slot?.end_time);
+      const duration =
+        (new Date(0, 0, 0, +endTime?.hours, +endTime?.minutes).getTime() -
+          new Date(0, 0, 0, +startTime?.hours, +startTime?.minutes).getTime()) /
+        1000 /
+        60;
+
+      const slotDoc: IAvailabilitySlot = {
+        slot_id: slotId,
+        uid: doctorId,
+        day: slot?.day.toLocaleLowerCase() as IDay,
+        duration: duration,
+        start_time: `${startTime?.hours}:${startTime?.minutes}`,
+        end_time: `${endTime?.hours}:${endTime?.minutes}`,
+      };
+      availabilitySlots.push(slotDoc);
+      batch.create(docRef, slotDoc);
+    }
+
+    await batch.commit();
+
+    return availabilitySlots;
+  }
+}

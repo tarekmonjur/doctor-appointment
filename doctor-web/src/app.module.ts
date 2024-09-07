@@ -22,6 +22,7 @@ import { RolesGuard } from './auth/guard/roles.guard';
 import { FirebaseModule } from './firebase/firebase.module';
 import { ProfileModule } from './profile/profile.module';
 import { UserModule } from './user/user.module';
+import { AvailabilityModule } from './availability/availability.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { UserModule } from './user/user.module';
     FirebaseModule,
     ProfileModule,
     UserModule,
+    AvailabilityModule,
   ],
   controllers: [AppController],
   providers: [
@@ -60,6 +62,7 @@ export class AppModule implements NestModule {
       .exclude(
         { path: 'auth/login', method: RequestMethod.POST },
         { path: 'auth/register', method: RequestMethod.POST },
+        { path: 'auth/verify-email', method: RequestMethod.POST },
       )
       .forRoutes('*');
   }

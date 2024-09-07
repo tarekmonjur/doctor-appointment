@@ -20,7 +20,10 @@ export class ExceptionFilter implements NestExceptionFilter {
     const response = context.getResponse<Response>();
     const request = context.getRequest<Request>();
 
-    let status = response.statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
+    let status =
+      response.statusCode >= HttpStatus.BAD_REQUEST
+        ? response.statusCode
+        : HttpStatus.INTERNAL_SERVER_ERROR;
     let error: IApiError = { code: status, message: 'Internal Server Error' };
 
     if (exception instanceof HttpException) {
@@ -37,6 +40,7 @@ export class ExceptionFilter implements NestExceptionFilter {
       error,
       data: null,
       message: (HttpStatus[status] || error?.message).replaceAll(/-|_/g, ' '),
+      success: false,
     };
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {

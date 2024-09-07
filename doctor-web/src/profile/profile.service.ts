@@ -92,6 +92,9 @@ export class ProfileService {
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
       const updatedProfilePlain = classToPlain(updatedProfile);
 
+      console.log('PROFILE DTO - ', profileDto);
+      console.log('UPDATED PROFILE PLAIN - ', updatedProfilePlain);
+
       await this.firebaseService
         .getFirestore()
         .collection('profiles')

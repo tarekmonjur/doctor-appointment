@@ -5,8 +5,29 @@
 }
 
 .day-container .day-switch {
+  flex: 1/2;
+}
+/* Availability.css */
+
+.day-container {
+  display: flex;
+  align-items: center;
+}
+
+.day-switch {
+  width: 30px;
+  flex: 0 0 80px; /* Adjust the width as needed */
+}
+
+.time-slots-container {
   flex: 1;
 }
+
+.dropdown-scrollable {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 
 .time-slots-container {
   flex: 2;
@@ -49,4 +70,15 @@
 
 .d-flex.justify-content-between {
   margin-bottom: 1rem;
+}
+
+
+.small-switch {
+  transform: scale(0.7); 
+}
+
+.custom-switch .form-check-input {
+  display: block;
+  margin: 0 10px;
+  min-width: 40px;
 }

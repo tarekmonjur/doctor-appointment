@@ -59,8 +59,10 @@ export class AuthService {
    * @param uid
    * @returns
    */
-  private async generateToken(uid: string): Promise<string> {
-    return await this.firebaseService.getAuth().createCustomToken(uid);
+  private async generateToken(uid: string, role: string): Promise<string> {
+    return await this.firebaseService.getAuth().createCustomToken(uid, {
+      role,
+    });
   }
 
   /**
@@ -133,13 +135,13 @@ export class AuthService {
             isVerified: userRecord.emailVerified,
             bio: '',
             experience: 0,
-            expertise_list: [],
+            expertiseList: [],
           },
           { merge: true },
         );
 
       // Generate a new id token..
-      const idToken = await this.generateToken(userRecord.uid);
+      const idToken = await this.generateToken(userRecord.uid, role);
 
       return {
         message: 'User registered successfully!',
@@ -236,11 +238,18 @@ export class AuthService {
         userRecord = await this.verifyProviderToken(token, provider);
 
         // Check if user exists..
-        const user = await this.firebaseService
+        const authUser = await this.firebaseService
           .getAuth()
           .getUser(userRecord.uid);
 
-        if (!user) {
+        // Check from DB also.. for existing user
+        const dbUser = await this.firebaseService
+          .getFirestore()
+          .collection('profiles')
+          .doc(userRecord.uid)
+          .get();
+
+        if (authUser && dbUser.exists === false) {
           // Automatically register user if they don't exist..
           await this.register({
             name: userRecord.displayName,
@@ -281,7 +290,7 @@ export class AuthService {
       }
 
       // Generate a new id token..
-      const idToken = await this.generateToken(userRecord.uid);
+      const idToken = await this.generateToken(userRecord.uid, role);
 
       return {
         message: 'User logged in successfully',
@@ -317,6 +326,54 @@ export class AuthService {
         error: {
           code: HttpStatus.INTERNAL_SERVER_ERROR,
           message: 'An unexpected error occurred',
+        },
+      };
+    }
+  }
+
+  /**
+   * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
+   * @param userId
+   * @returns
+   */
+  async verifyUserProfileEmail(
+    stateCode: string,
+  ): Promise<IApiResponse<IUnsafeObject>> {
+    try {
+      const userRecord = await this.firebaseService
+        .getAuth()
+        .verifyIdToken(stateCode);
+
+      if (!userRecord?.emailVerified) {
+        // Update the isVerified field of firestore DB..
+        await this.firebaseService
+          .getFirestore()
+          .collection('profiles')
+          .doc(userRecord?.uid)
+          .set({ isVerified: true }, { merge: true });
+
+        return {
+          message: 'Email verified successfully',
+          statusCode: HttpStatus.OK,
+          data: null,
+          error: null,
+        };
+      } else {
+        return {
+          message: 'Email already verified, trying to login.',
+          statusCode: HttpStatus.OK,
+          data: null,
+          error: null,
+        };
+      }
+    } catch (error) {
+      return {
+        message: 'An error occurred while verifying email',
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        data: null,
+        error: {
+          code: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'An error occurred while verifying email',
         },
       };
     }

@@ -6,6 +6,7 @@ import {
   OAuthProvider,
   signInWithEmailAndPassword,
   signInWithCustomToken,
+  sendEmailVerification,
 } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -23,4 +24,12 @@ const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 const appleProvider = new OAuthProvider('apple.com');
 
-export { signInWithPopup, auth, googleProvider, appleProvider, signInWithEmailAndPassword, signInWithCustomToken };
+export {
+  signInWithPopup,
+  auth,
+  googleProvider,
+  appleProvider,
+  signInWithEmailAndPassword,
+  signInWithCustomToken,
+  sendEmailVerification,
+};

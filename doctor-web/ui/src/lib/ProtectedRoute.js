@@ -1,33 +1,22 @@
-// // src/components/ProtectedRoute.js
-// import Profile from '../components/profile/Profile';
-
-// import React, { useEffect } from 'react';
-// import { Navigate, Outlet } from 'react-router-dom';
-// import { useSelector } from 'react-redux';
-
-// const ProtectedRoute = ({ element }) => {
-//   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-
-//   useEffect(() => {
-//     const authToken = localStorage.getItem('accessToken');
-//     if (isAuthenticated || authToken) {
-//     }
-//   }, [isAuthenticated]);
-//   console.log(isAuthenticated);
-
-//   return isAuthenticated ? <element /> : <Navigate to="/login" />;
-// };
-
-// export default ProtectedRoute;
-
-// src/components/ProtectedRoute.js
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import React, { useEffect } from 'react';
+import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { authChecker } from '../store/slices/auth.slice';
 
 const ProtectedRoute = ({ children }) => {
-  // const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-  const isAuthenticated = localStorage.getItem('accessToken');
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    dispatch(authChecker());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;

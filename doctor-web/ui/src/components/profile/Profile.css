@@ -1,5 +1,9 @@
 .card {
+  display: flex;
   min-width: 500px;
+  align-content: center;
+  justify-content: center;
+  margin-left: -85px;
 }
 
 @media (max-width: 768px) {
@@ -40,7 +44,7 @@
 
 .tags {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .tag {
@@ -51,6 +55,61 @@
   padding: 5px 10px;
   border-radius: 3px;
   margin-right: 5px;
+  margin-top: 10px;
+}
+
+.head-experties{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 10px;
+}
+.experties{
+  display: flex;
+  align-items: center;
+  background-color: #007bff;
+  color: white !important;
+  padding: 5px 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  margin-right: 3px;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  -ms-border-radius: 3px;
+  -o-border-radius: 3px;
+}
+
+.divided{
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.cancle{
+  /* margin: 16px; */
+  color: white;
+  background-color: red !important;
+  height: 40px;
+  width: 45%;
+  margin-top: 5px;
+  border: 10px solid;
+  border-radius: 30px solid;
+  -webkit-border-radius: 30px solid;
+  -moz-border-radius: 30px solid;
+  -ms-border-radius: 30px solid;
+  -o-border-radius: 30px solid;
+}
+
+.save{
+  margin-top: 4.5px;
+  width: 45%;
+  margin-left: 10px;
+  height: 40px;
+  border: 1px solid;
+  border-radius: 54px;
+  -webkit-border-radius: 54px;
+  -moz-border-radius: 54px;
+  -ms-border-radius: 54px;
+  -o-border-radius: 54px;
 }
 
 .remove-tag {
@@ -75,4 +134,9 @@ input {
   border: 1px solid #cccccc;
   background: white;
   border-radius: 5px;
+  padding: 0.5rem 0.5rem 0 0.1rem;
+}
+
+.card{
+  align-content: center;
 }

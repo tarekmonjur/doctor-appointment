@@ -1,42 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './Signup.css';
 import signupBackground from '../../assets/images/doc_image.jpg'; // Ensure the image exists
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
-import { unwrapResult } from '@reduxjs/toolkit';
-import { authSignup } from '../../store/slices/authSlice';
-import {
-  auth,
-  googleProvider,
-  signInWithPopup,
-  appleProvider,
-  signInWithCustomToken,
-} from '../../firebaseConfig';
-import axios from 'axios';
+// import { auth, signInWithPopup, appleProvider } from '../../firebaseConfig';
+import { authGoogleSignIn, authRegister } from '../../store/slices/auth.slice';
+import { ScaleLoader } from 'react-spinners';
+import { ToastErrorMessage } from './../common/ToastMessageWrapper';
 
 const Signup = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [user, setUser] = useState({
     name: '',
     email: '',
     password: '',
   });
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
-  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/profile');
-    }
-  }, [isAuthenticated]);
+  // STORES FOR LOGIN..
+  const { isAuthenticated, loading, error, providerLoading, isVerifyNeeded } =
+    useSelector((state) => state.auth);
 
   const [role] = useState('doctor');
-  const [googleToken, setGoogleToken] = useState(null);
 
   const [formValidation, setFormValidation] = useState({
     errors: {},
@@ -44,6 +34,41 @@ const Signup = () => {
     loading: false,
     valid: true,
   });
+
+  // REDUX ACTIONS EFFECTS WITH LOGIN USER..
+  useEffect(() => {
+    if (!isAuthenticated && !loading && error) {
+      ToastErrorMessage({
+        title: error?.message,
+        message: error?.error?.message,
+      });
+    }
+
+    if (
+      isAuthenticated &&
+      !isVerifyNeeded &&
+      (!loading || !providerLoading) &&
+      !error
+    ) {
+      navigate('/profile', { replace: true });
+    }
+
+    if (
+      isAuthenticated &&
+      isVerifyNeeded &&
+      (!loading || !providerLoading) &&
+      !error
+    ) {
+      navigate('/verify', { replace: true });
+    }
+  }, [
+    isAuthenticated,
+    loading,
+    error,
+    navigate,
+    providerLoading,
+    isVerifyNeeded,
+  ]);
 
   const handleChange = (field, event) => {
     setUser({
@@ -72,10 +97,10 @@ const Signup = () => {
     return { valid, errors };
   };
 
-  const notify = (message) => toast(message);
-
+  // HANDLE LOGIN WITH CREDENTIALS..
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // dispatch(userLogin(user, role));
     const { valid, errors } = handleValidation();
 
     if (!valid) {
@@ -88,74 +113,37 @@ const Signup = () => {
       return;
     }
 
+    setFormValidation({
+      ...formValidation,
+      errors: {},
+      message: '',
+      loading: true,
+    });
+
+    dispatch(authRegister({ ...user, role }));
+  };
+
+  // HANDLE LOGIN WITH GOOGLE PROVIDER
+  const handleGoogleSignIn = async (e) => {
+    e.preventDefault();
     try {
-      setFormValidation({
-        ...formValidation,
-        errors: {},
-        message: '',
-        loading: true,
-      });
-      const response = unwrapResult(
-        await dispatch(authSignup({ ...user, role })),
-      );
-      if (
-        !response.data &&
-        !response.error &&
-        response.success &&
-        response.status === 201
-      ) {
-        setFormValidation({
-          ...formValidation,
-          errors: {},
-          message: '',
-          loading: false,
-        });
-        notify(response.message);
-        setUser({
-          name: '',
-          email: '',
-          password: '',
-        });
-      }
-      navigate('/profile');
-
-      console.log('response', response);
-    } catch (err) {
-      const error = err;
-      const message = error?.status === 429 ? error.message : '';
-      const errorMsg = message ? `${message}, ${error.error}` : error.error;
-      console.log('Signup failed: ', error);
-
-      setFormValidation({
-        ...formValidation,
-        errors: {},
-        message: errorMsg ?? 'Signup failed',
-        loading: false,
+      dispatch(authGoogleSignIn({ role }));
+    } catch (error) {
+      ToastErrorMessage({
+        title: error?.message,
+        message: error?.error?.message,
       });
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const token = await result.user.getIdToken();
-      navigate('/profile');
-      setGoogleToken(token);
-      alert('Success: Google sign-in successful');
-    } catch (error) {
-      alert('Google sign-in failed');
-      console.error(error);
-    }
-  };
-
-  const AppleSignIn = async () => {
-    try {
-      const result = await signInWithPopup(auth, appleProvider);
-      console.log(result.user); // User is signed in
-    } catch (error) {
-      console.error(error); // Handle errors here
-    }
-  };
+  // const AppleSignIn = async () => {
+  //   try {
+  //     const result = await signInWithPopup(auth, appleProvider);
+  //     console.log(result.user); // User is signed in
+  //   } catch (error) {
+  //     console.error(error); // Handle errors here
+  //   }
+  // };
 
   return (
     <div className="signup-container">
@@ -217,29 +205,68 @@ const Signup = () => {
                     </small>
                   )}
                 </div>
-                <button
-                  disabled={formValidation.loading}
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  {formValidation.loading ? 'Loading...' : 'Signup'}
-                </button>
+
+                {!loading ? (
+                  <button
+                    disabled={loading}
+                    type="submit"
+                    className="btn custom-btn-block"
+                  >
+                    {!loading ? 'Signup' : 'Loading...'}
+                  </button>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      height: '100%',
+                      width: '100%',
+                    }}
+                  >
+                    <ScaleLoader
+                      size={150}
+                      color={'#18A0FB'}
+                      loading={loading}
+                    />
+                  </div>
+                )}
               </form>
+
               <div className="text-center mt-3">
                 <span>Already have an account? </span>
                 <Link to="/login">Login</Link>
               </div>
-              <div className="alternative-login mt-3">
-                <button
-                  className="btn btn-light mr-2"
-                  onClick={handleGoogleSignIn}
+
+              {!providerLoading ? (
+                <div className="alternative-login mt-3">
+                  <button
+                    className="btn btn-light mr-2"
+                    onClick={handleGoogleSignIn}
+                  >
+                    <FontAwesomeIcon icon={faGoogle} />
+                  </button>
+                  <button className="btn btn-light">
+                    <FontAwesomeIcon icon={faApple} />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '100%',
+                    width: '100%',
+                  }}
                 >
-                  <FontAwesomeIcon icon={faGoogle} />
-                </button>
-                <button className="btn btn-light" onClick={AppleSignIn}>
-                  <FontAwesomeIcon icon={faApple} />
-                </button>
-              </div>
+                  <ScaleLoader
+                    size={50}
+                    color={'#18A0FB'}
+                    loading={providerLoading}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
