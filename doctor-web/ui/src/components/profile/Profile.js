@@ -5,7 +5,7 @@ import './Profile.css';
 import {
   fetchUserProfile,
   updateUserProfile,
-} from '../../store/slices/authSlice';
+} from '../../store/slices/auth.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { ToastContainer, toast } from 'react-toastify';

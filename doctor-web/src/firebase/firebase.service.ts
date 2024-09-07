@@ -4,6 +4,9 @@ import * as admin from 'firebase-admin';
 @Injectable()
 export class FirebaseService {
   private admin: admin.app.App;
+  collections = {
+    availability_slots: 'availabilitySlots',
+  };
 
   constructor() {
     const firebaseConfig = {
@@ -32,6 +35,10 @@ export class FirebaseService {
   }
 
   getFirestore() {
+    return this.admin.firestore();
+  }
+
+  getFireStore() {
     return this.admin.firestore();
   }
 

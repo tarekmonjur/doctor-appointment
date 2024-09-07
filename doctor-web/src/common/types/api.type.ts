@@ -20,4 +20,5 @@ export interface IApiResponse<T = unknown> {
   statusCode: HttpStatus;
   data: T;
   message: string;
+  success?: boolean;
 }

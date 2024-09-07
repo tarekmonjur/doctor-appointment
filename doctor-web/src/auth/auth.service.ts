@@ -59,8 +59,10 @@ export class AuthService {
    * @param uid
    * @returns
    */
-  private async generateToken(uid: string): Promise<string> {
-    return await this.firebaseService.getAuth().createCustomToken(uid);
+  private async generateToken(uid: string, role: string): Promise<string> {
+    return await this.firebaseService.getAuth().createCustomToken(uid, {
+      role,
+    });
   }
 
   /**
@@ -139,7 +141,7 @@ export class AuthService {
         );
 
       // Generate a new id token..
-      const idToken = await this.generateToken(userRecord.uid);
+      const idToken = await this.generateToken(userRecord.uid, role);
 
       return {
         message: 'User registered successfully!',
@@ -288,7 +290,7 @@ export class AuthService {
       }
 
       // Generate a new id token..
-      const idToken = await this.generateToken(userRecord.uid);
+      const idToken = await this.generateToken(userRecord.uid, role);
 
       return {
         message: 'User logged in successfully',

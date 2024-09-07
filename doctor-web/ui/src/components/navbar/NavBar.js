@@ -6,7 +6,7 @@ import './NavBar.css';
 import { useSelector, useDispatch } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { useNavigate } from 'react-router-dom';
-import { authLogout } from '../../store/slices/authSlice';
+import { authLogout } from '../../store/slices/auth.slice';
 
 const NavBar = () => {
   const isAuthenticated = localStorage.getItem('accessToken');

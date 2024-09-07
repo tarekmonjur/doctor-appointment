@@ -9,7 +9,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
 import { auth, signInWithPopup, appleProvider } from '../../firebaseConfig';
-import { authGoogleSignIn, authRegister } from '../../store/slices/authSlice';
+import { authGoogleSignIn, authRegister } from '../../store/slices/auth.slice';
 import { ScaleLoader } from 'react-spinners';
 import { ToastErrorMessage } from './../common/ToastMessageWrapper';
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { authChecker } from '../store/slices/authSlice';
+import { authChecker } from '../store/slices/auth.slice';
 
 const ProtectedRoute = ({ children }) => {
   const dispatch = useDispatch();

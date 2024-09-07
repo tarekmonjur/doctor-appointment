@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, current } from '@reduxjs/toolkit';
 import apiClient from '../api/api';
-import { getAuth, sendPasswordResetEmail } from 'firebase/auth';
+import { sendPasswordResetEmail } from 'firebase/auth';
 import {
   signInWithEmailAndPassword,
   auth,
@@ -9,7 +9,7 @@ import {
   googleProvider,
   sendEmailVerification,
 } from '../../firebaseConfig';
-import { APP_URL } from './../../types/const';
+import { APP_URL } from '../../types/const';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -779,7 +779,6 @@ const AuthSlice = createSlice({
       .addCase(verifyEmail.fulfilled, (state, action) => {
         state.loading = false;
         state.error = null;
-        console.log('ppppp', action?.payload);
         if (action?.payload && action?.payload?.accessToken) {
           localStorage.setItem('accessToken', action?.payload?.accessToken);
           state.isAuthenticated = true;

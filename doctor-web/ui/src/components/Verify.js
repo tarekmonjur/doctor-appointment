@@ -1,6 +1,6 @@
 import { unwrapResult } from '@reduxjs/toolkit';
 import React, { useEffect, useState } from 'react';
-import { sendVerifyEmail, verifyEmail } from '../store/slices/authSlice';
+import { sendVerifyEmail, verifyEmail } from '../store/slices/auth.slice';
 import { useDispatch, useSelector } from 'react-redux';
 import { ToastContainer } from 'react-toastify';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';

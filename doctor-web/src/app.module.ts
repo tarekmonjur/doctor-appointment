@@ -22,6 +22,7 @@ import { RolesGuard } from './auth/guard/roles.guard';
 import { FirebaseModule } from './firebase/firebase.module';
 import { ProfileModule } from './profile/profile.module';
 import { UserModule } from './user/user.module';
+import { AvailabilityModule } from './availability/availability.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { UserModule } from './user/user.module';
     FirebaseModule,
     ProfileModule,
     UserModule,
+    AvailabilityModule,
   ],
   controllers: [AppController],
   providers: [
