@@ -6,6 +6,7 @@ import {
   Post,
   HttpException,
   HttpStatus,
+  Body,
 } from '@nestjs/common';
 import { AvailabilityService } from './availability.service';
 import {
@@ -17,6 +18,7 @@ import {
 import { RolesGuard } from '@app/auth/guard/roles.guard';
 import { Roles } from '@app/auth/decorators/roles.decorator';
 import { IRole } from '@app/common/types/type';
+import { AvailabilitySlot } from './dto/availability.dto';
 
 @Controller('availability')
 @ApiBearerAuth()
@@ -31,6 +33,7 @@ export class AvailabilityController {
   @ApiResponse({
     status: 200,
     description: 'doctor availability slots response.',
+    type: [AvailabilitySlot],
   })
   @ApiResponse({
     status: 400,
@@ -51,14 +54,15 @@ export class AvailabilityController {
   @ApiResponse({
     status: 200,
     description: 'doctor availability slots response.',
+    type: AvailabilitySlot,
   })
   @ApiResponse({
     status: 400,
     description: 'doctor availability slots response.',
   })
-  async saveAvailabilitySlots(@Req() req: any) {
+  async saveAvailabilitySlots(@Req() req: any, @Body() body: AvailabilitySlot) {
     const userId = req.user.uid;
-    const payload = req.body;
+    const payload = body;
     if (!Array.isArray(payload)) {
       throw new HttpException('Invalid payload', HttpStatus.BAD_REQUEST);
     }

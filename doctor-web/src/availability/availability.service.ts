@@ -79,7 +79,6 @@ export class AvailabilityService {
         end_time: `${endTime?.hours}:${endTime?.minutes}`,
       };
       availabilitySlots.push(slotDoc);
-      console.log('**********************');
       batch.create(docRef, slotDoc);
     }
 

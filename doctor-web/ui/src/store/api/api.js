@@ -36,7 +36,8 @@ apiClient.interceptors.response.use(
     if (error?.response?.data) {
       return Promise.reject(error?.response?.data);
     }
-    const statusCode = error?.response?.statusCode || error.response?.status || 500;
+    const statusCode =
+      error?.response?.statusCode || error.response?.status || 500;
     const errorData = {
       ...error?.response,
       statusCode,

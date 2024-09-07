@@ -129,7 +129,12 @@ const Login = () => {
               {error?.statusCode === 403 ? (
                 <>
                   <h1>Email is not verify</h1>{' '}
-                  <p>Please verify your email address <Link to="/verify"><strong>here</strong></Link></p>
+                  <p>
+                    Please verify your email address{' '}
+                    <Link to="/verify">
+                      <strong>here</strong>
+                    </Link>
+                  </p>
                 </>
               ) : (
                 <>

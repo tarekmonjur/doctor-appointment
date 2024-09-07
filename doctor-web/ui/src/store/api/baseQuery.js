@@ -4,7 +4,6 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
   return async (
     { url, method, data, params, headers, extraConfig, clientRequest },
     api,
-    extraOptions,
   ) => {
     if (clientRequest) {
       const result = clientRequest(api);

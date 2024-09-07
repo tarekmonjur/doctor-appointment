@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Link, useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './Signup.css';
 import signupBackground from '../../assets/images/doc_image.jpg'; // Ensure the image exists
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogle, faApple } from '@fortawesome/free-brands-svg-icons';
 import { useDispatch, useSelector } from 'react-redux';
-import { auth, signInWithPopup, appleProvider } from '../../firebaseConfig';
+// import { auth, signInWithPopup, appleProvider } from '../../firebaseConfig';
 import { authGoogleSignIn, authRegister } from '../../store/slices/auth.slice';
 import { ScaleLoader } from 'react-spinners';
 import { ToastErrorMessage } from './../common/ToastMessageWrapper';
@@ -40,7 +40,7 @@ const Signup = () => {
     if (!isAuthenticated && !loading && error) {
       ToastErrorMessage({
         title: error?.message,
-        message: error?.error?.message
+        message: error?.error?.message,
       });
     }
 
@@ -97,7 +97,6 @@ const Signup = () => {
     return { valid, errors };
   };
 
-
   // HANDLE LOGIN WITH CREDENTIALS..
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -132,19 +131,19 @@ const Signup = () => {
     } catch (error) {
       ToastErrorMessage({
         title: error?.message,
-        message: error?.error?.message
+        message: error?.error?.message,
       });
     }
   };
 
-  const AppleSignIn = async () => {
-    try {
-      const result = await signInWithPopup(auth, appleProvider);
-      console.log(result.user); // User is signed in
-    } catch (error) {
-      console.error(error); // Handle errors here
-    }
-  };
+  // const AppleSignIn = async () => {
+  //   try {
+  //     const result = await signInWithPopup(auth, appleProvider);
+  //     console.log(result.user); // User is signed in
+  //   } catch (error) {
+  //     console.error(error); // Handle errors here
+  //   }
+  // };
 
   return (
     <div className="signup-container">

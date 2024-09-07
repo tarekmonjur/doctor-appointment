@@ -29,10 +29,10 @@ export const AvailabilitySlice = createApi({
             params: query,
           };
         },
-        transformResponse: async (response, _meta, _arg) => {
+        transformResponse: async (response) => {
           return response?.data;
         },
-        transformErrorResponse: (response, _meta, _arg) => {
+        transformErrorResponse: (response) => {
           const error = response?.error;
           ToastErrorMessage({
             title: response?.message,
@@ -61,7 +61,7 @@ export const AvailabilitySlice = createApi({
             data: payload,
           };
         },
-        transformResponse: async (response, _meta, _arg) => {
+        transformResponse: async (response) => {
           ToastSuccessMessage({
             title: 'Save Success',
             message: 'Your availability slot successfully saved',
@@ -69,7 +69,7 @@ export const AvailabilitySlice = createApi({
           toast.dismiss(AvailabilityID);
           return response?.data;
         },
-        transformErrorResponse: (response, _meta, _arg) => {
+        transformErrorResponse: (response) => {
           const error = response?.error;
           ToastErrorMessage({
             title: response?.message,
@@ -87,4 +87,7 @@ export const AvailabilitySlice = createApi({
   },
 });
 
-export const { useGetAvailabilitySlotsQuery, useSaveAvailabilitySlotsMutation } = AvailabilitySlice;
+export const {
+  useGetAvailabilitySlotsQuery,
+  useSaveAvailabilitySlotsMutation,
+} = AvailabilitySlice;

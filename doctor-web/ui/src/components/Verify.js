@@ -6,7 +6,10 @@ import { ToastContainer } from 'react-toastify';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import loginBackground from './../assets/images/doc_image.jpg';
 import { ScaleLoader } from 'react-spinners';
-import { ToastSuccessMessage, ToastErrorMessage } from './common/ToastMessageWrapper'
+import {
+  ToastSuccessMessage,
+  ToastErrorMessage,
+} from './common/ToastMessageWrapper';
 
 const Verify = () => {
   const dispatch = useDispatch();
@@ -39,9 +42,9 @@ const Verify = () => {
         setMessage(response?.data?.message ?? '');
         ToastErrorMessage({
           title: response?.data?.message,
-          message: response?.data?.error?.message ?? ''
+          message: response?.data?.error?.message ?? '',
         });
- 
+
         setTimeout(() => {
           navigate('/verify', { replace: true });
           setMessage('');
@@ -59,7 +62,7 @@ const Verify = () => {
     } catch (_error) {
       ToastErrorMessage({
         title: 'Something wrong!',
-        message: 'Please send verification email again.'
+        message: 'Please send verification email again.',
       });
       setMessage('Something wrong!. Please send verification email again.');
       setTimeout(() => {
@@ -151,35 +154,34 @@ const Verify = () => {
           }, 2000);
         }
       }
-    } catch (_error) {
-    }
-
+    } catch (_error) {}
   };
 
   if (stateCode) {
     return (
       <div className="login-container">
-      <div className="container-fluid">
-        <div className="row no-gutters">
-          <div className="col-lg-6 d-none d-lg-flex login-image-container">
-            <div
-              className="login-image"
-              style={{ backgroundImage: `url(${loginBackground})` }}
-            ></div>
-          </div>
-          <div className="col-lg-6 d-flex align-items-center justify-content-center">
-            <div className="login-form">
-            <ToastContainer />
-              <h1>Verifying Your Email</h1>
-              <p style={{fontWeight: 'bold'}}>
-                {message ? message :
-                  'We are verifying your email, please wait.'}
-              </p>
+        <div className="container-fluid">
+          <div className="row no-gutters">
+            <div className="col-lg-6 d-none d-lg-flex login-image-container">
+              <div
+                className="login-image"
+                style={{ backgroundImage: `url(${loginBackground})` }}
+              ></div>
+            </div>
+            <div className="col-lg-6 d-flex align-items-center justify-content-center">
+              <div className="login-form">
+                <ToastContainer />
+                <h1>Verifying Your Email</h1>
+                <p style={{ fontWeight: 'bold' }}>
+                  {message
+                    ? message
+                    : 'We are verifying your email, please wait.'}
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     );
   }
 
@@ -197,9 +199,10 @@ const Verify = () => {
             <div className="login-form">
               <ToastContainer />
               <h1>Verify Your Email</h1>
-              <p style={{fontWeight: 'bold'}}>
-                {message ? message :
-                  'Enter your credentials and we will send you a verification email.'}
+              <p style={{ fontWeight: 'bold' }}>
+                {message
+                  ? message
+                  : 'Enter your credentials and we will send you a verification email.'}
               </p>
               <form onSubmit={handleSubmit}>
                 <div className="form-group">

@@ -1,16 +1,18 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import authReducer from './slices';
-import { AvailabilitySlice } from './slices';
+import { AvailabilitySlice, BookingsSlice } from './slices';
 
 const rootReducer = combineReducers({
   auth: authReducer,
-  [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer
+  [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer,
+  [BookingsSlice.reducerPath]: BookingsSlice.reducer,
 });
 const store = configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({ serializableCheck: false }).concat([
-      AvailabilitySlice.middleware
+      AvailabilitySlice.middleware,
+      BookingsSlice.middleware,
     ]),
   devTools: process.env.NODE_ENV === 'development' ? true : false,
 });

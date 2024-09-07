@@ -290,7 +290,7 @@ export const verifyEmail = createAsyncThunk(
         url: 'api/auth/verify-email',
         data: { state_code: stateCode },
       });
-      
+
       if (response?.data?.statusCode === 200) {
         const loginResponse = await apiClient.request({
           method: 'post',
@@ -301,7 +301,10 @@ export const verifyEmail = createAsyncThunk(
           },
         });
 
-        if (loginResponse?.data?.statusCode === 200 && loginResponse?.data?.data?.idToken) {
+        if (
+          loginResponse?.data?.statusCode === 200 &&
+          loginResponse?.data?.data?.idToken
+        ) {
           const singInToken = await signInWithCustomToken(
             auth,
             loginResponse?.data?.data?.idToken,
@@ -722,11 +725,11 @@ const AuthSlice = createSlice({
         state.error = action.payload;
       })
 
-      .addCase(sendVerifyEmail.pending, (state, action) => {
+      .addCase(sendVerifyEmail.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(sendVerifyEmail.fulfilled, (state, action) => {
+      .addCase(sendVerifyEmail.fulfilled, (state) => {
         state.loading = false;
         state.error = null;
       })
@@ -759,7 +762,7 @@ const AuthSlice = createSlice({
             return;
           } else {
             message = 'Something went wrong';
-            errorMessage = 'Pleas try again later.'
+            errorMessage = 'Pleas try again later.';
           }
         }
 
@@ -772,7 +775,7 @@ const AuthSlice = createSlice({
         };
       })
 
-      .addCase(verifyEmail.pending, (state, action) => {
+      .addCase(verifyEmail.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
