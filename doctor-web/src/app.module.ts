@@ -23,6 +23,7 @@ import { FirebaseModule } from './firebase/firebase.module';
 import { ProfileModule } from './profile/profile.module';
 import { UserModule } from './user/user.module';
 import { AvailabilityModule } from './availability/availability.module';
+import { BookingModule } from './booking/booking.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { AvailabilityModule } from './availability/availability.module';
     ProfileModule,
     UserModule,
     AvailabilityModule,
+    BookingModule,
   ],
   controllers: [AppController],
   providers: [
