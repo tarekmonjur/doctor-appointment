@@ -6,6 +6,7 @@ export class FirebaseService {
   private admin: admin.app.App;
   collections = {
     availability_slots: 'availabilitySlots',
+    bookings: 'bookings',
   };
 
   constructor() {

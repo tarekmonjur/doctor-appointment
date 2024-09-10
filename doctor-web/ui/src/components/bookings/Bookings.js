@@ -1,28 +1,41 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Container, Nav, Tab, Card, Button, Row, Col } from 'react-bootstrap';
 import './Bookings.css';
+import { CURRENCY_SYMBOL } from './../../types/const';
+import Loader from './../common/Loader';
+import Loading from './../common/Loading';
+import { useGetBookingsQuery } from './../../store/slices';
 
 const Bookings = () => {
   const [key, setKey] = useState('upcoming');
+  const [bookings, setBookings] = useState({
+    upcoming: [],
+    pending: [],
+    completed: [],
+    canceled: [],
+  });
+  const { data, isLoading } = useGetBookingsQuery({});
 
-  // Example bookings data
-  const bookings = [
-    {
-      id: 1,
-      date: '2024-06-20',
-      time: '10:00 AM - 11:00 AM',
-      patientName: 'John Doe',
-    },
-    {
-      id: 2,
-      date: '2024-06-21',
-      time: '02:00 PM - 03:00 PM',
-      patientName: 'Jane Smith',
-    },
-  ];
+  useEffect(() => {
+    if (data) {
+      const upcoming = data.filter((item) => item?.status === 'confirmed');
+      const pending = data.filter((item) => item?.status === 'pending');
+      const completed = data.filter((item) => item?.status === 'completed');
+      const canceled = data.filter((item) => item?.status === 'canceled');
+      setBookings({
+        upcoming,
+        pending,
+        completed,
+        canceled,
+      });
+    }
+  }, [data]);
+
+  console.log(bookings);
 
   return (
-    <Container className="mt-4 d-flex flex-column">
+    <Container className="container mt-4 d-flex flex-column justify-content-center align-items-center">
+      <Loader loading={isLoading} />
       <Row className="justify-content-center" style={{ width: '100%' }}>
         <Col xs={6}>
           <h1 className="mb-4">Bookings</h1>
@@ -40,36 +53,62 @@ const Bookings = () => {
           >
             <Nav variant="tabs" className="mb-3">
               <Nav.Item>
-                <Nav.Link eventKey="upcoming">Upcoming</Nav.Link>
+                <Nav.Link eventKey="upcoming">
+                  Upcoming ({bookings?.upcoming?.length})
+                </Nav.Link>
               </Nav.Item>
               <Nav.Item>
-                <Nav.Link eventKey="unconfirmed">Unconfirmed</Nav.Link>
+                <Nav.Link eventKey="unconfirmed">
+                  Unconfirmed ({bookings?.pending?.length})
+                </Nav.Link>
               </Nav.Item>
               <Nav.Item>
-                <Nav.Link eventKey="past">Past / Completed</Nav.Link>
+                <Nav.Link eventKey="past">
+                  Past / Completed ({bookings?.completed?.length})
+                </Nav.Link>
               </Nav.Item>
               <Nav.Item>
-                <Nav.Link eventKey="canceled">Canceled</Nav.Link>
+                <Nav.Link eventKey="canceled">
+                  Canceled ({bookings?.canceled?.length})
+                </Nav.Link>
               </Nav.Item>
             </Nav>
             <Tab.Content>
               <Tab.Pane eventKey="upcoming">
-                {bookings.length > 0 ? (
-                  bookings.map((booking) => (
+                {bookings?.upcoming?.length > 0 ? (
+                  bookings?.upcoming.map((booking) => (
                     <BookingCard key={booking.id} booking={booking} />
                   ))
                 ) : (
-                  <NoBookingsMessage />
+                  <NoBookingsMessage title="upcoming" />
                 )}
               </Tab.Pane>
               <Tab.Pane eventKey="unconfirmed">
-                <NoBookingsMessage />
+                {bookings?.pending?.length > 0 ? (
+                  bookings?.pending.map((booking) => (
+                    <BookingCard key={booking.id} booking={booking} />
+                  ))
+                ) : (
+                  <NoBookingsMessage title="unconfirmed" />
+                )}
               </Tab.Pane>
               <Tab.Pane eventKey="past">
-                <NoBookingsMessage />
+                {bookings?.completed?.length > 0 ? (
+                  bookings?.completed.map((booking) => (
+                    <BookingCard key={booking.id} booking={booking} />
+                  ))
+                ) : (
+                  <NoBookingsMessage title="completed" />
+                )}
               </Tab.Pane>
               <Tab.Pane eventKey="canceled">
-                <NoBookingsMessage />
+                {bookings?.canceled?.length > 0 ? (
+                  bookings?.canceled.map((booking) => (
+                    <BookingCard key={booking.id} booking={booking} />
+                  ))
+                ) : (
+                  <NoBookingsMessage title="canceled" />
+                )}
               </Tab.Pane>
             </Tab.Content>
           </Tab.Container>
@@ -79,15 +118,15 @@ const Bookings = () => {
   );
 };
 
-const NoBookingsMessage = () => (
+const NoBookingsMessage = ({ title }) => (
   <Card
     className="text-center p-4"
     style={{ minHeight: '300px', minWidth: '400px' }}
   >
     <Card.Body>
-      <Card.Title>No upcoming bookings</Card.Title>
+      <Card.Title>No {title} bookings</Card.Title>
       <Card.Text>
-        You have no upcoming bookings. As soon as someone books a time with you
+        You have no {title} bookings. As soon as someone books a time with you
         it will show up here.
       </Card.Text>
     </Card.Body>
@@ -99,9 +138,18 @@ const BookingCard = ({ booking }) => (
     <Card.Body>
       <Row>
         <Col xs={8}>
-          <Card.Title className="card-title">{booking.patientName}</Card.Title>
-          <Card.Text className="card-text">{booking.time}</Card.Text>
-          <Card.Text className="card-text">{booking.date}</Card.Text>
+          <Card.Title className="card-title">
+            {booking?.customer.display_name}
+          </Card.Title>
+          <Card.Text className="card-text">
+            {booking.date},{' '}
+            <span className="text-capitalize">{booking?.slot?.day}</span>,{' '}
+            {booking?.slot?.start_time} - {booking?.slot?.end_time}
+          </Card.Text>
+          <Card.Text className="card-text">
+            {booking?.service?.name} - ({CURRENCY_SYMBOL}
+            {booking?.service?.price_amount})
+          </Card.Text>
         </Col>
         <Col xs={4} className="text-right">
           <Button variant="primary" className="mx-2" size="sm">

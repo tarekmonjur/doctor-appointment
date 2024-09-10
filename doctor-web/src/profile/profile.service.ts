@@ -9,14 +9,33 @@ export class ProfileService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
   /**
+   * GETTING THE SERVICES BY SERVICES IDs
+   // region Services By Ids
+   * @param serviceIds 
+   */
+  private async getServicesByIds(serviceIds: string[]): Promise<any[]> {
+    const services = await this.firebaseService
+      .getFirestore()
+      .collection('services')
+      .where(
+        'service_id',
+        'in',
+        serviceIds.map((id) => id),
+      )
+      .get();
+    console.log('SERVICES - ', services);
+    return services.docs.map((doc) => doc.data());
+  }
+
+  /**
    * GET PROFILE DETAILS
    * @param userId
    * @returns
    */
   async getProfile(userId: string): Promise<IApiResponse<IUnsafeObject>> {
     try {
-      const profileDoc = await this.firebaseService
-        .getFirestore()
+      const firestore = this.firebaseService.getFirestore();
+      const profileDoc = await firestore
         .collection('profiles')
         .doc(userId)
         .get();
@@ -29,14 +48,31 @@ export class ProfileService {
         };
       }
 
+      // Safely access profile data
+      const profileData = profileDoc.data() || {};
+
+      // Get services by their IDs
+      const serviceIds = profileData.services || [];
+      let services = [];
+      if (serviceIds.length > 0) {
+        services = await this.getServicesByIds(serviceIds);
+      }
+
+      // Construct the final profile data with services included
+      const profileDataWithServices = {
+        ...profileData,
+        services,
+      };
+
       return {
         message: 'Profile fetched successfully',
         statusCode: HttpStatus.OK,
-        data: profileDoc.data(),
+        data: profileDataWithServices,
       };
     } catch (error) {
+      console.error('Error fetching profile:', error);
       return {
-        message: 'An error occured while fetching profile',
+        message: 'An error occurred while fetching the profile',
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         data: null,
       };
@@ -85,6 +121,38 @@ export class ProfileService {
           ...profileDto,
           photoUrl,
         };
+      }
+
+      // Ensure profileDto.location is correctly formatted as an object
+      if (profileDto.location && typeof profileDto.location === 'string') {
+        try {
+          updatedProfile.location = JSON.parse(profileDto.location);
+        } catch (error) {
+          console.error('Error parsing location:', error);
+          throw new Error('Invalid location format');
+        }
+      }
+
+      // Ensure expertiseList and services are arrays
+      if (
+        profileDto.expertiseList &&
+        typeof profileDto.expertiseList === 'string'
+      ) {
+        try {
+          updatedProfile.expertiseList = JSON.parse(profileDto.expertiseList);
+        } catch (error) {
+          console.error('Error parsing expertiseList:', error);
+          throw new Error('Invalid expertiseList format');
+        }
+      }
+
+      if (profileDto.services && typeof profileDto.services === 'string') {
+        try {
+          updatedProfile.services = JSON.parse(profileDto.services);
+        } catch (error) {
+          console.error('Error parsing services:', error);
+          throw new Error('Invalid services format');
+        }
       }
 
       // console.log('updatedProfile', updatedProfile);
