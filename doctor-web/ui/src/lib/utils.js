@@ -1,8 +1,20 @@
 export const formatTime = (time) => {
+  if (!time) {
+    return '00:00';
+  }
   let [hours, minutes] = time?.split(':');
   hours = hours % 12 || 12;
   const ampm = hours < 12 ? 'AM' : 'PM';
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+};
+
+export const isExpireDate = (bookingDate) => {
+  const now = new Date();
+  const today = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  bookingDate = new Date(bookingDate);
+  return bookingDate.toISOString() < today.toISOString();
 };
 
 export const generateTimeOptions = (statEnd) => {

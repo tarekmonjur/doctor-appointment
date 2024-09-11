@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpException,
@@ -22,7 +23,7 @@ import {
 import { RolesGuard } from '@app/auth/guard/roles.guard';
 import { Roles } from '@app/auth/decorators/roles.decorator';
 import { IRole } from '@app/common/types/type';
-import { BookingDto } from './dto/booking.dto';
+import { BookingUpdateDto, BookingDto } from './dto/booking.dto';
 import { BookingFilterDto } from './dto/filters.dto';
 
 @Controller('bookings')
@@ -76,25 +77,25 @@ export class BookingController {
     description: 'Booking Id',
   })
   @ApiBody({
-    type: BookingDto,
+    type: BookingUpdateDto,
   })
   @ApiResponse({
     status: 200,
     description: 'Update bookings response.',
-    type: [BookingDto],
+    type: BookingDto,
   })
   @ApiResponse({
     status: 400,
     description: 'Update bookings response.',
   })
   async updateBookings(
-    @Req() req: any,
     @Param('booking_id') bookingId: string,
+    @Body() body: BookingUpdateDto,
   ) {
     if (!bookingId) {
       throw new HttpException('Booking Id is required', HttpStatus.BAD_REQUEST);
     }
 
-    return await this.bookingService.updateBooking(bookingId, req?.body);
+    return await this.bookingService.updateBooking(bookingId, body);
   }
 }
