@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Nav, Tab, Card, Button, Row, Col } from 'react-bootstrap';
+import { Container, Nav, Tab, Card, Row, Col } from 'react-bootstrap';
 import './Bookings.css';
-import { CURRENCY_SYMBOL } from './../../types/const';
+import { ToastContainer } from 'react-toastify';
+import BookingCard from './BookingCard';
 import Loader from './../common/Loader';
-import Loading from './../common/Loading';
 import { useGetBookingsQuery } from './../../store/slices';
 
 const Bookings = () => {
@@ -14,7 +14,7 @@ const Bookings = () => {
     completed: [],
     canceled: [],
   });
-  const { data, isLoading } = useGetBookingsQuery({});
+  const { data, isLoading, isFetching } = useGetBookingsQuery({});
 
   useEffect(() => {
     if (data) {
@@ -31,11 +31,10 @@ const Bookings = () => {
     }
   }, [data]);
 
-  console.log(bookings);
-
   return (
     <Container className="container mt-4 d-flex flex-column justify-content-center align-items-center">
-      <Loader loading={isLoading} />
+      <ToastContainer />
+      <Loader loading={isLoading || isFetching} />
       <Row className="justify-content-center" style={{ width: '100%' }}>
         <Col xs={6}>
           <h1 className="mb-4">Bookings</h1>
@@ -77,7 +76,7 @@ const Bookings = () => {
               <Tab.Pane eventKey="upcoming">
                 {bookings?.upcoming?.length > 0 ? (
                   bookings?.upcoming.map((booking) => (
-                    <BookingCard key={booking.id} booking={booking} />
+                    <BookingCard key={booking.booking_id} booking={booking} />
                   ))
                 ) : (
                   <NoBookingsMessage title="upcoming" />
@@ -86,7 +85,7 @@ const Bookings = () => {
               <Tab.Pane eventKey="unconfirmed">
                 {bookings?.pending?.length > 0 ? (
                   bookings?.pending.map((booking) => (
-                    <BookingCard key={booking.id} booking={booking} />
+                    <BookingCard key={booking.booking_id} booking={booking} />
                   ))
                 ) : (
                   <NoBookingsMessage title="unconfirmed" />
@@ -95,7 +94,7 @@ const Bookings = () => {
               <Tab.Pane eventKey="past">
                 {bookings?.completed?.length > 0 ? (
                   bookings?.completed.map((booking) => (
-                    <BookingCard key={booking.id} booking={booking} />
+                    <BookingCard key={booking.booking_id} booking={booking} />
                   ))
                 ) : (
                   <NoBookingsMessage title="completed" />
@@ -104,7 +103,7 @@ const Bookings = () => {
               <Tab.Pane eventKey="canceled">
                 {bookings?.canceled?.length > 0 ? (
                   bookings?.canceled.map((booking) => (
-                    <BookingCard key={booking.id} booking={booking} />
+                    <BookingCard key={booking.booking_id} booking={booking} />
                   ))
                 ) : (
                   <NoBookingsMessage title="canceled" />
@@ -129,37 +128,6 @@ const NoBookingsMessage = ({ title }) => (
         You have no {title} bookings. As soon as someone books a time with you
         it will show up here.
       </Card.Text>
-    </Card.Body>
-  </Card>
-);
-
-const BookingCard = ({ booking }) => (
-  <Card className="mb-3" style={{ width: '100%' }}>
-    <Card.Body>
-      <Row>
-        <Col xs={8}>
-          <Card.Title className="card-title">
-            {booking?.customer.display_name}
-          </Card.Title>
-          <Card.Text className="card-text">
-            {booking.date},{' '}
-            <span className="text-capitalize">{booking?.slot?.day}</span>,{' '}
-            {booking?.slot?.start_time} - {booking?.slot?.end_time}
-          </Card.Text>
-          <Card.Text className="card-text">
-            {booking?.service?.name} - ({CURRENCY_SYMBOL}
-            {booking?.service?.price_amount})
-          </Card.Text>
-        </Col>
-        <Col xs={4} className="text-right">
-          <Button variant="primary" className="mx-2" size="sm">
-            Reschedule
-          </Button>
-          <Button variant="danger" size="sm">
-            Cancel
-          </Button>
-        </Col>
-      </Row>
     </Card.Body>
   </Card>
 );

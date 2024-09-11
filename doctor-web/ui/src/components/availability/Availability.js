@@ -20,85 +20,10 @@ import {
 import Loader from './../common/Loader';
 import Loading from './../common/Loading';
 import { ToastMessage } from '../../components/common/ToastMessageWrapper';
-
-const formatTime = (time) => {
-  let [hours, minutes] = time?.split(':');
-  hours = hours % 12 || 12;
-  const ampm = hours < 12 ? 'AM' : 'PM';
-  return `${hours}:${minutes} ${ampm}`;
-};
-
-const generateTimeOptions = (statEnd) => {
-  const times = [];
-  const start = new Date(
-    0,
-    0,
-    0,
-    statEnd === 'start' ? 0 : 0,
-    statEnd === 'start' ? 0 : 30,
-    0,
-  );
-  const end = new Date(
-    0,
-    0,
-    0,
-    statEnd === 'start' ? 23 : 24,
-    statEnd === 'start' ? 30 : 0,
-    0,
-  );
-
-  while (start <= end) {
-    const hours = start.getHours() % 12 || 12;
-    const minutes = start.getMinutes().toString().padStart(2, '0');
-    const ampm = start.getHours() < 12 ? 'AM' : 'PM';
-
-    times.push({
-      value: `${start.getHours()}:${minutes}`,
-      label: `${hours}:${minutes} ${ampm}`,
-    });
-    start.setMinutes(start.getMinutes() + 30);
-  }
-
-  return times;
-};
-
-const prepareAvailabilitySlots = (slots = []) => {
-  const results = [];
-  for (const slot of slots) {
-    if (results[slot?.day?.toLocaleLowerCase()]) {
-      results[slot?.day].timeSlots.push({
-        ...slot,
-        start: {
-          value: slot?.start_time,
-          label: formatTime(slot?.start_time),
-        },
-        end: {
-          value: slot?.end_time,
-          label: formatTime(slot?.end_time),
-        },
-      });
-    } else {
-      results[slot?.day?.toLocaleLowerCase()] = {
-        enabled: true,
-        day: slot?.day,
-        timeSlots: [
-          {
-            ...slot,
-            start: {
-              value: slot?.start_time,
-              label: formatTime(slot?.start_time),
-            },
-            end: {
-              value: slot?.end_time,
-              label: formatTime(slot?.end_time),
-            },
-          },
-        ],
-      };
-    }
-  }
-  return results;
-};
+import {
+  generateTimeOptions,
+  prepareAvailabilitySlots,
+} from './../../lib/utils';
 
 const daysOfWeek = [
   'Sunday',

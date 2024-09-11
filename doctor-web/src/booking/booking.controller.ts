@@ -1,8 +1,20 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  Param,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { BookingService } from './booking.service';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiResponse,
   ApiTags,
@@ -53,5 +65,36 @@ export class BookingController {
     }
 
     return await this.bookingService.getBookings(filters);
+  }
+
+  @Put('/:booking_id')
+  @Roles(IRole.DOCTOR, IRole.ADMIN)
+  @ApiOperation({ summary: 'Update Booking' })
+  @ApiParam({
+    name: 'booking_id',
+    type: 'string',
+    description: 'Booking Id',
+  })
+  @ApiBody({
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Update bookings response.',
+    type: [BookingDto],
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Update bookings response.',
+  })
+  async updateBookings(
+    @Req() req: any,
+    @Param('booking_id') bookingId: string,
+  ) {
+    if (!bookingId) {
+      throw new HttpException('Booking Id is required', HttpStatus.BAD_REQUEST);
+    }
+
+    return await this.bookingService.updateBooking(bookingId, req?.body);
   }
 }

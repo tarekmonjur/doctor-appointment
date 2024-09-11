@@ -45,15 +45,15 @@ export const BookingsSlice = createApi({
         },
         providesTags: ['Bookings'],
       }),
-      bookingAction: build.mutation({
+      updateBooking: build.mutation({
         query: (payload) => {
           ToastMessage({
             title: 'Booking updating...',
             options: { type: 'info', isLoading: true, toastId: BookingID },
           });
           return {
-            url: `/booking/${payload?.id}`,
-            method: 'patch',
+            url: `/bookings/${payload?.id}`,
+            method: 'put',
             headers: {
               accept: 'application/json',
               'Content-Type': 'application/json',
@@ -87,4 +87,4 @@ export const BookingsSlice = createApi({
   },
 });
 
-export const { useGetBookingsQuery, useBookingActionMutation } = BookingsSlice;
+export const { useGetBookingsQuery, useUpdateBookingMutation } = BookingsSlice;
