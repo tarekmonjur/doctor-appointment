@@ -7,14 +7,22 @@ import { v7 as uuidv7 } from 'uuid';
 export class AvailabilityService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
-  async getAvailabilitySlots(doctorId?: string) {
+  async getAvailabilitySlots(filters?: any) {
     const fireStore = this.firebaseService.getFireStore();
     let availabilitySlots: any = fireStore.collection(
       this.firebaseService.collections.availability_slots,
     );
 
-    if (doctorId) {
-      availabilitySlots = availabilitySlots.where('uid', '==', doctorId);
+    if (filters?.doctorId) {
+      availabilitySlots = availabilitySlots.where(
+        'uid',
+        '==',
+        filters?.doctorId,
+      );
+    }
+
+    if (filters?.day) {
+      availabilitySlots = availabilitySlots.where('day', '==', filters?.day);
     }
 
     availabilitySlots = await availabilitySlots.get();

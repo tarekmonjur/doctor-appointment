@@ -5,6 +5,7 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { IApiResponse, IUnsafeObject } from '@common/types';
 import { FirebaseAuthError } from 'firebase-admin/lib/utils/error';
+import { v7 as uuidv7 } from 'uuid';
 
 @Injectable()
 export class AuthService {
@@ -12,6 +13,7 @@ export class AuthService {
 
   /**
    * VERIFY PROVIDER TOKEN
+   // region VERIFY TOKEN METHOD
    * @param token
    * @param type
    * @returns
@@ -56,6 +58,7 @@ export class AuthService {
 
   /**
    * GENERATE TOKEN FOR USER
+   // region USER TOKEN METHOD
    * @param uid
    * @returns
    */
@@ -67,6 +70,7 @@ export class AuthService {
 
   /**
    * THE ROLE CHECKER METHOD
+   // region ROLE CHECK METHOD
    * @param role
    * @returns
    */
@@ -78,7 +82,49 @@ export class AuthService {
   }
 
   /**
+   * Generate a unique username based on the display name
+   // region UNIQUE USERNAME METHOD
+   * @param displayName
+   * @returns A unique username
+   */
+  private async generateUniqueUserName(displayName: string): Promise<string> {
+    let userName = this.generateUserName(displayName);
+    let isUnique = false;
+    let attempt = 1;
+
+    while (!isUnique) {
+      const userDoc = await this.firebaseService
+        .getFireStore()
+        .collection('profiles')
+        .doc(userName)
+        .get();
+      if (!userDoc.exists) {
+        isUnique = true;
+        return userName;
+      }
+
+      userName = `${this.generateUserName(displayName)}${attempt}`;
+      attempt++;
+    }
+    throw new Error('Unable to generate a unique username');
+  }
+
+  /**
+   * Helper method to create a sanitized username from the display name
+   // region USERNAME HELPER
+   * @param displayName
+   * @returns A sanitized username
+   */
+  private generateUserName(displayName: string): string {
+    return displayName
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toLowerCase()
+      .slice(0, 20);
+  }
+
+  /**
    * REGISTRATION METHOD
+   // region REGISTER SERVICE
    * @param param0 { name: string, email: String, password: String, role: string, token: String, provider: String }
    */
   async register({
@@ -120,22 +166,42 @@ export class AuthService {
         });
       }
 
+      // Generate a unique username based on the display name..
+      const uniqueUserName = await this.generateUniqueUserName(
+        !provider ? name : userRecord.displayName,
+      );
+
+      // The uuid for profile id here..
+      const userId = String(userRecord?.uid || uuidv7());
+
       // Add/update user profile in Firestore
       await this.firebaseService
         .getFirestore()
         .collection('profiles')
-        .doc(userRecord.uid)
+        .doc(userId)
         .set(
           {
-            name: !provider ? name : userRecord.displayName,
+            uid: userId,
+            display_name: !provider ? name : userRecord.displayName,
+            user_name: uniqueUserName,
             email: !provider ? email : userRecord.email,
             photoUrl: !provider ? '' : userRecord.photoURL,
             role: role,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             isVerified: userRecord.emailVerified,
             bio: '',
+            phone: '',
+            title: '',
+            gender: '',
             experience: 0,
             expertiseList: [],
+            services: [],
+            location: {
+              address: '',
+              city: '',
+              state: '',
+              country: '',
+            },
           },
           { merge: true },
         );
@@ -147,7 +213,7 @@ export class AuthService {
         message: 'User registered successfully!',
         statusCode: HttpStatus.CREATED,
         data: {
-          userId: userRecord.uid,
+          userId: userId,
           email: userRecord.email,
           name: userRecord.displayName,
           emailVerified: userRecord.emailVerified,
@@ -209,6 +275,7 @@ export class AuthService {
 
   /**
    * LOGIN METHOD
+   // region LOGIN SERVICE 
    * @param param0 { email: String, token: String, provider: String }
    */
   async login({
@@ -333,6 +400,7 @@ export class AuthService {
 
   /**
    * EMAIL VERIFY ON DB MANUALLY FOR DB FIELD
+   // region EMAIL VERIFY SERVICE
    * @param userId
    * @returns
    */
