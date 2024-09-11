@@ -10,6 +10,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { ToastContainer, toast } from 'react-toastify';
 import { ScaleLoader } from 'react-spinners';
+import { useGetAllServicesQuery } from './../../store/slices';
+import MultipleSelect from './MultipleSelect';
 
 const Profile = () => {
   const dispatch = useDispatch();
@@ -17,19 +19,29 @@ const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [formFields, setFormFields] = useState({
-    name: '',
+    display_name: '',
     expertiseList: [],
     experience: '',
     bio: '',
     photoUrl: '',
+    phone: '',
+    gender: '',
+    services: [],
+    servicesIds: [],
+    location: {
+      address: '',
+      city: '',
+      state: '',
+      country: '',
+    },
   });
   const [photoPreviewUrl, setPreviewUrl] = useState('');
   const { user, error, loading } = useSelector((state) => state?.auth);
-  console.log('CHECKING THE USER - ', user);
+  const { data: servicesData } = useGetAllServicesQuery({});
 
   useEffect(() => {
     unwrapResult(dispatch(fetchUserProfile()));
-  }, [dispatch]);
+  }, [dispatch, isEditing]);
 
   useEffect(() => {
     if (!loading && error) {
@@ -39,20 +51,30 @@ const Profile = () => {
     if (user && !error && !loading) {
       setProfileData(user);
       setFormFields({
-        name: user.name,
+        display_name: user.display_name,
+        title: user.title,
         expertiseList: user.expertiseList,
         experience: user.experience,
         bio: user.bio,
         photoUrl: '',
+        phone: user.phone,
+        gender: user.gender,
+        services: servicesData,
+        location: {
+          address: user.location.address,
+          city: user.location.city,
+          state: user.location.state,
+          country: user.location.country,
+        },
       });
       setPreviewUrl(user?.photoUrl);
     }
-  }, [user, error, loading, isEditing]);
+  }, [user, error, loading, isEditing, servicesData]);
 
   const handleEditClick = () => {
     setIsEditing(true);
     setFormFields({
-      name: profileData.name,
+      display_name: profileData.display_name,
       expertiseList: profileData.expertiseList,
       experience: profileData.experience,
       bio: profileData.bio,
@@ -61,12 +83,28 @@ const Profile = () => {
     setPreviewUrl(profileData.photoUrl);
   };
 
+  console.log('formFields', formFields);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     if (name === 'expertiseList') {
       setFormFields({
         ...formFields,
         expertiseList: [...formFields.expertiseList, value],
+      });
+    } else if (name === 'state' || name === 'city' || name === 'country') {
+      setFormFields({
+        ...formFields,
+        location: {
+          ...formFields.location,
+          [name]: value,
+        },
+      });
+    } else if (name === 'services') {
+      setFormFields({
+        ...formFields,
+        servicesIds: [...value],
       });
     } else {
       setFormFields({
@@ -88,12 +126,22 @@ const Profile = () => {
     e.preventDefault();
     const formData = new FormData();
 
-    formData.append('name', String(formFields.name));
+    formData.append('display_name', String(formFields.display_name));
+    formData.append('phone', String(formFields.phone));
+    formData.append('gender', String(formFields.gender));
     formData.append('bio', String(formFields.bio));
     formData.append('experience', Number(formFields.experience));
 
-    formFields.expertiseList.forEach((item) =>
-      formData.append('expertiseList', item),
+    if (formFields.location) {
+      formData.append('location', JSON.stringify(formFields.location));
+    }
+
+    formFields?.servicesIds?.forEach(
+      (item) => formData.append('services[]', item), 
+    );
+
+    formFields?.expertiseList?.forEach(
+      (item) => formData.append('expertiseList[]', item),
     );
 
     if (formFields.photoUrl) {
@@ -105,9 +153,9 @@ const Profile = () => {
 
       setIsEditing(false);
     } catch (error) {
-      console.error('Updating profile failed:', profileData);
-      if (error.error && error.error.statusCode === 400) {
-        toast.error(error.error.message);
+      console.error('Updating profile failed:', error);
+      if (error?.statusCode === 400) {
+        toast.error(error.message);
       } else {
         toast.error('An error occurred while updating your profile.');
       }
@@ -160,58 +208,96 @@ const Profile = () => {
             />
             <div className="card-body text-center">
               {isEditing ? (
-                <form onSubmit={handleFormSubmit} type="multipart/form-data">
+                <form
+                  onSubmit={handleFormSubmit}
+                  encType="multipart/form-data"
+                  className="profile-form"
+                >
                   <div className="form-group">
-                    <label htmlFor="name">Name</label>
+                    <label htmlFor="display_name">Name</label>
                     <input
                       type="text"
                       className="form-control"
-                      id="name"
-                      name="name"
-                      value={formFields?.name}
+                      id="display_name"
+                      name="display_name"
+                      value={formFields?.display_name || ''}
                       onChange={handleChange}
+                      placeholder="Enter name"
                     />
                   </div>
+
                   <div className="form-group">
-                    <label htmlFor="expertise_list">Expertise List</label>
-                    {/* <input
+                    <label htmlFor="title">Title</label>
+                    <input
                       type="text"
                       className="form-control"
-                      id="expertise_list"
-                      name="expertise_list"
-                      value={
-                        formFields.expertise_list.length
-                          ? formFields.expertise_list[
-                              formFields.expertise_list.length - 1
-                            ]
-                          : ''
-                      }
+                      id="title"
+                      name="title"
+                      value={formFields?.title || ''}
                       onChange={handleChange}
+                      placeholder="Enter title"
                     />
-                    <ul>
-                      {formFields.expertise_list.map((expertise, index) => (
-                        <li key={index}>{expertise}</li>
-                      ))}
-                    </ul> */}
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="phone">Phone</label>
+                    <input
+                      type="tel"
+                      className="form-control"
+                      id="phone"
+                      name="phone"
+                      value={formFields?.phone || ''}
+                      onChange={handleChange}
+                      placeholder="Enter phone number"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="bio">Bio</label>
+                    <textarea
+                      className="form-control"
+                      id="bio"
+                      name="bio"
+                      value={formFields?.bio || ''}
+                      onChange={handleChange}
+                      placeholder="Tell us about yourself"
+                    ></textarea>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="gender">Gender</label>
+                    <select
+                      className="form-control"
+                      id="gender"
+                      name="gender"
+                      value={formFields?.gender || ''}
+                      onChange={handleChange}
+                    >
+                      <option value="">Select gender</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="experience">Experience</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="experience"
+                      name="experience"
+                      value={formFields?.experience || ''}
+                      onChange={handleChange}
+                      placeholder="Enter experience"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="expertiseList">Expertise</label>
                     <div className="tags-input-wrapper">
-                      {/* <div className="tags">
-                        {formFields?.expertiseList &&
-                          formFields?.expertiseList?.length &&
-                          formFields?.expertiseList?.map((tag, index) => (
-                            <div key={index} className="tag">
-                              {tag}
-                              <span
-                                className="remove-tag"
-                                onClick={() => removeTag(index)}
-                              >
-                                x
-                              </span>
-                            </div>
-                          ))}
-                      </div> */}
                       <div className="tags">
                         {Array.isArray(formFields?.expertiseList) &&
-                          formFields.expertiseList.length > 0 &&
                           formFields.expertiseList.map((tag, index) => (
                             <div key={index} className="tag">
                               {tag}
@@ -224,7 +310,6 @@ const Profile = () => {
                             </div>
                           ))}
                       </div>
-
                       <input
                         type="text"
                         value={inputValue}
@@ -235,29 +320,66 @@ const Profile = () => {
                       />
                     </div>
                   </div>
+
                   <div className="form-group">
-                    <label htmlFor="experience">Experience</label>
+                    <label htmlFor="services">Services</label>
+                    <MultipleSelect
+                      data={servicesData || []}
+                      formFields={{ services: [] }}
+                      handleChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="location">Address</label>
+                    {/* Render Address fields if AddressDto is available */}
+                    {/* Assuming AddressDto has fields like street, city, state, country */}
                     <input
                       type="text"
                       className="form-control"
-                      id="experience"
-                      name="experience"
-                      value={formFields?.experience}
+                      id="location_city"
+                      name="address"
+                      value={formFields?.location?.address || ''}
                       onChange={handleChange}
+                      placeholder="Enter Address"
+                    />
+
+                    <label htmlFor="location">City</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="location_city"
+                      name="city"
+                      value={formFields?.location?.city || ''}
+                      onChange={handleChange}
+                      placeholder="Enter city"
+                    />
+
+                    <label htmlFor="location">State</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="location_state"
+                      name="state"
+                      value={formFields?.location?.state || ''}
+                      onChange={handleChange}
+                      placeholder="Enter state"
+                    />
+
+                    <label htmlFor="location">Country</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="country"
+                      name="location_country"
+                      value={formFields?.location?.country || ''}
+                      onChange={handleChange}
+                      placeholder="Enter country"
                     />
                   </div>
+
                   <div className="form-group">
-                    <label htmlFor="bio">Bio</label>
-                    <textarea
-                      className="form-control"
-                      id="bio"
-                      name="bio"
-                      value={formFields?.bio}
-                      onChange={handleChange}
-                    ></textarea>
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="imageUrl">Image File</label>
+                    <label htmlFor="file">Profile Image</label>
                     <input
                       type="file"
                       className="form-control"
@@ -266,13 +388,14 @@ const Profile = () => {
                       onChange={handleFileChange}
                     />
                   </div>
-                  <div className="divided">
+
+                  <div className="form-group divided">
                     <button
-                      onClick={(e) => setIsEditing(false)}
-                      type="submit"
-                      className="btn btn-primary cancle"
+                      type="button"
+                      onClick={() => setIsEditing(false)}
+                      className="btn btn-secondary cancel"
                     >
-                      Cancle
+                      Cancel
                     </button>
                     <button type="submit" className="btn btn-primary save">
                       Save
@@ -281,7 +404,7 @@ const Profile = () => {
                 </form>
               ) : (
                 <div className="card-body text-center">
-                  <h3 className="card-title ">{profileData?.name}</h3>
+                  <h3 className="card-title ">{profileData?.display_name}</h3>
                   <h4>Experties </h4>
                   <p className="card-subtitle mb-2 text-muted  head-experties">
                     {profileData?.expertiseList &&
@@ -299,6 +422,20 @@ const Profile = () => {
                     <span className="text-muted">Experience:</span>{' '}
                     {profileData?.experience}+ years
                   </p>
+
+                  <h4>Services </h4>
+                  <p className="card-subtitle mb-2 text-muted  head-experties">
+                    {profileData?.services && profileData.services?.length ? (
+                      profileData.services?.map((service, index) => (
+                        <p className="experties" key={index}>
+                          {service.name}
+                        </p>
+                      ))
+                    ) : (
+                      <p>No Experties</p>
+                    )}
+                  </p>
+
                   <p className="card-text">{profileData?.bio}</p>
                   <button
                     onClick={handleEditClick}

@@ -709,7 +709,11 @@ const AuthSlice = createSlice({
         const placeholderData = current(state.user);
         const actionData = action?.payload?.data;
         state.loading = false;
-        state.user = { ...placeholderData, ...actionData };
+        state.user = {
+          ...placeholderData,
+          ...actionData,
+          services: [...placeholderData?.services],
+        };
         state.error = null;
       })
       .addCase(updateUserProfile.rejected, (state, action) => {
