@@ -49,4 +49,8 @@ export class BookingService {
       }),
     );
   }
+
+  async updateBooking(bookingId: string, payload: any) {
+    return true;
+  }
 }

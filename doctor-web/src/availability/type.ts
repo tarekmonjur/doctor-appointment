@@ -18,3 +18,13 @@ export interface IAvailabilitySlot {
   created_at?: string;
   updated_at?: string;
 }
+
+export const DAYS_Of_WEEK = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
