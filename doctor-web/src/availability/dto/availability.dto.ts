@@ -4,10 +4,12 @@ import { IDay } from '../type';
 
 export class AvailabilitySlot {
   @IsString()
+  @IsOptional()
   @ApiProperty({ description: 'The ID of the slot', example: 'slot123' })
   slot_id: string;
 
   @IsString()
+  @IsOptional()
   @ApiProperty({ description: 'The doctor Id for the slot', example: 'uid456' })
   uid: string;
 

@@ -46,6 +46,7 @@ export class ServiceService {
 
   /**
    * Retrieves all services from Firestore
+   // region GET ALL SERVICES
    * @returns A promise with the list of services
    */
   async findAll() {
@@ -81,7 +82,31 @@ export class ServiceService {
     }
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} service`;
+  /**
+   * Delete service
+   // region DELETE SERVICE
+   * @param id 
+   */
+  async remove(id: number) {
+    try {
+      const serviceRef = this.firebaseService
+        .getFirestore()
+        .collection('services')
+        .doc(id.toString());
+
+      const serviceDoc = await serviceRef.get();
+
+      if (!serviceDoc.exists) {
+        throw new Error(`Service with ID ${id} not found`);
+      }
+
+      await serviceRef.delete();
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to remove service: ${error.message}`);
+      } else {
+        throw new Error('Failed to remove service: Unknown error');
+      }
+    }
   }
 }

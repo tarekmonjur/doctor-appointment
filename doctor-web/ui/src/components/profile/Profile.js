@@ -83,8 +83,6 @@ const Profile = () => {
     setPreviewUrl(profileData.photoUrl);
   };
 
-  console.log('formFields', formFields);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
 

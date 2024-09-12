@@ -45,6 +45,7 @@ const Login = () => {
     }
 
     if (isAuthenticated && (!loading || !providerLoading) && !error) {
+      // alert(isAuthenticated);
       navigate('/profile', { replace: true });
     }
   }, [isAuthenticated, loading, error, navigate, providerLoading]);

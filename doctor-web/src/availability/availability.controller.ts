@@ -7,10 +7,12 @@ import {
   HttpException,
   HttpStatus,
   Body,
+  Query,
 } from '@nestjs/common';
 import { AvailabilityService } from './availability.service';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -19,6 +21,7 @@ import { RolesGuard } from '@app/auth/guard/roles.guard';
 import { Roles } from '@app/auth/decorators/roles.decorator';
 import { IRole } from '@app/common/types/type';
 import { AvailabilitySlot } from './dto/availability.dto';
+import { DAYS_Of_WEEK } from './type';
 
 @Controller('availability')
 @ApiBearerAuth()
@@ -39,28 +42,37 @@ export class AvailabilityController {
     status: 400,
     description: 'doctor availability slots response.',
   })
-  async getAvailabilitySlots(@Req() req: any) {
-    let userId;
+  async getAvailabilitySlots(@Req() req: any, @Query() query: any) {
+    const filters = {} as any;
     if (req.user.role !== IRole.ADMIN) {
-      userId = req.user.uid;
+      filters.doctorId = req.user.uid;
     }
-
-    return await this.availabilityService.getAvailabilitySlots(userId);
+    if (query?.date) {
+      const date = new Date(query?.date);
+      filters.day = DAYS_Of_WEEK[date.getDay()];
+    }
+    return await this.availabilityService.getAvailabilitySlots(filters);
   }
 
   @Post('/slots')
   @Roles(IRole.DOCTOR)
   @ApiOperation({ summary: 'Save doctor availability slots' })
+  @ApiBody({
+    type: [AvailabilitySlot],
+  })
   @ApiResponse({
     status: 200,
     description: 'doctor availability slots response.',
-    type: AvailabilitySlot,
+    type: [AvailabilitySlot],
   })
   @ApiResponse({
     status: 400,
     description: 'doctor availability slots response.',
   })
-  async saveAvailabilitySlots(@Req() req: any, @Body() body: AvailabilitySlot) {
+  async saveAvailabilitySlots(
+    @Req() req: any,
+    @Body() body: AvailabilitySlot[],
+  ) {
     const userId = req.user.uid;
     const payload = body;
     if (!Array.isArray(payload)) {
