@@ -110,18 +110,22 @@ export class BookingDto {
 export class BookingCreateDto {
   @ApiProperty({ description: 'The ID of the customer', example: 'cust456' })
   @IsString()
+  @IsOptional()
   customer_id: string;
 
   @ApiProperty({ description: 'The ID of the doctor', example: 'doc789' })
   @IsString()
+  @IsNotEmpty()
   doctor_id: string;
 
   @ApiProperty({ description: 'The ID of the service', example: 'ser589' })
   @IsString()
+  @IsNotEmpty()
   service_id: string;
 
   @ApiProperty({ description: 'The ID of the time slot', example: 'slot389' })
   @IsString()
+  @IsNotEmpty()
   slot_id: string;
 
   @ApiProperty({
@@ -143,14 +147,6 @@ export class BookingCreateDto {
   @IsDateString()
   @IsOptional()
   created_at?: string;
-
-  @ApiPropertyOptional({
-    description: 'The last update date of the booking',
-    example: '2024-09-02T12:00:00Z',
-  })
-  @IsDateString()
-  @IsOptional()
-  updated_at?: string;
 }
 
 export class BookingUpdateDto {

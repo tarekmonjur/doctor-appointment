@@ -200,7 +200,7 @@ const Profile = () => {
           <div className="col-md-7">
             <div className="card shadow-sm">
               <img
-                src={photoPreviewUrl || 'https://via.placeholder.com/150'}
+                src={photoPreviewUrl || '/placeholder.png'}
                 alt="Doctor's profile"
                 className="rounded-circle mx-auto d-block mt-3"
                 style={{ width: '150px', height: '150px', objectFit: 'cover' }}

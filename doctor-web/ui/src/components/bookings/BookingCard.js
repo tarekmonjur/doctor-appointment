@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, Button, Row, Col } from 'react-bootstrap';
+import { Card, Button, Row, Col, Badge } from 'react-bootstrap';
 import './Bookings.css';
 import { CURRENCY_SYMBOL } from './../../types/const';
 import ConfirmModal from '../common/ConfirmModal';
@@ -174,6 +174,8 @@ const BookingCard = ({ booking }) => {
             <Card.Text className="card-text">
               {booking?.service?.name} - ({CURRENCY_SYMBOL}
               {booking?.service?.price_amount})
+              <br />
+              Payment: <Badge>{booking?.payment?.status}</Badge>
             </Card.Text>
           </Col>
           <Col xs={4} className="text-right">

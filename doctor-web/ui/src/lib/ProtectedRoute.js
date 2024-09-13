@@ -13,34 +13,37 @@ const ProtectedRoute = ({ children }) => {
     dispatch(authChecker());
   }, [dispatch]);
 
-  const refreshToken = useCallback((isAuthenticated) => {
-    if (!isAuthenticated) {
-      navigate('/login', { replace: true });
-      return;
-    }
-
-    auth.onAuthStateChanged(async (user) => {      
-      if (user) {
-        console.log(user);
-        const expirationTime = user.stsTokenManager.expirationTime;
-        const currentTime = new Date().getTime() + (1000 * 60);
-
-        if (currentTime >= expirationTime) {
-          user.getIdTokenResult(true) // Force refresh token
-            .then((refreshUser) => {
-              // Handle your refreshed token
-              localStorage.setItem('accessToken', refreshUser?.token);
-            })
-            .catch((error) => {
-              console.error("Error refreshing token: ", error);
-            });
-        }
-      } else {
-        localStorage.removeItem('accessToken');
+  const refreshToken = useCallback(
+    (isAuthenticated) => {
+      if (!isAuthenticated) {
         navigate('/login', { replace: true });
+        return;
       }
-    });
-  }, [navigate]);
+
+      auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          const expirationTime = user.stsTokenManager.expirationTime;
+          const currentTime = new Date().getTime() + 1000 * 60 * 5;
+
+          if (currentTime >= expirationTime) {
+            user
+              .getIdTokenResult(true) // Force refresh token
+              .then((refreshUser) => {
+                // Handle your refreshed token
+                localStorage.setItem('accessToken', refreshUser?.token);
+              })
+              .catch((error) => {
+                console.error('Error refreshing token: ', error);
+              });
+          }
+        } else {
+          localStorage.removeItem('accessToken');
+          navigate('/login', { replace: true });
+        }
+      });
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     refreshToken(isAuthenticated);

@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
   Param,
+  Post,
   Put,
   Query,
   Req,
@@ -23,7 +24,11 @@ import {
 import { RolesGuard } from '@app/auth/guard/roles.guard';
 import { Roles } from '@app/auth/decorators/roles.decorator';
 import { IRole } from '@app/common/types/type';
-import { BookingUpdateDto, BookingDto } from './dto/booking.dto';
+import {
+  BookingUpdateDto,
+  BookingDto,
+  BookingCreateDto,
+} from './dto/booking.dto';
 import { BookingFilterDto } from './dto/filters.dto';
 
 @Controller('bookings')
@@ -68,6 +73,32 @@ export class BookingController {
     return await this.bookingService.getBookings(filters);
   }
 
+  @Post('/')
+  @Roles(IRole.CUSTOMER, IRole.ADMIN)
+  @ApiOperation({ summary: 'Create Booking' })
+  @ApiBody({
+    type: BookingCreateDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Create bookings response.',
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Update bookings response.',
+  })
+  async createBooking(@Req() req: any, @Body() body: BookingCreateDto) {
+    if (req.user.role !== IRole.ADMIN) {
+      body.customer_id = req.user.uid;
+    }
+
+    if (!body?.customer_id) {
+      throw new HttpException('Customer id require!', HttpStatus.BAD_REQUEST);
+    }
+    return await this.bookingService.createBooking(body);
+  }
+
   @Put('/:booking_id')
   @Roles(IRole.DOCTOR, IRole.ADMIN)
   @ApiOperation({ summary: 'Update Booking' })
@@ -88,7 +119,7 @@ export class BookingController {
     status: 400,
     description: 'Update bookings response.',
   })
-  async updateBookings(
+  async updateBooking(
     @Param('booking_id') bookingId: string,
     @Body() body: BookingUpdateDto,
   ) {
