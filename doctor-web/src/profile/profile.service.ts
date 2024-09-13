@@ -23,7 +23,6 @@ export class ProfileService {
         serviceIds.map((id) => id),
       )
       .get();
-    console.log('SERVICES - ', services);
     return services.docs.map((doc) => doc.data());
   }
 
@@ -155,13 +154,8 @@ export class ProfileService {
         }
       }
 
-      // console.log('updatedProfile', updatedProfile);
-
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
       const updatedProfilePlain = classToPlain(updatedProfile);
-
-      console.log('PROFILE DTO - ', profileDto);
-      console.log('UPDATED PROFILE PLAIN - ', updatedProfilePlain);
 
       await this.firebaseService
         .getFirestore()
