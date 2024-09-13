@@ -23,6 +23,7 @@ function ConfirmModal({
   };
 
   const handleConfirm = () => {
+    setShow(false);
     onConfirm && onConfirm(false);
   };
 

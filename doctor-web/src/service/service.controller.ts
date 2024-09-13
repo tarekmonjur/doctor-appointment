@@ -52,6 +52,15 @@ export class ServiceController {
     return this.serviceService.create(createServiceDto);
   }
 
+  @ApiOperation({ summary: 'Delete Service' })
+  @ApiResponse({
+    status: 200,
+    description: 'Service deleted successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request.',
+  })
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.serviceService.remove(+id);

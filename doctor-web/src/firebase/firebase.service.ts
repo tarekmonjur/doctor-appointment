@@ -7,6 +7,7 @@ export class FirebaseService {
   collections = {
     availability_slots: 'availabilitySlots',
     bookings: 'bookings',
+    services: 'services',
   };
 
   constructor() {

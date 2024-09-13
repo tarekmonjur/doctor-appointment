@@ -1,83 +1,79 @@
-.day-container {
+/* Availability.css */
+
+#availability .day-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.day-container .day-switch {
+#availability .day-container .day-switch {
   flex: 1/2;
 }
-/* Availability.css */
 
-.day-container {
-  display: flex;
-  align-items: center;
-}
-
-.day-switch {
+#availability .day-switch {
   width: 30px;
   flex: 0 0 80px; /* Adjust the width as needed */
 }
 
-.time-slots-container {
+#availability .time-slots-container {
   flex: 1;
 }
 
-.dropdown-scrollable {
+#availability .dropdown-scrollable {
   max-height: 200px;
   overflow-y: auto;
 }
 
 
-.time-slots-container {
+#availability .time-slots-container {
   flex: 2;
   margin-left: 1rem;
 }
 
-.time-slots-container .input-group {
+#availability .time-slots-container .input-group {
   display: flex;
   align-items: center;
   width: 100%;
 }
 
-.time-slots-container .input-group .form-control {
+#availability .time-slots-container .input-group .form-control {
   width: auto;
   flex: 1;
 }
 
-.time-slots-container .input-group .btn,
+#availability .time-slots-container .input-group .btn,
 .time-slots-container .input-group .dropdown-toggle {
   margin-left: 0.5rem;
 }
 
-.dropdown-scrollable {
+#availability .dropdown-scrollable {
   max-height: 200px;
   overflow-y: auto;
 }
 
-.container {
+#availability .container {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.card {
+#availability .card {
   width: 100%;
   max-width: 800px;
   padding: 1rem;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.d-flex.justify-content-between {
+#availability .d-flex.justify-content-between {
   margin-bottom: 1rem;
 }
 
 
-.small-switch {
+#availability > .small-switch {
   transform: scale(0.7); 
 }
 
-.custom-switch .form-check-input {
+#availability > .custom-switch .form-check-input {
   display: block;
   margin: 0 10px;
   min-width: 40px;
