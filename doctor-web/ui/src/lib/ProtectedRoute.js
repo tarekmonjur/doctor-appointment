@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { authChecker } from '../store/slices/auth.slice';
+import { auth } from './../firebaseConfig';
 
 const ProtectedRoute = ({ children }) => {
   const dispatch = useDispatch();
@@ -12,11 +13,38 @@ const ProtectedRoute = ({ children }) => {
     dispatch(authChecker());
   }, [dispatch]);
 
-  useEffect(() => {
+  const refreshToken = useCallback((isAuthenticated) => {
     if (!isAuthenticated) {
       navigate('/login', { replace: true });
+      return;
     }
-  }, [isAuthenticated, navigate]);
+
+    auth.onAuthStateChanged(async (user) => {      
+      if (user) {
+        console.log(user);
+        const expirationTime = user.stsTokenManager.expirationTime;
+        const currentTime = new Date().getTime() + (1000 * 60);
+
+        if (currentTime >= expirationTime) {
+          user.getIdTokenResult(true) // Force refresh token
+            .then((refreshUser) => {
+              // Handle your refreshed token
+              localStorage.setItem('accessToken', refreshUser?.token);
+            })
+            .catch((error) => {
+              console.error("Error refreshing token: ", error);
+            });
+        }
+      } else {
+        localStorage.removeItem('accessToken');
+        navigate('/login', { replace: true });
+      }
+    });
+  }, [navigate]);
+
+  useEffect(() => {
+    refreshToken(isAuthenticated);
+  }, [isAuthenticated, refreshToken]);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
