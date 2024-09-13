@@ -43,6 +43,4 @@ export const ServiceSlice = createApi({
   },
 });
 
-export const {
-  useGetAllServicesQuery,
-} = ServiceSlice;
+export const { useGetAllServicesQuery } = ServiceSlice;

@@ -193,6 +193,14 @@ export const authChecker = createAsyncThunk(
   'auth/checker',
   async (_, { rejectWithValue }) => {
     const accessToken = localStorage.getItem('accessToken');
+    if (!accessToken) {
+      return rejectWithValue({
+        statusCode: 401,
+        error: {},
+        data: null,
+        message: '',
+      });
+    }
     try {
       const response = await apiClient.request({
         method: 'get',
@@ -501,7 +509,6 @@ const AuthSlice = createSlice({
       .addCase(authChecker.fulfilled, (state, action) => {
         state.loading = false;
         state.error = null;
-        console.log(action?.payload);
         if (action?.payload?.data?.statusCode === 500) {
           state.isAuthenticated = false;
           localStorage.removeItem('accessToken');
@@ -518,7 +525,6 @@ const AuthSlice = createSlice({
         state.loading = false;
         state.isAuthenticated = false;
         state.user = null;
-        console.log(action?.payload);
         if (action?.payload?.statusCode === 401) {
           localStorage.removeItem('accessToken');
         }

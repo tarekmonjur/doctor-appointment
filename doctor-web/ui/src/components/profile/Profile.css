@@ -1,4 +1,4 @@
-.profile-form {
+#profile .profile-form {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
@@ -7,17 +7,17 @@
   background-color: #f9f9f9;
 }
 
-.form-group {
+#profile .form-group {
   margin-bottom: 15px;
 }
 
-.form-group label {
+#profile .form-group label {
   display: block;
   margin-bottom: 5px;
   font-weight: bold;
 }
 
-.form-group .form-control {
+#profile .form-group .form-control {
   width: 100%;
   padding: 10px;
   border: 1px solid #ccc;
@@ -25,23 +25,23 @@
   box-sizing: border-box;
 }
 
-.form-group textarea.form-control {
+#profile .form-group textarea.form-control {
   height: 100px;
   resize: vertical;
 }
 
-.tags-input-wrapper {
+#profile .tags-input-wrapper {
   position: relative;
 }
 
-.tags {
+#profile .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
   margin-bottom: 10px;
 }
 
-.tag {
+#profile .tag {
   background-color: #007bff;
   color: white;
   padding: 5px 10px;
@@ -50,25 +50,25 @@
   align-items: center;
 }
 
-.remove-tag {
+#profile .remove-tag {
   margin-left: 5px;
   cursor: pointer;
   font-weight: bold;
 }
 
-.tagsInput {
+#profile .tagsInput {
   width: 100%;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
 }
 
-.divided {
+#profile .divided {
   display: flex;
   justify-content: space-between;
 }
 
-.btn {
+#profile .btn {
   padding: 10px 20px;
   border: none;
   border-radius: 4px;
@@ -76,22 +76,22 @@
   cursor: pointer;
 }
 
-.btn-secondary {
+#profile .btn-secondary {
   background-color: #6c757d;
   color: white;
 }
 
-.btn-primary {
+#profile .btn-primary {
   background-color: #007bff;
   color: white;
 }
 
-.cancel {
+#profile .cancel {
   background-color: red;
   width: 48%;
 }
 
-.save {
+#profile .save {
   background-color: #007bff;
   width: 48%;
 }

@@ -148,132 +148,141 @@ const Availability = () => {
   // console.log('availability', availability);
 
   return (
-    <div className="container mt-4 d-flex justify-content-center align-items-center">
-      <Loader loading={isLoading} />
-      <ToastContainer />
-      <Card
-        className="shadow-lg p-4"
-        style={{ width: '100%', maxWidth: '800px' }}
-      >
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <h1 className="text-center mb-0">Set Your Availability</h1>
-          <Button
-            variant="primary"
-            onClick={handleSave}
-            disabled={saveAvailabilitySlotsResult?.isLoading}
-          >
-            <Loading loading={saveAvailabilitySlotsResult?.isLoading}>
-              Save
-            </Loading>
-          </Button>
-        </div>
-        <Form>
-          {Object.keys(availability).map((dayKey, dayIndex) => {
-            const day = availability[dayKey];
-            return (
-              <Row
-                key={day.day}
-                className="day-container mb-3 align-items-center"
-              >
-                <Col xs={3} className="d-flex align-items-center">
-                  <Form.Check
-                    type="switch"
-                    id={`switch-${day.day}`}
-                    label={day.day}
-                    checked={day.enabled}
-                    onChange={() => handleToggle(dayKey)}
-                    className="day-switch custom-switch"
-                    style={{ textTransform: 'capitalize' }}
-                  />
-                </Col>
-                <Col xs={9}>
-                  {day.enabled && (
-                    <div className="time-slots-container">
-                      {day.timeSlots.map((slot, slotIndex) => (
-                        <InputGroup
-                          key={slotIndex}
-                          className="mb-2 align-items-center"
+    <div id="availability">
+      <div className="container mt-4 d-flex justify-content-center align-items-center">
+        <Loader loading={isLoading} />
+        <ToastContainer />
+        <Card
+          className="shadow-lg p-4"
+          style={{ width: '100%', maxWidth: '800px' }}
+        >
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <h1 className="text-center mb-0">Set Your Availability</h1>
+            <Button
+              variant="primary"
+              onClick={handleSave}
+              disabled={saveAvailabilitySlotsResult?.isLoading}
+            >
+              <Loading loading={saveAvailabilitySlotsResult?.isLoading}>
+                Save
+              </Loading>
+            </Button>
+          </div>
+          <Form>
+            {Object.keys(availability).map((dayKey, dayIndex) => {
+              const day = availability[dayKey];
+              return (
+                <Row
+                  key={day.day}
+                  className="day-container mb-3 align-items-center"
+                >
+                  <Col xs={3} className="d-flex align-items-center">
+                    <Form.Check
+                      type="switch"
+                      id={`switch-${day.day}`}
+                      label={day.day}
+                      checked={day.enabled}
+                      onChange={() => handleToggle(dayKey)}
+                      className="day-switch custom-switch"
+                      style={{ textTransform: 'capitalize' }}
+                    />
+                  </Col>
+                  <Col xs={9}>
+                    {day.enabled && (
+                      <div className="time-slots-container">
+                        {day.timeSlots.map((slot, slotIndex) => (
+                          <InputGroup
+                            key={slotIndex}
+                            className="mb-2 align-items-center"
+                          >
+                            <DropdownButton
+                              as={InputGroup.Prepend}
+                              variant="outline-secondary"
+                              title={slot.start?.label}
+                              id={`dropdown-start-${dayIndex}-${slotIndex}`}
+                              className="time-dropdown"
+                              onSelect={(value) =>
+                                handleTimeChange(
+                                  dayKey,
+                                  slotIndex,
+                                  'start',
+                                  value,
+                                )
+                              }
+                            >
+                              <div className="dropdown-scrollable">
+                                {startTimeOptions.map((time, index) => (
+                                  <Dropdown.Item
+                                    key={index}
+                                    eventKey={JSON.stringify(time)}
+                                  >
+                                    {time?.label}
+                                  </Dropdown.Item>
+                                ))}
+                              </div>
+                            </DropdownButton>
+
+                            <InputGroup.Text> - </InputGroup.Text>
+
+                            <DropdownButton
+                              as={InputGroup.Append}
+                              variant="outline-secondary"
+                              title={slot.end?.label}
+                              id={`dropdown-end-${dayIndex}-${slotIndex}`}
+                              className="time-dropdown"
+                              onSelect={(value) =>
+                                handleTimeChange(
+                                  dayKey,
+                                  slotIndex,
+                                  'end',
+                                  value,
+                                )
+                              }
+                            >
+                              <div className="dropdown-scrollable">
+                                {endTimeOptions.map((time, index) => (
+                                  <Dropdown.Item
+                                    key={index}
+                                    eventKey={JSON.stringify(time)}
+                                  >
+                                    {time?.label}
+                                  </Dropdown.Item>
+                                ))}
+                              </div>
+                            </DropdownButton>
+                            <Button
+                              variant="outline-secondary"
+                              onClick={() => handleCloneSlot(dayKey, slotIndex)}
+                              className="ml-2"
+                            >
+                              <FaClone />
+                            </Button>
+                            <Button
+                              variant="outline-danger"
+                              onClick={() =>
+                                handleRemoveSlot(dayKey, slotIndex)
+                              }
+                              className="ml-2"
+                            >
+                              <FaTrash />
+                            </Button>
+                          </InputGroup>
+                        ))}
+                        <Button
+                          variant="outline-primary"
+                          onClick={() => handleAddSlot(dayKey)}
                         >
-                          <DropdownButton
-                            as={InputGroup.Prepend}
-                            variant="outline-secondary"
-                            title={slot.start?.label}
-                            id={`dropdown-start-${dayIndex}-${slotIndex}`}
-                            className="time-dropdown"
-                            onSelect={(value) =>
-                              handleTimeChange(
-                                dayKey,
-                                slotIndex,
-                                'start',
-                                value,
-                              )
-                            }
-                          >
-                            <div className="dropdown-scrollable">
-                              {startTimeOptions.map((time, index) => (
-                                <Dropdown.Item
-                                  key={index}
-                                  eventKey={JSON.stringify(time)}
-                                >
-                                  {time?.label}
-                                </Dropdown.Item>
-                              ))}
-                            </div>
-                          </DropdownButton>
-
-                          <InputGroup.Text> - </InputGroup.Text>
-
-                          <DropdownButton
-                            as={InputGroup.Append}
-                            variant="outline-secondary"
-                            title={slot.end?.label}
-                            id={`dropdown-end-${dayIndex}-${slotIndex}`}
-                            className="time-dropdown"
-                            onSelect={(value) =>
-                              handleTimeChange(dayKey, slotIndex, 'end', value)
-                            }
-                          >
-                            <div className="dropdown-scrollable">
-                              {endTimeOptions.map((time, index) => (
-                                <Dropdown.Item
-                                  key={index}
-                                  eventKey={JSON.stringify(time)}
-                                >
-                                  {time?.label}
-                                </Dropdown.Item>
-                              ))}
-                            </div>
-                          </DropdownButton>
-                          <Button
-                            variant="outline-secondary"
-                            onClick={() => handleCloneSlot(dayKey, slotIndex)}
-                            className="ml-2"
-                          >
-                            <FaClone />
-                          </Button>
-                          <Button
-                            variant="outline-danger"
-                            onClick={() => handleRemoveSlot(dayKey, slotIndex)}
-                            className="ml-2"
-                          >
-                            <FaTrash />
-                          </Button>
-                        </InputGroup>
-                      ))}
-                      <Button
-                        variant="outline-primary"
-                        onClick={() => handleAddSlot(dayKey)}
-                      >
-                        <FaPlus /> Add Time Slot
-                      </Button>
-                    </div>
-                  )}
-                </Col>
-              </Row>
-            );
-          })}
-        </Form>
-      </Card>
+                          <FaPlus /> Add Time Slot
+                        </Button>
+                      </div>
+                    )}
+                  </Col>
+                </Row>
+              );
+            })}
+          </Form>
+        </Card>
+      </div>
     </div>
   );
 };
