@@ -7,6 +7,7 @@ import {
   signInWithEmailAndPassword,
   signInWithCustomToken,
   sendEmailVerification,
+  signOut,
 } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -32,4 +33,5 @@ export {
   signInWithEmailAndPassword,
   signInWithCustomToken,
   sendEmailVerification,
+  signOut,
 };

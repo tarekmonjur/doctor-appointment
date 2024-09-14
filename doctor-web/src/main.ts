@@ -49,6 +49,7 @@ async function bootstrap() {
     .addTag('auth')
     .addTag('profile')
     .addTag('user')
+    .addTag('service')
     .addTag('availability')
     .addTag('booking')
     .addTag('health')

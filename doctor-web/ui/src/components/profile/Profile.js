@@ -7,7 +7,6 @@ import {
   updateUserProfile,
 } from '../../store/slices/auth.slice';
 import { useDispatch, useSelector } from 'react-redux';
-import { unwrapResult } from '@reduxjs/toolkit';
 import { ToastContainer, toast } from 'react-toastify';
 import { ScaleLoader } from 'react-spinners';
 import { useGetAllServicesQuery } from './../../store/slices';
@@ -20,6 +19,7 @@ const Profile = () => {
   const [inputValue, setInputValue] = useState('');
   const [formFields, setFormFields] = useState({
     display_name: '',
+    title: '',
     expertiseList: [],
     experience: '',
     bio: '',
@@ -37,11 +37,11 @@ const Profile = () => {
   });
   const [photoPreviewUrl, setPreviewUrl] = useState('');
   const { user, error, loading } = useSelector((state) => state?.auth);
-  const { data: servicesData } = useGetAllServicesQuery({});
+  const { data: servicesData, isLoading } = useGetAllServicesQuery({});
 
   useEffect(() => {
-    unwrapResult(dispatch(fetchUserProfile()));
-  }, [dispatch, isEditing]);
+    dispatch(fetchUserProfile());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!loading && error) {
@@ -61,26 +61,22 @@ const Profile = () => {
         gender: user.gender,
         services: servicesData,
         location: {
-          address: user.location.address,
-          city: user.location.city,
-          state: user.location.state,
-          country: user.location.country,
+          address: user.location?.address,
+          city: user.location?.city,
+          state: user.location?.state,
+          country: user.location?.country,
         },
       });
       setPreviewUrl(user?.photoUrl);
     }
-  }, [user, error, loading, isEditing, servicesData]);
+
+    if (servicesData) {
+      setFormFields((state) => ({ ...state, services: servicesData }));
+    }
+  }, [user, error, loading, servicesData]);
 
   const handleEditClick = () => {
     setIsEditing(true);
-    setFormFields({
-      display_name: profileData.display_name,
-      expertiseList: profileData.expertiseList,
-      experience: profileData.experience,
-      bio: profileData.bio,
-      photoUrl: '',
-    });
-    setPreviewUrl(profileData.photoUrl);
   };
 
   const handleChange = (e) => {
@@ -91,7 +87,7 @@ const Profile = () => {
         ...formFields,
         expertiseList: [...formFields.expertiseList, value],
       });
-    } else if (name === 'state' || name === 'city' || name === 'country') {
+    } else if (['address', 'state', 'city', 'country'].includes(name)) {
       setFormFields({
         ...formFields,
         location: {
@@ -125,6 +121,7 @@ const Profile = () => {
     const formData = new FormData();
 
     formData.append('display_name', String(formFields.display_name));
+    formData.append('title', String(formFields.title));
     formData.append('phone', String(formFields.phone));
     formData.append('gender', String(formFields.gender));
     formData.append('bio', String(formFields.bio));
@@ -184,7 +181,7 @@ const Profile = () => {
     });
   };
 
-  if (loading) {
+  if (loading || isLoading) {
     return (
       <div className="flex text-center justify-center">
         <ScaleLoader size={150} color={'#18A0FB'} loading={loading} />
@@ -335,7 +332,7 @@ const Profile = () => {
                       <input
                         type="text"
                         className="form-control"
-                        id="location_city"
+                        id="location_address"
                         name="address"
                         value={formFields?.location?.address || ''}
                         onChange={handleChange}
@@ -403,6 +400,7 @@ const Profile = () => {
                 ) : (
                   <div className="card-body text-center">
                     <h3 className="card-title ">{profileData?.display_name}</h3>
+                    <h5 className="card-title ">{profileData?.title}</h5>
                     <h4>Expertise </h4>
                     <p className="card-subtitle mb-2 text-muted  head-experties">
                       {profileData?.expertiseList &&

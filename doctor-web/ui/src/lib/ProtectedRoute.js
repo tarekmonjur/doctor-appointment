@@ -9,10 +9,6 @@ const ProtectedRoute = ({ children }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useSelector((state) => state.auth);
 
-  useEffect(() => {
-    dispatch(authChecker());
-  }, [dispatch]);
-
   const refreshToken = useCallback(
     (isAuthenticated) => {
       if (!isAuthenticated) {
@@ -44,6 +40,10 @@ const ProtectedRoute = ({ children }) => {
     },
     [navigate],
   );
+
+  useEffect(() => {
+    dispatch(authChecker());
+  }, [dispatch]);
 
   useEffect(() => {
     refreshToken(isAuthenticated);
