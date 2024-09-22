@@ -34,15 +34,13 @@ export const ServiceSlice = createApi({
           });
           return response;
         },
-        forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
-        },
+        // forceRefetch({ currentArg, previousArg }) {
+        //   return currentArg !== previousArg;
+        // },
         providesTags: ['Service'],
       }),
     };
   },
 });
 
-export const {
-  useGetAllServicesQuery,
-} = ServiceSlice;
+export const { useGetAllServicesQuery } = ServiceSlice;

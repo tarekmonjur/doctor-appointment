@@ -32,8 +32,7 @@ const Reschedule = ({ booking }) => {
   const [formData, setFormData] = useState({
     booking_id: booking?.booking_id,
     date: booking?.date,
-    slot: booking?.slot,
-    status: 'reschedule',
+    slot_id: booking?.slot?.slot_id,
   });
 
   const { data, isLoading, isFetching } = useGetAvailabilitySlotsQuery({
@@ -48,12 +47,12 @@ const Reschedule = ({ booking }) => {
       );
       setFormData({
         ...formData,
-        slot: slot,
+        slot_id: slot?.slot_id,
       });
     } else {
       setFormData({
         ...formData,
-        slot: null,
+        slot_id: null,
       });
     }
   }, [data]);
@@ -84,8 +83,28 @@ const Reschedule = ({ booking }) => {
         valid,
         date: 'Please select booking date',
       });
+    } else {
+      const toDate = new Date();
+      const isValidDate =
+        new Date(payload?.date) >=
+        new Date(
+          toDate.getUTCFullYear(),
+          toDate.getUTCMonth(),
+          toDate.getUTCDate(),
+          0,
+          0,
+          0,
+        );
+      if (!isValidDate) {
+        valid = false;
+        setValidation({
+          ...validation,
+          valid,
+          date: 'Please select valid date',
+        });
+      }
     }
-    if (!payload?.slot?.slot_id) {
+    if (data?.length && !payload?.slot_id) {
       valid = false;
       setValidation({
         ...validation,
@@ -100,7 +119,9 @@ const Reschedule = ({ booking }) => {
   const handleSubmit = async () => {
     const valid = handleValidation(formData);
     if (valid) {
-      await updateBooking({ id: formData.booking_id, data: formData });
+      const bookingId = formData.booking_id;
+      delete formData.booking_id;
+      await updateBooking({ id: bookingId, data: formData });
       setShow(false);
     }
   };
@@ -122,6 +143,7 @@ const Reschedule = ({ booking }) => {
               type="date"
               value={formData?.date}
               onChange={(event) => handleChange('date', event)}
+              isInvalid={!!validation?.date}
             />
             {validation?.date && (
               <Form.Control.Feedback type="invalid">
@@ -151,11 +173,9 @@ const Reschedule = ({ booking }) => {
                     <Col xs={12}>
                       <Form.Check
                         disabled={false}
-                        checked={formData?.slot?.slot_id === slot?.slot_id}
+                        checked={formData?.slot_id === slot?.slot_id}
                         type="radio"
-                        onChange={() =>
-                          handleChange({ slot: { slot_id: slot?.slot_id } })
-                        }
+                        onChange={() => handleChange('slot_id', slot?.slot_id)}
                         label={<TimeSlot slot={slot} />}
                         id={slot?.slot_id}
                         isInvalid={true}
@@ -164,7 +184,9 @@ const Reschedule = ({ booking }) => {
                   </Row>
                 ))}
                 {validation?.slot && (
-                  <span className="text-danger">{validation.slot}</span>
+                  <span className="text-danger" style={{ fontSize: '.87rem' }}>
+                    {validation.slot}
+                  </span>
                 )}
               </>
             )}
@@ -180,7 +202,7 @@ const Reschedule = ({ booking }) => {
               isLoading ||
               isFetching ||
               updateBookingResult?.isLoading ||
-              !formData?.slot
+              !formData?.slot_id
             }
             onClick={handleSubmit}
           >

@@ -32,88 +32,90 @@ const Bookings = () => {
   }, [data]);
 
   return (
-    <Container className="container mt-4 d-flex flex-column justify-content-center align-items-center">
-      <ToastContainer />
-      <Loader loading={isLoading || isFetching} />
-      <Row className="justify-content-center" style={{ width: '100%' }}>
-        <Col xs={6}>
-          <h1 className="mb-4">Bookings</h1>
-          <p>
-            See upcoming and past events booked through your event type links.
-          </p>
-        </Col>
-      </Row>
-      <Row className="justify-content-center" style={{ width: '100%' }}>
-        <Col xs={8}>
-          <Tab.Container
-            id="bookings-tabs"
-            activeKey={key}
-            onSelect={(k) => setKey(k)}
-          >
-            <Nav variant="tabs" className="mb-3">
-              <Nav.Item>
-                <Nav.Link eventKey="upcoming">
-                  Upcoming ({bookings?.upcoming?.length})
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item>
-                <Nav.Link eventKey="unconfirmed">
-                  Unconfirmed ({bookings?.pending?.length})
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item>
-                <Nav.Link eventKey="past">
-                  Past / Completed ({bookings?.completed?.length})
-                </Nav.Link>
-              </Nav.Item>
-              <Nav.Item>
-                <Nav.Link eventKey="canceled">
-                  Canceled ({bookings?.canceled?.length})
-                </Nav.Link>
-              </Nav.Item>
-            </Nav>
-            <Tab.Content>
-              <Tab.Pane eventKey="upcoming">
-                {bookings?.upcoming?.length > 0 ? (
-                  bookings?.upcoming.map((booking) => (
-                    <BookingCard key={booking.booking_id} booking={booking} />
-                  ))
-                ) : (
-                  <NoBookingsMessage title="upcoming" />
-                )}
-              </Tab.Pane>
-              <Tab.Pane eventKey="unconfirmed">
-                {bookings?.pending?.length > 0 ? (
-                  bookings?.pending.map((booking) => (
-                    <BookingCard key={booking.booking_id} booking={booking} />
-                  ))
-                ) : (
-                  <NoBookingsMessage title="unconfirmed" />
-                )}
-              </Tab.Pane>
-              <Tab.Pane eventKey="past">
-                {bookings?.completed?.length > 0 ? (
-                  bookings?.completed.map((booking) => (
-                    <BookingCard key={booking.booking_id} booking={booking} />
-                  ))
-                ) : (
-                  <NoBookingsMessage title="completed" />
-                )}
-              </Tab.Pane>
-              <Tab.Pane eventKey="canceled">
-                {bookings?.canceled?.length > 0 ? (
-                  bookings?.canceled.map((booking) => (
-                    <BookingCard key={booking.booking_id} booking={booking} />
-                  ))
-                ) : (
-                  <NoBookingsMessage title="canceled" />
-                )}
-              </Tab.Pane>
-            </Tab.Content>
-          </Tab.Container>
-        </Col>
-      </Row>
-    </Container>
+    <div id="booking">
+      <Container className="container mt-4 d-flex flex-column justify-content-center align-items-center">
+        <ToastContainer />
+        <Loader loading={isLoading || isFetching} />
+        <Row className="justify-content-center" style={{ width: '100%' }}>
+          <Col xs={6}>
+            <h1 className="mb-4">Bookings</h1>
+            <p>
+              See upcoming and past events booked through your event type links.
+            </p>
+          </Col>
+        </Row>
+        <Row className="justify-content-center" style={{ width: '100%' }}>
+          <Col xs={8}>
+            <Tab.Container
+              id="bookings-tabs"
+              activeKey={key}
+              onSelect={(k) => setKey(k)}
+            >
+              <Nav variant="tabs" className="mb-3">
+                <Nav.Item>
+                  <Nav.Link eventKey="upcoming">
+                    Upcoming ({bookings?.upcoming?.length})
+                  </Nav.Link>
+                </Nav.Item>
+                <Nav.Item>
+                  <Nav.Link eventKey="unconfirmed">
+                    Unconfirmed ({bookings?.pending?.length})
+                  </Nav.Link>
+                </Nav.Item>
+                <Nav.Item>
+                  <Nav.Link eventKey="past">
+                    Past / Completed ({bookings?.completed?.length})
+                  </Nav.Link>
+                </Nav.Item>
+                <Nav.Item>
+                  <Nav.Link eventKey="canceled">
+                    Canceled ({bookings?.canceled?.length})
+                  </Nav.Link>
+                </Nav.Item>
+              </Nav>
+              <Tab.Content>
+                <Tab.Pane eventKey="upcoming">
+                  {bookings?.upcoming?.length > 0 ? (
+                    bookings?.upcoming.map((booking) => (
+                      <BookingCard key={booking.booking_id} booking={booking} />
+                    ))
+                  ) : (
+                    <NoBookingsMessage title="upcoming" />
+                  )}
+                </Tab.Pane>
+                <Tab.Pane eventKey="unconfirmed">
+                  {bookings?.pending?.length > 0 ? (
+                    bookings?.pending.map((booking) => (
+                      <BookingCard key={booking.booking_id} booking={booking} />
+                    ))
+                  ) : (
+                    <NoBookingsMessage title="unconfirmed" />
+                  )}
+                </Tab.Pane>
+                <Tab.Pane eventKey="past">
+                  {bookings?.completed?.length > 0 ? (
+                    bookings?.completed.map((booking) => (
+                      <BookingCard key={booking.booking_id} booking={booking} />
+                    ))
+                  ) : (
+                    <NoBookingsMessage title="completed" />
+                  )}
+                </Tab.Pane>
+                <Tab.Pane eventKey="canceled">
+                  {bookings?.canceled?.length > 0 ? (
+                    bookings?.canceled.map((booking) => (
+                      <BookingCard key={booking.booking_id} booking={booking} />
+                    ))
+                  ) : (
+                    <NoBookingsMessage title="canceled" />
+                  )}
+                </Tab.Pane>
+              </Tab.Content>
+            </Tab.Container>
+          </Col>
+        </Row>
+      </Container>
+    </div>
   );
 };
 
