@@ -4,37 +4,19 @@ import Global_Styles from '../../../../utils/Global_Styles';
 
 const FeesInformation = () => {
   const data = [
-    {
-      id: 1,
-      icon: 'dollar',
-      title: 'In Person',
-      subtext: 'Meet Doctor at the Hospital',
-      amount: '$50',
-      image: require('../../../../assets/images/call.png'),
-    },
-    {
-      id: 2,
-      icon: 'credit-card',
-      title: 'Video Call',
-      subtext: 'Contact Doctor through Video call',
-      amount: '$20',
-      image: require('../../../../assets/images/VideoCall.png'),
-    },
-    {
-      id: 3,
-      icon: 'stethoscope',
-      title: 'Message',
-      subtext: 'Contact Doctor through Text',
-      amount: '$30',
-      image: require('../../../../assets/images/Text.png'),
-    },
+    { id: 1, icon: 'dollar', title: 'In Person', subtext: 'Meet Doctor at the Hospital', amount: '$50', image: require('../../../../assets/images/call.png') },
+    { id: 2, icon: 'credit-card', title: 'Video Call', subtext: 'Contact Doctor through Video call', amount: '$20', image: require('../../../../assets/images/VideoCall.png') },
+    { id: 3, icon: 'stethoscope', title: 'Message', subtext: 'Contact Doctor through Text', amount: '$30', image: require('../../../../assets/images/Text.png') },
   ];
 
   return (
     <View style={styles.container}>
-      {data.map((item) => (
+      {data.map(item => (
         <View key={item.id} style={styles.itemContainer}>
-          <Image source={item.image} style={styles.icon} />
+          <Image
+            source={item.image}
+            style={styles.icon}
+          />
           <View style={styles.textContainer}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.subtext}>{item.subtext}</Text>

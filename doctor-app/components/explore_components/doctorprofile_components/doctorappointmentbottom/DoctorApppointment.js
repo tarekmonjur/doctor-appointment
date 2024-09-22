@@ -1,32 +1,41 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icons
 import FeesInformation from './FeesInformation';
 import BookAppointmentButton from './BookAppointmentButton';
-const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
+
+const DoctorAppointment = ({ navigation }) => { // Receive navigation prop here
   // Sample data for time slots
-  const morningSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM'];
+  const morningSlots = [
+    '09:00 AM',
+    '10:00 AM',
+    '11:00 AM',
+    '12:00 PM',
+  ];
 
-  const afternoonSlots = ['01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM'];
+  const afternoonSlots = [
+    '01:00 PM',
+    '02:00 PM',
+    '03:00 PM',
+    '04:00 PM',
+  ];
 
-  const eveningSlots = ['05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM'];
+  const eveningSlots = [
+    '05:00 PM',
+    '06:00 PM',
+    '07:00 PM',
+    '08:00 PM',
+  ];
 
   // Sample data for dates (assuming next 7 days)
   const dates = [
-    { id: '1', date: ' 24', day: 'Mon' },
-    { id: '2', date: ' 25', day: 'Tue' },
-    { id: '3', date: ' 26', day: 'Wed' },
-    { id: '4', date: ' 27', day: 'Thur' },
-    { id: '5', date: ' 28', day: 'Fri' },
-    { id: '6', date: ' 29', day: 'Sat' },
-    { id: '7', date: ' 30', day: 'Sun' },
+    { id: '1', date: '24', day: 'Mon' },
+    { id: '2', date: '25', day: 'Tue' },
+    { id: '3', date: '26', day: 'Wed' },
+    { id: '4', date: '27', day: 'Thur' },
+    { id: '5', date: '28', day: 'Fri' },
+    { id: '6', date: '29', day: 'Sat' },
+    { id: '7', date: '30', day: 'Sun' },
   ];
 
   const renderDateItem = ({ item }) => (
@@ -38,8 +47,8 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-          <Ionicons name="arrow-back-outline" size={22} />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+          <Ionicons name="arrow-back-outline" size={22}/>
         </TouchableOpacity>
       </View>
 
@@ -80,13 +89,11 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
             </View>
           ))}
         </View>
+
         <Text style={styles.slotsText}>Fees Information</Text>
-        <FeesInformation />
+        <FeesInformation/>
       </ScrollView>
-      <BookAppointmentButton
-        title="Book Appointment"
-        onPress={onPressAppointment}
-      />
+      <BookAppointmentButton title="Book Appointment" onPress={() => navigation.navigate('Payment')} />
     </View>
   );
 };

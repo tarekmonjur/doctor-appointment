@@ -22,6 +22,7 @@ const DoctorProfile = () => {
       {!showAppointment ? <DoctorInfoBottom /> : null}
       <AppointmentButton onPress={handleAppointmentPress} />
       {showAppointment && <DoctorApppointment onPressBack={handleBackPress} />}
+
     </View>
   );
 };

@@ -1,27 +1,18 @@
 // SpecialistsRender.js
 import React from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import Global_Styles from '../../../utils/Global_Styles';
 import { DoctorsData } from '../../../utils/data/DoctorsData';
 
 import { useNavigation } from '@react-navigation/native';
 
 const SpecialistsRender = ({ data }) => {
+
   const navigation = useNavigation();
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
-    <TouchableOpacity
-      style={styles.item}
-      onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
-    >
+    <TouchableOpacity style={styles.item} onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}>
       <View style={styles.imageContainer}>
         <Image source={item.image} />
       </View>
@@ -31,7 +22,7 @@ const SpecialistsRender = ({ data }) => {
       </View>
     </TouchableOpacity>
   );
-
+  
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Specialists</Text>
@@ -61,21 +52,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 10,
     backgroundColor: 'white',
-    height: 'auto',
+    height: "auto",
     width: 112,
     borderRadius: 10,
     marginHorizontal: 10,
   },
   image: {
-    width: '100%',
+    width: "100%",
     height: '100%',
     borderRadius: 50,
   },
   name: {
     fontSize: 15,
     fontWeight: '600',
-    color: Global_Styles.TextColour,
-    textAlign: 'center',
+    color:Global_Styles.TextColour,
+    textAlign:"center"
   },
   designation: {
     fontSize: 12,
@@ -93,13 +84,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  textContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 5,
-    paddingVertical: 10,
-    fontSize: 15,
-  },
+  textContainer:{
+    justifyContent:"center",
+    alignItems:"center",
+    paddingHorizontal:5,
+    paddingVertical:10,
+    fontSize:15,
+  }
 });
 
 export default SpecialistsRender;

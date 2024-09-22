@@ -5,26 +5,26 @@ import AvailableDoctors from '../components/home_components/AvailableDoctors/Ava
 import RenderFacts from '../components/home_components/Facts/RenderFacts';
 import SpecialistsRender from '../components/home_components/Specialists/SpecialistsRender';
 
-const HomeScreen = () => {
-  return (
-    <ScrollView contentContainerStyle={homeStyles.container}>
-      <TopBar />
-      {/* <Search /> */}
-      <RenderFacts />
-      <SpecialistsRender />
-      <AvailableDoctors />
-    </ScrollView>
-  );
+const HomeScreen = ({ navigation }) => {
+    return (
+        <ScrollView contentContainerStyle={homeStyles.container}>
+            <TopBar  navigation={navigation}/>
+            {/* <Search /> */}
+            <RenderFacts/>
+            <SpecialistsRender />
+            <AvailableDoctors />
+        </ScrollView>
+    );
 };
 
 export default HomeScreen;
 
 const homeStyles = StyleSheet.create({
-  container: {
-    flexGrow: 1, // Use flexGrow instead of flex to ensure the ScrollView fills the screen
-    backgroundColor: '#F9F9F9',
-  },
-  content: {
-    padding: 20,
-  },
+    container: {
+        flexGrow: 1, // Use flexGrow instead of flex to ensure the ScrollView fills the screen
+        backgroundColor: "#F9F9F9",
+    },
+    content: {
+        padding: 20,
+    },
 });
