@@ -23,7 +23,6 @@ import { persistedStore, store } from './store';
 // const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;
 
 const Root = () => {
-  console.log('root.........');
   // useEffect(() => {
   //   GoogleSignin.configure({
   //     webClientId: WEB_CLIENT_ID,
