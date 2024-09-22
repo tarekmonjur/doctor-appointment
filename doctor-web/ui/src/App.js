@@ -33,8 +33,7 @@ function App() {
             path="/availability"
             element={
               <ProtectedRoute>
-                {' '}
-                <Availability />{' '}
+                <Availability />
               </ProtectedRoute>
             }
           />
@@ -42,8 +41,7 @@ function App() {
             path="/bookings"
             element={
               <ProtectedRoute>
-                {' '}
-                <Bookings />{' '}
+                <Bookings />
               </ProtectedRoute>
             }
           />
@@ -51,8 +49,7 @@ function App() {
             path="/profile"
             element={
               <ProtectedRoute>
-                {' '}
-                <Profile />{' '}
+                <Profile />
               </ProtectedRoute>
             }
           />

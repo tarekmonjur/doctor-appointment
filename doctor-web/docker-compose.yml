@@ -2,11 +2,11 @@ version: '3.8'
 
 services:
   doctor-app:
-    # build:
-    #   context: ./
-    #   dockerfile: deploy/Dockerfile
-    #   target: dev
-    image: node:20-alpine
+    build:
+      context: ./
+      dockerfile: deploy/Dockerfile
+      target: dev
+    # image: node:20.11-alpine
     working_dir: /app
     restart: always
     command: npm run start:dev
@@ -28,11 +28,11 @@ services:
       start_period: 5s
 
   doctor-ui:
-    # build:
-    #   context: ./
-    #   dockerfile: deploy/Dockerfile
-    #   target: dev
-    image: node:20-alpine
+    build:
+      context: ./
+      dockerfile: deploy/Dockerfile
+      target: dev
+    # image: node:20.11-alpine
     working_dir: /app
     restart: always
     command: npm run start:ui

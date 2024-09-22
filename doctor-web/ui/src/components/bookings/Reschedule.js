@@ -119,7 +119,9 @@ const Reschedule = ({ booking }) => {
   const handleSubmit = async () => {
     const valid = handleValidation(formData);
     if (valid) {
-      await updateBooking({ id: formData.booking_id, data: formData });
+      const bookingId = formData.booking_id;
+      delete formData.booking_id;
+      await updateBooking({ id: bookingId, data: formData });
       setShow(false);
     }
   };
