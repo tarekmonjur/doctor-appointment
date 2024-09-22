@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, FlatList, Text, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Text,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
 import Ratings from './Ratings';
 import { notificationsData } from '../../utils/data/NotificationsData';
 import Global_Styles from '../../utils/Global_Styles';
@@ -147,9 +154,9 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 14,
     color: '#333333',
-    alignItems:"center",
-    justifyContent:"center",
-    alignContent:"center"
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignContent: 'center',
   },
   link: {
     color: '#007BFF',

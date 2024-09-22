@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
 
 const MyProfile = () => {
   const [name, setName] = useState('Rakul CK');
@@ -14,13 +21,16 @@ const MyProfile = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           {/* <Image source={require('../../../assets/back.png')} style={styles.backIcon} /> */}
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Profile</Text>
       </View>
       <View style={styles.profileContainer}>
-        <Image source={require('../assets/images/ck.jpg')} style={styles.profileImage} />
+        <Image
+          source={require('../assets/images/ck.jpg')}
+          style={styles.profileImage}
+        />
         <TouchableOpacity style={styles.editButton}>
           <Text style={styles.editButtonText}>Edit Picture</Text>
         </TouchableOpacity>
@@ -33,39 +43,72 @@ const MyProfile = () => {
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Email</Text>
-          <TextInput style={styles.input} value={email} onChangeText={setEmail} editable={false} />
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            editable={false}
+          />
         </View>
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Contact</Text>
-          <TextInput style={styles.input} value={contact} onChangeText={setContact} />
+          <TextInput
+            style={styles.input}
+            value={contact}
+            onChangeText={setContact}
+          />
         </View>
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Height</Text>
-          <TextInput style={styles.input} value={height} onChangeText={setHeight} editable={false} />
+          <TextInput
+            style={styles.input}
+            value={height}
+            onChangeText={setHeight}
+            editable={false}
+          />
         </View>
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Weight</Text>
-          <TextInput style={styles.input} value={weight} onChangeText={setWeight} editable={false} />
+          <TextInput
+            style={styles.input}
+            value={weight}
+            onChangeText={setWeight}
+            editable={false}
+          />
         </View>
 
-        <View style={styles.infoRow}>  
+        <View style={styles.infoRow}>
           {/* add a calendar here */}
           <Text style={styles.label}>Date of Birth</Text>
-          <TextInput style={styles.input} value={dob} onChangeText={setDob} editable={false} /> 
-  
+          <TextInput
+            style={styles.input}
+            value={dob}
+            onChangeText={setDob}
+            editable={false}
+          />
         </View>
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Blood Group</Text>
-          <TextInput style={styles.input} value={bloodGroup} onChangeText={setBloodGroup} editable={false} />
+          <TextInput
+            style={styles.input}
+            value={bloodGroup}
+            onChangeText={setBloodGroup}
+            editable={false}
+          />
         </View>
 
         <View style={styles.infoRow}>
           <Text style={styles.label}>Gender</Text>
-          <TextInput style={styles.input} value={gender} onChangeText={setGender} editable={false} />
+          <TextInput
+            style={styles.input}
+            value={gender}
+            onChangeText={setGender}
+            editable={false}
+          />
         </View>
       </View>
     </View>
@@ -96,9 +139,9 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     color: '#ffffff',
-    alignItems:"center",
-    justifyContent:"center",
-    marginLeft:"40%"
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: '40%',
   },
   profileContainer: {
     alignItems: 'center',
@@ -122,7 +165,7 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     padding: 20,
-    paddingHorizontal:20
+    paddingHorizontal: 20,
   },
   infoRow: {
     flexDirection: 'row',

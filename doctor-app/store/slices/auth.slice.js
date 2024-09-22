@@ -1,4 +1,9 @@
-import { createSlice, createAsyncThunk, current } from '@reduxjs/toolkit';
+import {
+  createSlice,
+  createAsyncThunk,
+  current,
+  createSelector,
+} from '@reduxjs/toolkit';
 import apiClient from '../api/api';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import {
@@ -8,8 +13,8 @@ import {
   signInWithPopup,
   googleProvider,
   sendEmailVerification,
-} from '../../firebaseConfig';
-import { APP_URL } from '../../types/const';
+} from './../../utils/firebaseConfig';
+import { APP_URL } from './../../utils/const';
 
 // Async action for signup
 export const authSignup = createAsyncThunk(
@@ -192,7 +197,8 @@ export const authGoogleSignIn = createAsyncThunk(
 export const authChecker = createAsyncThunk(
   'auth/checker',
   async (_, { rejectWithValue }) => {
-    const accessToken = localStorage.getItem('accessToken');
+    const state = thunkAPI.getState();
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
     try {
       const response = await apiClient.request({
         method: 'get',
@@ -334,7 +340,8 @@ export const verifyEmail = createAsyncThunk(
 export const authLogout = createAsyncThunk(
   'auth/logout',
   async (_, thunkAPI) => {
-    const accessToken = localStorage.getItem('accessToken');
+    const state = thunkAPI.getState();
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
     try {
       if (accessToken) {
         const response = await apiClient.request({
@@ -365,7 +372,8 @@ export const authLogout = createAsyncThunk(
 export const fetchUserProfile = createAsyncThunk(
   'api/profile',
   async (_, thunkAPI) => {
-    const accessToken = localStorage.getItem('accessToken');
+    const state = thunkAPI.getState();
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
     try {
       if (accessToken) {
         const response = await apiClient.request({
@@ -399,7 +407,8 @@ export const fetchUserProfile = createAsyncThunk(
 export const updateUserProfile = createAsyncThunk(
   'api/profileUpdate',
   async (payload, thunkAPI) => {
-    const accessToken = localStorage.getItem('accessToken');
+    const state = thunkAPI.getState();
+    const accessToken = state?.authSlice?.user?.access_token ?? '';
     try {
       if (accessToken) {
         const response = await apiClient.request({
@@ -484,14 +493,19 @@ const initialState = {
   user: null,
   error: null,
   isVerifyNeeded: false,
-  isAuthenticated: localStorage.getItem('accessToken') ? true : false,
+  isAuthenticated: false,
 };
 
 // Slice
 export const AuthSlice = createSlice({
-  name: 'auth',
+  name: 'authSlice',
   initialState,
-  reducers: {},
+  reducers: {
+    logout(state, action) {
+      state.user = null;
+      state.isAuthenticated = false;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(authChecker.pending, (state) => {
@@ -504,13 +518,13 @@ export const AuthSlice = createSlice({
         console.log(action?.payload);
         if (action?.payload?.data?.statusCode === 500) {
           state.isAuthenticated = false;
-          localStorage.removeItem('accessToken');
+          state.user = null;
         } else {
           if (action?.payload?.status === 200) {
             state.isAuthenticated = true;
           } else {
             state.isAuthenticated = false;
-            localStorage.removeItem('accessToken');
+            state.user = null;
           }
         }
       })
@@ -519,9 +533,6 @@ export const AuthSlice = createSlice({
         state.isAuthenticated = false;
         state.user = null;
         console.log(action?.payload);
-        if (action?.payload?.statusCode === 401) {
-          localStorage.removeItem('accessToken');
-        }
         state.error = action.payload;
       })
 
@@ -533,7 +544,11 @@ export const AuthSlice = createSlice({
         state.loading = false;
 
         if (action?.payload?.statusCode === 200) {
-          state.user = action?.payload?.data;
+          const currentData = current(state.user);
+          state.user = {
+            ...currentData,
+            ...action?.payload?.data,
+          };
           state.error = null;
           state.isAuthenticated = true;
         }
@@ -558,12 +573,13 @@ export const AuthSlice = createSlice({
             message: 'Email already exists.',
           };
           state.isAuthenticated = false;
+          state.user = null;
           return state;
         }
 
         if (action?.payload) {
           state.error = null;
-          localStorage.setItem('accessToken', action?.payload?.accessToken);
+          state.user = action?.payload;
           state.isAuthenticated = true;
           state.isVerifyNeeded = true;
         }
@@ -611,7 +627,7 @@ export const AuthSlice = createSlice({
         state.providerLoading = false;
 
         if (action?.payload) {
-          localStorage.setItem('accessToken', action?.payload?.accessToken);
+          state.user = action?.payload;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -635,7 +651,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
 
         if (action?.payload) {
-          localStorage.setItem('accessToken', action?.payload?.accessToken);
+          state.user = action?.payload;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -686,14 +702,9 @@ export const AuthSlice = createSlice({
       })
       .addCase(authLogout.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = action.payload;
+        state.user = false;
         state.error = null;
-        // Delete the token..
-        const accessToken = localStorage.getItem('accessToken');
-        if (accessToken) {
-          localStorage.removeItem('accessToken');
-          state.isAuthenticated = false;
-        }
+        state.isAuthenticated = false;
       })
       .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
@@ -791,7 +802,11 @@ export const AuthSlice = createSlice({
         state.loading = false;
         state.error = null;
         if (action?.payload && action?.payload?.accessToken) {
-          localStorage.setItem('accessToken', action?.payload?.accessToken);
+          const currentData = current(state.user);
+          state.user = {
+            ...currentData,
+            ...action?.payload,
+          };
           state.isAuthenticated = true;
         }
       })
@@ -801,6 +816,25 @@ export const AuthSlice = createSlice({
       });
   },
 });
+
+const authState = (state) => state.authSlice;
+export const userSelector = createSelector(authState, (auth) => auth.user);
+export const isAuthenticatedSelector = createSelector(
+  userSelector,
+  (user) => !!user?.access_token && user?.isAuthenticated,
+);
+export const isAccessTokenExpiredSelector = createSelector(
+  userSelector,
+  (user) => {
+    let isExpired = false;
+    const expirationTime = user?.expirationTime;
+    const currentTime = new Date().getTime() + 1000 * 60 * 3;
+    if (currentTime >= expirationTime) {
+      isExpired = false;
+    }
+    return isExpired;
+  },
+);
 
 // Export actions and reducer
 export default AuthSlice.reducer;

@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, TextInput, Image, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
 import React, { useState } from 'react';
 
 const LoginScreen = () => {
@@ -7,10 +14,10 @@ const LoginScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
-       Welcome{'\n'}
-       Back!
+        Welcome{'\n'}
+        Back!
       </Text>
-      
+
       <TextInput
         style={styles.input}
         placeholder="Username or Email"
@@ -18,7 +25,7 @@ const LoginScreen = () => {
         keyboardType="email-address"
         autoCapitalize="none"
       />
-      
+
       <View style={styles.passwordContainer}>
         <TextInput
           style={styles.passwordInput}
@@ -33,19 +40,21 @@ const LoginScreen = () => {
           />
         </TouchableOpacity> */}
       </View>
-      
+
       <TouchableOpacity style={styles.forgotPasswordButton}>
         <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.signinButton}>
         <Text style={styles.signinButtonText}>Sign In</Text>
       </TouchableOpacity>
-    
-      <TouchableOpacity style={styles.signupButton} onPress={() => navigation.navigate('SignUp')}>
-          <Text> Dont'have an account?
-          </Text>
-          <Text style={styles.signupButtonText}> Sign Up</Text>
-        </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.signupButton}
+        onPress={() => navigation.navigate('SignUp')}
+      >
+        <Text> Dont'have an account?</Text>
+        <Text style={styles.signupButtonText}> Sign Up</Text>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -110,23 +119,22 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     marginBottom: 20,
-    marginTop:30,
-    elevation:5
+    marginTop: 30,
+    elevation: 5,
   },
   signinButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
-
   },
   signupButton: {
-    justifyContent:"center",
-      alignItems: 'center',
-      flexDirection:"row"
-    },
-    signupButtonText: {
-      color: '#18A0FB',
-      fontSize: 14,
-      fontWeight: '500',
-    },
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  signupButtonText: {
+    color: '#18A0FB',
+    fontSize: 14,
+    fontWeight: '500',
+  },
 });

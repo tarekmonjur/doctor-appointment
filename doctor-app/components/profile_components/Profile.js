@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Switch, FlatList } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  Switch,
+  FlatList,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import InviteFriend from './InviteFriend';
 import PreviousAppointments from './PreviousAppointments';
@@ -10,7 +18,8 @@ const Menu = ({ navigation }) => {
   const [isNotificationEnabled, setIsNotificationEnabled] = useState(true);
   const [selectedSheet, setSelectedSheet] = useState(null);
 
-  const toggleSwitch = () => setIsNotificationEnabled((previousState) => !previousState);
+  const toggleSwitch = () =>
+    setIsNotificationEnabled((previousState) => !previousState);
 
   const handleMenuPress = (label) => {
     if (label === 'Invite a friend') {
@@ -45,7 +54,10 @@ const Menu = ({ navigation }) => {
       </View>
 
       <View style={styles.profileContainer}>
-        <Image source={require('../../assets/images/ck.jpg')} style={styles.profileImage} />
+        <Image
+          source={require('../../assets/images/ck.jpg')}
+          style={styles.profileImage}
+        />
         <Text style={styles.profileName}>Rakul CK</Text>
         <Text style={styles.profileEmail}>rakulck31@gmail.com</Text>
       </View>
@@ -57,21 +69,38 @@ const Menu = ({ navigation }) => {
         contentContainerStyle={styles.menuContainer}
       />
 
-      {selectedSheet === 'InviteFriend' && <InviteFriend onClose={() => setSelectedSheet(null)} />}
-      {selectedSheet === 'PreviousAppointments' && <PreviousAppointments onClose={() => setSelectedSheet(null)} />}
-      {selectedSheet === 'Help' && <Help onClose={() => setSelectedSheet(null)} />}
+      {selectedSheet === 'InviteFriend' && (
+        <InviteFriend onClose={() => setSelectedSheet(null)} />
+      )}
+      {selectedSheet === 'PreviousAppointments' && (
+        <PreviousAppointments onClose={() => setSelectedSheet(null)} />
+      )}
+      {selectedSheet === 'Help' && (
+        <Help onClose={() => setSelectedSheet(null)} />
+      )}
     </View>
   );
 };
 
-const MenuItem = ({ icon, label, type, switchValue, onSwitchChange, onPress }) => (
-  <TouchableOpacity style={styles.menuItem} onPress={onPress} disabled={type === 'switch'}>
+const MenuItem = ({
+  icon,
+  label,
+  type,
+  switchValue,
+  onSwitchChange,
+  onPress,
+}) => (
+  <TouchableOpacity
+    style={styles.menuItem}
+    onPress={onPress}
+    disabled={type === 'switch'}
+  >
     <Image source={icon} style={styles.icon} />
     <Text style={styles.menuLabel}>{label}</Text>
     {type === 'switch' ? (
       <Switch
-        trackColor={{ false: "#767577", true: "#81b0ff" }}
-        thumbColor={switchValue ? "#009EFF" : "#f4f3f4"}
+        trackColor={{ false: '#767577', true: '#81b0ff' }}
+        thumbColor={switchValue ? '#009EFF' : '#f4f3f4'}
         ios_backgroundColor="#3e3e3e"
         onValueChange={onSwitchChange}
         value={switchValue}
@@ -106,9 +135,9 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     color: '#ffffff',
-    alignItems:"center",
-    justifyContent:"center",
-    marginLeft:"40%"
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: '40%',
   },
   profileContainer: {
     alignItems: 'center',

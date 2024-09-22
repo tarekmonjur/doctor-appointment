@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Image,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import { Rating } from 'react-native-elements';
 import Global_Styles from '../../utils/Global_Styles';
@@ -22,11 +29,11 @@ const Ratings = ({ isVisible, onClose, onSubmit, doctorName, doctorImage }) => {
     >
       <View style={styles.modalContent}>
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-        <Ionicons name="close-outline" size={28} color={'white'}></Ionicons>
+          <Ionicons name="close-outline" size={28} color={'white'}></Ionicons>
         </TouchableOpacity>
         <View style={styles.doctorInfoContainer}>
           <Image source={doctorImage} style={styles.doctorImage} />
-          <Text style={styles.doctorName}>Doctor name</Text> 
+          <Text style={styles.doctorName}>Doctor name</Text>
         </View>
         <View style={styles.ratingContainer}>
           <Text style={styles.modalTitle}>Let us know how it went!</Text>
@@ -42,7 +49,10 @@ const Ratings = ({ isVisible, onClose, onSubmit, doctorName, doctorImage }) => {
             value={review}
             onChangeText={setReview}
           />
-          <TouchableOpacity style={styles.submitButton} onPress={handleRatingSubmit}>
+          <TouchableOpacity
+            style={styles.submitButton}
+            onPress={handleRatingSubmit}
+          >
             <Text style={styles.submitButtonText}>Submit</Text>
           </TouchableOpacity>
         </View>
@@ -73,36 +83,37 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     color: 'black',
-    color:"white"
+    color: 'white',
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: '600',
-    marginBottom: 20,  },
+    marginBottom: 20,
+  },
   doctorInfoContainer: {
     backgroundColor: Global_Styles.PrimaryColour, // Example background color
     paddingTop: 30,
-    width: "100%",
+    width: '100%',
     borderRadius: 10,
     alignItems: 'center',
     marginBottom: 20,
     borderBottomEndRadius: 40,
     borderBottomLeftRadius: 40,
-    bottom:10,
+    bottom: 10,
   },
   doctorImage: {
     width: 80,
     height: 80,
     borderRadius: 30,
     marginBottom: 20,
-    backgroundColor: "white",
+    backgroundColor: 'white',
     padding: 40,
   },
   doctorName: {
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: "white",
+    color: 'white',
   },
   ratingContainer: {
     width: '100%',
@@ -121,7 +132,7 @@ const styles = StyleSheet.create({
   submitButton: {
     backgroundColor: Global_Styles.PrimaryColour,
     padding: 10,
-    paddingHorizontal:20,
+    paddingHorizontal: 20,
     borderRadius: 5,
     marginTop: 20,
     marginBottom: 30,

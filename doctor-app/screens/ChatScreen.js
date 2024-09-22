@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const ChatScreen = ({navigation}) => {
+const ChatScreen = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -14,8 +14,13 @@ const ChatScreen = ({navigation}) => {
 
       <View style={styles.chatContainer}>
         <View style={styles.messageBubble}>
-          <Image style={styles.backgroundimage} source={require('../assets/images/chat.png')} />
-          <Text style={styles.messageText}>AI-powered Chat System Coming Soon!</Text>
+          <Image
+            style={styles.backgroundimage}
+            source={require('../assets/images/chat.png')}
+          />
+          <Text style={styles.messageText}>
+            AI-powered Chat System Coming Soon!
+          </Text>
         </View>
       </View>
     </View>

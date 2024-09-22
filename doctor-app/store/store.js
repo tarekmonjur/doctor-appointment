@@ -2,7 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
 import authReducer from './slices';
-import { AuthSlice, AvailabilitySlice, BookingsSlice, ServiceSlice } from './slices';
+import {
+  AuthSlice,
+  AvailabilitySlice,
+  BookingsSlice,
+  ServiceSlice,
+} from './slices';
 
 const rootPersistConfig = {
   key: 'root',
@@ -20,7 +25,7 @@ const rootReducer = combineReducers({
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
 
-const store = configureStore({
+export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({ serializableCheck: false }).concat([
@@ -31,8 +36,7 @@ const store = configureStore({
   devTools: process.env.NODE_ENV === 'development' ? true : false,
 });
 
-const persistedStore = persistStore(store);
-export default persistedStore;
+export const persistedStore = persistStore(store);
 
 // Infer the `RootState` and `AppDispatch` types from the store itself
 export const AppState = store.getState;

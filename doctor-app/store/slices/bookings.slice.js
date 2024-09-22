@@ -1,13 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { axiosBaseQuery } from '../api/baseQuery';
-import { toast } from 'react-toastify';
-import {
-  ToastSuccessMessage,
-  ToastErrorMessage,
-  ToastMessage,
-} from '../../components/common/ToastMessageWrapper';
-
-const BookingID = 'BookingID' + Date.now();
+import { AlertNotification } from './../../components/AlertNotification';
 
 export const BookingsSlice = createApi({
   reducerPath: 'bookingsSlice',
@@ -34,9 +27,11 @@ export const BookingsSlice = createApi({
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
-          ToastErrorMessage({
-            title: response?.message,
-            message: error?.message || error,
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
           });
           return response;
         },
@@ -47,10 +42,6 @@ export const BookingsSlice = createApi({
       }),
       updateBooking: build.mutation({
         query: (payload) => {
-          ToastMessage({
-            title: 'Booking updating...',
-            options: { type: 'info', isLoading: true, toastId: BookingID },
-          });
           return {
             url: `/bookings/${payload?.id}`,
             method: 'put',
@@ -62,20 +53,22 @@ export const BookingsSlice = createApi({
           };
         },
         transformResponse: async (response) => {
-          ToastSuccessMessage({
+          AlertNotification({
             title: 'Update Success',
-            message: 'Your booking successfully updated',
+            textBody: 'Your booking successfully updated',
+            variant: 'toast',
+            type: 'success',
           });
-          toast.dismiss(BookingID);
           return response?.data;
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
-          ToastErrorMessage({
-            title: response?.message,
-            message: error?.message || error,
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
           });
-          toast.dismiss(BookingID);
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {

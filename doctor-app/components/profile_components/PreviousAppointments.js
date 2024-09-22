@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity, Modal } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+} from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import Global_Styles from '../../utils/Global_Styles';
 import { DoctorsData } from '../../utils/data/DoctorsData';
@@ -75,8 +83,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     color: '#ffffff',
-    alignItems:"center",
-    justifyContent:"center"
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   item: {
     alignItems: 'center',

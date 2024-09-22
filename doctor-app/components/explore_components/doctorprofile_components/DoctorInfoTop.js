@@ -3,12 +3,12 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
 
-const DoctorInfoTop = ({ navigation,onPressBack }) => {
+const DoctorInfoTop = ({ navigation, onPressBack }) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-        <Ionicons name="arrow-back-outline" size={22}/>
-        </TouchableOpacity>
+        <Ionicons name="arrow-back-outline" size={22} />
+      </TouchableOpacity>
       {/* Doctor Image */}
       <View style={styles.imageContainer}>
         <Image
@@ -47,8 +47,7 @@ const DoctorInfoTop = ({ navigation,onPressBack }) => {
 
 const styles = StyleSheet.create({
   container: {
-    
-    alignItems: "center",
+    alignItems: 'center',
     backgroundColor: '#18A0FB',
   },
   backButton: {
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     paddingVertical: 10,
-    paddingBottom:20,
+    paddingBottom: 20,
   },
   iconWrapper: {
     alignItems: 'center',
@@ -86,19 +85,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 8,
     borderRadius: 100,
-    backgroundColor: "#39B0FF",
+    backgroundColor: '#39B0FF',
   },
   iconItem2: {
     alignItems: 'center',
     padding: 8,
     borderRadius: 100,
-    backgroundColor: "#39B0FF",
+    backgroundColor: '#39B0FF',
   },
   iconItem3: {
     alignItems: 'center',
     padding: 8,
     borderRadius: 100,
-    backgroundColor: "#39B0FF",
+    backgroundColor: '#39B0FF',
   },
   iconCaption: {
     color: '#fff',
@@ -114,7 +113,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 10,
     textAlign: 'center',
-  }
+  },
 });
 
 export default DoctorInfoTop;

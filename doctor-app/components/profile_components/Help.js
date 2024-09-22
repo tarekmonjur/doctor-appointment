@@ -6,13 +6,13 @@ const Help = ({ onClose }) => {
     <Modal transparent={true} animationType="slide">
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
-        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-        <Ionicons name="close-outline" size={24} ></Ionicons>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Ionicons name="close-outline" size={24}></Ionicons>
+          </TouchableOpacity>
           <Text style={styles.title}>Help</Text>
           <Text style={styles.content}>How can we help you?</Text>
           <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Call Us - 9876655356  </Text>
+            <Text style={styles.buttonText}>Call Us - 9876655356 </Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -1,15 +1,18 @@
+import { APP_ENV, API_BASE_URL } from '@env';
 import axios from 'axios';
 
-const { NODE_ENV } = process.env;
+export const BASE_URL =
+  APP_ENV === 'production'
+    ? API_BASE_URL
+    : Platform.OS === 'ios'
+      ? // ? 'http://127.0.0.1:8000/api'
+        'http://169.254.224.95:8000/api'
+      : 'http://192.168.1.104:8000/api';
 
-export const API_BASE_URL =
-  NODE_ENV === 'development' && 'http://localhost:3000/';
-
-// export const API_BASE_PREFIX = '/elevenlabs/v1';
 const DEFAULT_TIMEOUT = 30_000;
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: BASE_URL,
   timeout: DEFAULT_TIMEOUT,
   timeoutErrorMessage:
     'Server took too long to respond. Please try again later.',
@@ -20,10 +23,6 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  const accessToken = localStorage.getItem('accessToken');
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
   const abortController = new AbortController();
   setTimeout(() => abortController.abort(), DEFAULT_TIMEOUT + 5000);
   config.signal = abortController.signal;

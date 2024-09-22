@@ -7,16 +7,14 @@ import Global_Styles from '../utils/Global_Styles';
 import MyProfile from './MyProfile';
 import Payment from './PaymentScreen';
 
-const profileScreenData = [
-  { id: '1', component: 'Profile' },
-];
+const profileScreenData = [{ id: '1', component: 'Profile' }];
 
 const ProfileScreen = () => {
   const renderItem = ({ item }) => {
     switch (item.component) {
       case 'Profile':
-        return <Profile/>;
-      
+        return <Profile />;
+
       default:
         return null;
     }

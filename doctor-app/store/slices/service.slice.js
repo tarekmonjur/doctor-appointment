@@ -1,6 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { axiosBaseQuery } from '../api/baseQuery';
-import { ToastErrorMessage } from '../../components/common/ToastMessageWrapper';
+import { AlertNotification } from './../../components/AlertNotification';
 
 export const ServiceSlice = createApi({
   reducerPath: 'serviceSlice',
@@ -28,9 +28,11 @@ export const ServiceSlice = createApi({
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
-          ToastErrorMessage({
-            title: response?.message,
-            message: error?.message || error,
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
           });
           return response;
         },
@@ -43,6 +45,4 @@ export const ServiceSlice = createApi({
   },
 });
 
-export const {
-  useGetAllServicesQuery,
-} = ServiceSlice;
+export const { useGetAllServicesQuery } = ServiceSlice;

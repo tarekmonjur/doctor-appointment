@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Clipboard, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  Clipboard,
+  Alert,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const InviteFriend = ({ onClose }) => {
@@ -19,8 +27,13 @@ const InviteFriend = ({ onClose }) => {
               <Ionicons name="close" size={24} color="white" />
             </TouchableOpacity>
           </View>
-          <Text style={styles.content}>Invite your friends to join the app!</Text>
-          <TouchableOpacity style={styles.inviteContainer} onPress={copyToClipboard}>
+          <Text style={styles.content}>
+            Invite your friends to join the app!
+          </Text>
+          <TouchableOpacity
+            style={styles.inviteContainer}
+            onPress={copyToClipboard}
+          >
             <Text style={styles.inviteText}>{inviteText}</Text>
           </TouchableOpacity>
         </View>
@@ -48,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#009EFF',
     padding: 20,
-    paddingTop:40,
+    paddingTop: 40,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderBottomLeftRadius: 40,

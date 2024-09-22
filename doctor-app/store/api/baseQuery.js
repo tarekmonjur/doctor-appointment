@@ -13,7 +13,8 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
     }
 
     try {
-      const accessToken = localStorage.getItem('accessToken');
+      const state = api.getState();
+      const accessToken = state?.authSlice?.user?.access_token ?? '';
       headers = {
         ...headers,
       };

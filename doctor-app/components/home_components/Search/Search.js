@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text,TextInput, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const Search = () => {
@@ -24,18 +30,17 @@ const homeStyles = StyleSheet.create({
   search_container: {
     marginTop: 80,
     marginHorizontal: 20,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: 50,
     paddingHorizontal: 10,
     borderRadius: 10,
     backgroundColor: 'white',
-
   },
   filter_container: {
-    padding: "3%",
+    padding: '3%',
     borderRadius: 10,
-    backgroundColor: "#18A0FB"
-  }
+    backgroundColor: '#18A0FB',
+  },
 });

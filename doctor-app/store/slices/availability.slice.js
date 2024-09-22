@@ -1,13 +1,6 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { axiosBaseQuery } from '../api/baseQuery';
-import { toast } from 'react-toastify';
-import {
-  ToastSuccessMessage,
-  ToastErrorMessage,
-  ToastMessage,
-} from '../../components/common/ToastMessageWrapper';
-
-const AvailabilityID = 'AvailabilityID' + Date.now();
+import { AlertNotification } from './../../components/AlertNotification';
 
 export const AvailabilitySlice = createApi({
   reducerPath: 'availabilitySlice',
@@ -47,10 +40,6 @@ export const AvailabilitySlice = createApi({
       }),
       saveAvailabilitySlots: build.mutation({
         query: (payload) => {
-          ToastMessage({
-            title: 'Slots Saving....',
-            options: { type: 'info', isLoading: true, toastId: AvailabilityID },
-          });
           return {
             url: `/availability/slots`,
             method: 'post',
@@ -62,20 +51,22 @@ export const AvailabilitySlice = createApi({
           };
         },
         transformResponse: async (response) => {
-          ToastSuccessMessage({
+          AlertNotification({
             title: 'Save Success',
-            message: 'Your availability slot successfully saved',
+            textBody: 'Your availability slot successfully saved',
+            variant: 'toast',
+            type: 'success',
           });
-          toast.dismiss(AvailabilityID);
           return response?.data;
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
-          ToastErrorMessage({
-            title: response?.message,
-            message: error?.message || error,
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
           });
-          toast.dismiss(AvailabilityID);
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
