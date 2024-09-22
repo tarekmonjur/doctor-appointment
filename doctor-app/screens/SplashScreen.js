@@ -10,7 +10,7 @@ import { Colors } from 'react-native/Libraries/NewAppScreen';
 
 const styles = StyleSheet.create({
   container: {
-    display: 'flex',
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -31,7 +31,7 @@ export default function SplashScreen({ loading }) {
     <View style={styles.container}>
       <ImageBackground
         source={require('./../assets/splash.jpg')}
-        resizeMode="center"
+        resizeMode="stretch"
         style={styles.item}
       >
         {loading && (

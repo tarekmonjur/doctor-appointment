@@ -3,8 +3,9 @@ import { StyleSheet } from 'react-native';
 
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import Login from './../components/auth_components/login_components/Login.js';
-import Signup from './../components/auth_components/signup_components/Signup.js';
+import LoginScreen from './../screens/LoginScreen';
+import SignupScreen from '../screens/SignupScreen';
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
 export const Stack = createStackNavigator();
 
 const AuthNavigator = () => {
@@ -13,12 +14,17 @@ const AuthNavigator = () => {
       <Stack.Navigator initialRouteName="Login">
         <Stack.Screen
           name="Login"
-          component={Login}
+          component={LoginScreen}
           options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Signup"
-          component={Signup}
+          component={SignupScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Forgot"
+          component={ForgotPasswordScreen}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>

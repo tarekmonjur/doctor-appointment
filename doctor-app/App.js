@@ -2,10 +2,13 @@ import React, { useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import Navigation from './navigation/Navigation';
 import AuthNavigator from './navigation/AuthNavigator';
-import { isAuthenticatedSelector, isAccessTokenExpiredSelector } from './store';
+import { isAuthenticatedSelector, isAccessTokenExpiredSelector,userSelector,  logout, refreshAuth } from './store';
+import SplashScreen from './screens/SplashScreen';
 
 export default function App() {
   const dispatch = useDispatch();
+  const user = useSelector(userSelector);
+  console.log(user);
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
 
@@ -16,19 +19,15 @@ export default function App() {
         const currentTime = new Date().getTime() + 1000 * 60 * 2;
 
         if (currentTime >= expirationTime) {
-          user
-            .getIdTokenResult(true) // Force refresh token
-            .then((refreshUser) => {
-              // Handle your refreshed token
-              localStorage.setItem('accessToken', refreshUser?.token);
-            })
-            .catch((error) => {
-              console.error('Error refreshing token: ', error);
-            });
+          const refreshUser = await user.getIdTokenResult(true);
+          if (refreshUser?.token) {
+            dispatch(refreshAuth(refreshUser?.token));
+          } else {
+            dispatch(logout());
+          }
         }
       } else {
-        console.log('remove user');
-        localStorage.removeItem('accessToken');
+        dispatch(logout());
       }
     });
   }, []);
@@ -48,7 +47,7 @@ export default function App() {
   }
 
   if (isAccessTokenExpired) {
-    return <SplashScreen />;
+    return <SplashScreen loading={true} />;
   }
 
   return <Navigation />;

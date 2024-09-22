@@ -496,7 +496,7 @@ const initialState = {
   isAuthenticated: false,
 };
 
-// Slice
+// region Crate Slice
 export const AuthSlice = createSlice({
   name: 'authSlice',
   initialState,
@@ -504,6 +504,12 @@ export const AuthSlice = createSlice({
     logout(state, action) {
       state.user = null;
       state.isAuthenticated = false;
+    },
+    refreshAuth(state, action) {
+      state.user = {
+        ...state.user,
+        access_token: action.payload
+      };
     },
   },
   extraReducers: (builder) => {
@@ -835,6 +841,8 @@ export const isAccessTokenExpiredSelector = createSelector(
     return isExpired;
   },
 );
+
+export const { logout, refreshAuth} = AuthSlice.actions;
 
 // Export actions and reducer
 export default AuthSlice.reducer;

@@ -5,61 +5,47 @@ import {
   TextInput,
   Image,
   TouchableOpacity,
+  navigation
 } from 'react-native';
 import React, { useState } from 'react';
+import ContainerView from '../components/ContainerView';
 
-const LoginScreen = () => {
+const ForgotPasswordScreen = ({ navigation }) => {
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        Welcome{'\n'}
-        Back!
-      </Text>
+    <ContainerView bgImage="true">
+      <View style={styles.container}>
+        <Text style={styles.title}>
+          Forgot{'\n'}
+          Password!
+        </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Username or Email"
-        placeholderTextColor="#aaa"
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-
-      <View style={styles.passwordContainer}>
         <TextInput
-          style={styles.passwordInput}
-          placeholder="Password"
+          style={styles.input}
+          placeholder="Username or Email"
           placeholderTextColor="#aaa"
-          secureTextEntry={!passwordVisible}
+          keyboardType="email-address"
+          autoCapitalize="none"
         />
-        {/* <TouchableOpacity style={styles.eyeIcon} onPress={() => setPasswordVisible(!passwordVisible)}>
-          <Image
-            source={passwordVisible ? require('../../assets/icons/eye-open.png') : require('../../assets/icons/eye-closed.png')}
-            style={styles.eyeImage}
-          />
-        </TouchableOpacity> */}
+
+        <TouchableOpacity style={styles.signinButton}>
+          <Text style={styles.signinButtonText}>Sent Reset Email</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.signupButton}
+          onPress={() => navigation.navigate('Login')}
+        >
+          <Text>Already have an account?</Text>
+          <Text style={styles.signupButtonText}> Sign In</Text>
+        </TouchableOpacity>
       </View>
-
-      <TouchableOpacity style={styles.forgotPasswordButton}>
-        <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.signinButton}>
-        <Text style={styles.signinButtonText}>Sign In</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.signupButton}
-        onPress={() => navigation.navigate('SignUp')}
-      >
-        <Text> Dont'have an account?</Text>
-        <Text style={styles.signupButtonText}> Sign Up</Text>
-      </TouchableOpacity>
-    </View>
+    </ContainerView>
   );
 };
 
-export default LoginScreen;
+export default ForgotPasswordScreen;
 
 const styles = StyleSheet.create({
   container: {
