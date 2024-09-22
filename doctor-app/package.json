@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "prepare": "husky",
     "start": "APP_ENV=production expo start",
     "start:dev": "APP_ENV=development expo start",
     "android": "expo start --android",
