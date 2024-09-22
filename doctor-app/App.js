@@ -8,10 +8,9 @@ import SplashScreen from './screens/SplashScreen';
 export default function App() {
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
-  console.log(user);
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
-
+  // console.log({user: JSON.stringify(user), isAuthenticated, isAccessTokenExpired});
   const refreshToken = useCallback(() => {
     auth.onAuthStateChanged(async (user) => {
       if (user) {

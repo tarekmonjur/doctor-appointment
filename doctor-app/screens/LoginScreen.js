@@ -3,16 +3,89 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  Image,
+  ActivityIndicator,
   TouchableOpacity,
-  navigation
 } from 'react-native';
+import { useDispatch } from 'react-redux';
+import { unwrapResult } from '@reduxjs/toolkit';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import ContainerView from './../components/ContainerView';
+import { authLogin } from './../store';
 
 const LoginScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [formData, setFormData] = useState({
+    email: 'tarekmonjur@gmail.com',
+    password: 'tarekmonjur',
+    role: 'customer',
+  });
+  const [formValidation, setFormValidation] = useState({
+    errors: {},
+    message: '',
+    loading: false,
+    valid: true,
+  });
+
+  const handleChange = (field, value) => {
+    setFormData({
+      ...formData,
+      [field]: value,
+    });
+  };
+
+  const handleValidation = () => {
+    const errors = {};
+    let valid = true;
+    if (!formData.email.trim()) {
+      errors.email = 'email is required';
+    }
+    if (!formData.password.trim()) {
+      errors.password = 'password is required';
+    }
+
+    if (Object.keys(errors).length) {
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const handleSubmit = async () => {
+    const { valid, errors } = handleValidation();
+    if (!valid) {
+      setFormValidation({
+        ...formValidation,
+        errors,
+        message: '',
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: '',
+        loading: true,
+      });
+      const response = await dispatch(authLogin({ ...formData }));
+      unwrapResult(response);
+    } catch (err) {
+      const error = err;
+      const message = error.message;
+      console.log('login failed: ', error);
+      setFormValidation((state) => ({
+        ...state,
+        errors: {},
+        message: message ?? 'Login failed',
+        loading: false,
+      }));
+    }
+  };
 
   return (
     <ContainerView bgImage="true">
@@ -22,30 +95,60 @@ const LoginScreen = ({ navigation }) => {
           Back!
         </Text>
 
+        <Text style={[styles.errorText]}>{formValidation.message}</Text>
+
         <TextInput
           style={styles.input}
-          placeholder="Username or Email"
+          placeholder="Enter Email"
+          value={formData.email}
+          onChangeText={(value) => handleChange('email', value)}
           placeholderTextColor="#aaa"
           keyboardType="email-address"
           autoCapitalize="none"
         />
+        {formValidation?.errors?.email ? (
+          <Text style={[styles.error]}>{formValidation?.errors?.email}</Text>
+        ) : null}
 
         <View style={styles.passwordContainer}>
           <TextInput
             style={styles.passwordInput}
-            placeholder="Password"
+            value={formData.password}
+            onChangeText={(value) => handleChange('password', value)}
+            placeholder="Enter Password"
             placeholderTextColor="#aaa"
             secureTextEntry={!passwordVisible}
           />
-          <TouchableOpacity style={styles.eyeIcon} onPress={() => setPasswordVisible(!passwordVisible)}>
-             {passwordVisible ? <Ionicons name="eye" size={32} color="gray" /> :  <Ionicons name="eye-off" size={32} color="gray" /> }
+          <TouchableOpacity
+            style={styles.eyeIcon}
+            onPress={() => setPasswordVisible(!passwordVisible)}
+          >
+            {passwordVisible ? (
+              <Ionicons name="eye" size={32} color="gray" />
+            ) : (
+              <Ionicons name="eye-off" size={32} color="gray" />
+            )}
           </TouchableOpacity>
         </View>
+        {formValidation.errors?.password ? (
+          <Text style={[styles.error]}>{formValidation.errors?.password}</Text>
+        ) : null}
 
-        <TouchableOpacity style={styles.forgotPasswordButton} onPress={() => navigation.navigate('Forgot')}>
+        <TouchableOpacity
+          style={styles.forgotPasswordButton}
+          onPress={() => navigation.navigate('Forgot')}
+        >
           <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.signinButton}>
+        
+        <TouchableOpacity
+          style={styles.signinButton}
+          onPress={handleSubmit}
+          disabled={formValidation.loading}
+        >
+          {formValidation.loading && (
+            <ActivityIndicator size="small" color="white" />
+          )}
           <Text style={styles.signinButtonText}> Sign In</Text>
         </TouchableOpacity>
 
@@ -72,7 +175,18 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 40,
+    marginBottom: 10,
+    textShadowColor: 'black',
+  },
+  errorText: {
+    color: 'red',
+    fontWeight: '600',
+    fontSize: 16,
+    marginTop: 10,
+  },
+  error: {
+    color: 'red',
+    fontSize: 14,
   },
   input: {
     height: 50,
@@ -83,7 +197,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 10,
-    marginBottom: 20,
+    marginTop: 20,
   },
   passwordContainer: {
     flexDirection: 'row',
@@ -93,7 +207,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 10,
-    marginBottom: 20,
+    marginTop: 20,
   },
   passwordInput: {
     flex: 1,
@@ -108,7 +222,7 @@ const styles = StyleSheet.create({
   },
   forgotPasswordButton: {
     alignItems: 'flex-end',
-    marginBottom: 20,
+    marginVertical: 10,
   },
   forgotPasswordText: {
     color: '#18A0FB',
@@ -122,6 +236,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginTop: 30,
     elevation: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   signinButtonText: {
     color: '#fff',

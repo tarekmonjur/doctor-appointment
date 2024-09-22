@@ -1,10 +1,13 @@
 import React from 'react';
+import { useDispatch } from 'react-redux';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { authLogout } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
 import ChatScreen from '../../../screens/ChatScreen';
 
 const TopBar = ({ navigation }) => {
+  const dispatch = useDispatch();
   return (
     <View style={homeStyles.welcome_container}>
       <TouchableOpacity style={homeStyles.logoContainer}>
@@ -15,12 +18,18 @@ const TopBar = ({ navigation }) => {
           />
         </View>
       </TouchableOpacity>
-      <TouchableOpacity style={homeStyles.textContainer}>
-        <Text style={homeStyles.welcome_container_Text1}>Hey, Rakul ck</Text>
-        <Text style={homeStyles.welcome_container_Text2}>
-          Let's Start......!
-        </Text>
-      </TouchableOpacity>
+
+      <View style={homeStyles.textContainer}>
+        <TouchableOpacity>
+          <Text style={homeStyles.welcome_container_Text1}>Hey, Rakul ck</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => dispatch(authLogout())}>
+          <Text style={homeStyles.welcome_container_Text2}>
+            Sign Out!
+          </Text>
+        </TouchableOpacity>
+      </View>
+      
       <TouchableOpacity
         style={homeStyles.notificationIconContainer}
         onPress={() => navigation.navigate('ChatScreen')}

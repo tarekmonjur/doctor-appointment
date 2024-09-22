@@ -13,37 +13,12 @@ import {
   signInWithPopup,
   googleProvider,
   sendEmailVerification,
+  signOut,
 } from './../../utils/firebaseConfig';
 import { APP_URL } from './../../utils/const';
 
-// Async action for signup
-export const authSignup = createAsyncThunk(
-  'auth/signup',
-  async (payload, { rejectWithValue }) => {
-    try {
-      const response = await apiClient.request({
-        method: 'post',
-        url: 'api/auth/register',
-        data: payload,
-      });
-      return response.data;
-    } catch (error) {
-      if (error?.data || error?.statusCode) {
-        return rejectWithValue(error);
-      } else {
-        return rejectWithValue({
-          error: error,
-          message: error?.message,
-          data: null,
-          statusCode: error?.code || 500,
-        });
-      }
-    }
-  },
-);
-
 /**
- * AUTH REGISTER WITH CREDENTIALS...
+ // region REGISTER WITH CREDENTIALS
  */
 export const authRegister = createAsyncThunk(
   'auth/signup',
@@ -51,7 +26,7 @@ export const authRegister = createAsyncThunk(
     try {
       const response = await apiClient.request({
         method: 'post',
-        url: 'api/auth/register',
+        url: '/auth/register',
         data: payload,
       });
 
@@ -89,9 +64,7 @@ export const authRegister = createAsyncThunk(
   },
 );
 
-/**
- * AUTH LOGIN WITH EMAIL AND PASSWORD..
- */
+// region LOGIN WITH EMAIL AND PASSWORD
 export const authLogin = createAsyncThunk(
   'auth/login',
   async (payload, { rejectWithValue }) => {
@@ -115,7 +88,7 @@ export const authLogin = createAsyncThunk(
 
       const response = await apiClient.request({
         method: 'post',
-        url: 'api/auth/login',
+        url: '/auth/login',
         data: {
           token: idToken,
           role: payload?.role,
@@ -149,7 +122,7 @@ export const authLogin = createAsyncThunk(
 );
 
 /**
- * AUTH LOGIN WITH GOOGLE PROVIDER FIREBSAE AND NEST.JS FIREBASE-ADMIN..
+ // region LOGIN WITH GOOGLE PROVIDER
  */
 export const authGoogleSignIn = createAsyncThunk(
   'auth/google-signin',
@@ -160,7 +133,7 @@ export const authGoogleSignIn = createAsyncThunk(
 
       const response = await apiClient.request({
         method: 'post',
-        url: 'api/auth/login',
+        url: '/auth/login',
         data: {
           token,
           role: payload?.role,
@@ -194,15 +167,16 @@ export const authGoogleSignIn = createAsyncThunk(
   },
 );
 
+ // region AUTH CHECK
 export const authChecker = createAsyncThunk(
   'auth/checker',
   async (_, { rejectWithValue }) => {
     const state = thunkAPI.getState();
-    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const accessToken = state?.authSlice?.user?.accessToken ?? state?.authSlice?.user?.stsTokenManager?.accessToken;
     try {
       const response = await apiClient.request({
         method: 'get',
-        url: 'api/user/auth-check',
+        url: '/user/auth-check',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
@@ -229,7 +203,7 @@ export const authChecker = createAsyncThunk(
 );
 
 /**
- * AUTH REGISTER WITH CREDENTIALS...
+ // region SEND VERIFY EMAIL
  */
 export const sendVerifyEmail = createAsyncThunk(
   'auth/sendVerifyEmail',
@@ -287,13 +261,14 @@ export const sendVerifyEmail = createAsyncThunk(
   },
 );
 
+ // region VERIFY EMAIL
 export const verifyEmail = createAsyncThunk(
   'user/verifyEmail',
   async (stateCode, { rejectWithValue }) => {
     try {
       const response = await apiClient.request({
         method: 'post',
-        url: 'api/auth/verify-email',
+        url: '/auth/verify-email',
         data: { state_code: stateCode },
       });
 
@@ -337,21 +312,22 @@ export const verifyEmail = createAsyncThunk(
   },
 );
 
+ // region LOGOUT
 export const authLogout = createAsyncThunk(
   'auth/logout',
   async (_, thunkAPI) => {
     const state = thunkAPI.getState();
-    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const accessToken = state?.authSlice?.user?.accessToken ?? state?.authSlice?.user?.stsTokenManager?.accessToken;
     try {
       if (accessToken) {
         const response = await apiClient.request({
           method: 'get',
-          url: 'api/user/logout',
+          url: '/user/logout',
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
         });
-
+        await signOut(auth);
         return response.data;
       }
     } catch (error) {
@@ -369,16 +345,17 @@ export const authLogout = createAsyncThunk(
   },
 );
 
+ // region PROFILE
 export const fetchUserProfile = createAsyncThunk(
   'api/profile',
   async (_, thunkAPI) => {
     const state = thunkAPI.getState();
-    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const accessToken = state?.authSlice?.user?.accessToken ?? state?.authSlice?.user?.stsTokenManager?.accessToken;
     try {
       if (accessToken) {
         const response = await apiClient.request({
           method: 'get',
-          url: 'api/profile',
+          url: '/profile',
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -404,16 +381,17 @@ export const fetchUserProfile = createAsyncThunk(
   },
 );
 
+ // region UPDATE PROFILE
 export const updateUserProfile = createAsyncThunk(
   'api/profileUpdate',
   async (payload, thunkAPI) => {
     const state = thunkAPI.getState();
-    const accessToken = state?.authSlice?.user?.access_token ?? '';
+    const accessToken = state?.authSlice?.user?.accessToken ?? state?.authSlice?.user?.stsTokenManager?.accessToken;
     try {
       if (accessToken) {
         const response = await apiClient.request({
           method: 'put',
-          url: 'api/profile',
+          url: '/profile',
           data: payload,
           headers: {
             'Content-Type': 'multipart/form-data',
@@ -441,6 +419,7 @@ export const updateUserProfile = createAsyncThunk(
   },
 );
 
+ // region RESET PASSWORD
 export const resetPassword = createAsyncThunk(
   'auth/resetPassword',
   async ({ newPassword }, { rejectWithValue }) => {
@@ -463,6 +442,7 @@ export const resetPassword = createAsyncThunk(
   },
 );
 
+ // region SEND RESET EMAIL
 export const sendPasswordResetEmailRequest = createAsyncThunk(
   'auth/sendPasswordResetEmail',
   async ({ email }, { rejectWithValue }) => {
@@ -508,12 +488,13 @@ export const AuthSlice = createSlice({
     refreshAuth(state, action) {
       state.user = {
         ...state.user,
-        access_token: action.payload
+        accessToken: action.payload
       };
     },
   },
   extraReducers: (builder) => {
     builder
+      // region AUTH CHECK ACTION 
       .addCase(authChecker.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -541,7 +522,7 @@ export const AuthSlice = createSlice({
         console.log(action?.payload);
         state.error = action.payload;
       })
-
+      // region PROFILE ACTION 
       .addCase(fetchUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -563,7 +544,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
+      // region SIGNUP ACTION 
       .addCase(authRegister.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -624,7 +605,7 @@ export const AuthSlice = createSlice({
           message,
         };
       })
-
+      // region GOOGLE ACTION 
       .addCase(authGoogleSignIn.pending, (state) => {
         state.providerLoading = true;
         state.error = null;
@@ -648,14 +629,13 @@ export const AuthSlice = createSlice({
           state.error = action.payload;
         }
       })
-
+      // region LOGIN ACTION
       .addCase(authLogin.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(authLogin.fulfilled, (state, action) => {
-        state.loading = false;
-
+        state.loading = false;  
         if (action?.payload) {
           state.user = action?.payload;
           state.isAuthenticated = true;
@@ -701,7 +681,7 @@ export const AuthSlice = createSlice({
           };
         }
       })
-
+      // region LOGOUT ACTION
       .addCase(authLogout.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -717,7 +697,7 @@ export const AuthSlice = createSlice({
         state.user = null;
         state.error = action.payload;
       })
-
+      // region PROFILE UPDATE ACTION 
       .addCase(updateUserProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -737,7 +717,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
+      // region RESET PASS ACTION 
       .addCase(resetPassword.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -749,7 +729,7 @@ export const AuthSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-
+      // region SEND VERIFY EMAIL ACTION 
       .addCase(sendVerifyEmail.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -799,7 +779,7 @@ export const AuthSlice = createSlice({
           message,
         };
       })
-
+      // region VERIFY EMAIL ACTION
       .addCase(verifyEmail.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -826,14 +806,18 @@ export const AuthSlice = createSlice({
 const authState = (state) => state.authSlice;
 export const userSelector = createSelector(authState, (auth) => auth.user);
 export const isAuthenticatedSelector = createSelector(
-  userSelector,
-  (user) => !!user?.access_token && user?.isAuthenticated,
+  authState,
+  (auth) => {
+    console.log(auth?.user);
+    const hasAccessToken = !!(auth?.user?.accessToken || auth?.user?.stsTokenManager?.accessToken);
+    return !!(hasAccessToken && auth?.isAuthenticated);
+  },
 );
 export const isAccessTokenExpiredSelector = createSelector(
   userSelector,
   (user) => {
     let isExpired = false;
-    const expirationTime = user?.expirationTime;
+    const expirationTime = (user?.expirationTime || user?.stsTokenManager?.expirationTime);
     const currentTime = new Date().getTime() + 1000 * 60 * 3;
     if (currentTime >= expirationTime) {
       isExpired = false;

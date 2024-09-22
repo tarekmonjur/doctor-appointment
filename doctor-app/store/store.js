@@ -12,8 +12,8 @@ import {
 const rootPersistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  blacklist: [AuthSlice.name],
-  whiteList: [],
+  blacklist: [],
+  whiteList: [AuthSlice.name],
 };
 
 const rootReducer = combineReducers({

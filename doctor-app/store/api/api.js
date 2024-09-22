@@ -1,13 +1,16 @@
+import { Platform } from 'react-native';
 import { APP_ENV, API_BASE_URL } from '@env';
 import axios from 'axios';
+
+console.log({APP_ENV});
 
 export const BASE_URL =
   APP_ENV === 'production'
     ? API_BASE_URL
     : Platform.OS === 'ios'
       ? // ? 'http://127.0.0.1:8000/api'
-        'http://169.254.224.95:8000/api'
-      : 'http://192.168.1.104:8000/api';
+        'http://192.168.1.104:3000/api'
+      : 'http://192.168.1.104:3000/api';
 
 const DEFAULT_TIMEOUT = 30_000;
 

@@ -5,6 +5,7 @@ import * as admin from 'firebase-admin';
 export class FirebaseService {
   private admin: admin.app.App;
   collections = {
+    profiles: 'profiles',
     availability_slots: 'availabilitySlots',
     bookings: 'bookings',
     services: 'services',
