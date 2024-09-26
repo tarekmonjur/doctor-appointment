@@ -5,7 +5,7 @@ import {
   TextInput,
   Image,
   TouchableOpacity,
-  navigation
+  navigation,
 } from 'react-native';
 import React, { useState } from 'react';
 import ContainerView from '../components/ContainerView';

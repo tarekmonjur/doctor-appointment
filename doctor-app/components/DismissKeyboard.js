@@ -5,12 +5,18 @@ export const DismissKeyboard = ({ children }) => {
   const keyboardStatus = useRef(false);
 
   useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      keyboardStatus.current = true;
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      keyboardStatus.current = false;
-    });
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        keyboardStatus.current = true;
+      },
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        keyboardStatus.current = false;
+      },
+    );
 
     return () => {
       keyboardStatus.current = false;
@@ -26,7 +32,8 @@ export const DismissKeyboard = ({ children }) => {
         if (keyboardStatus?.current) {
           Keyboard.dismiss();
         }
-      }}>
+      }}
+    >
       {children}
     </TouchableWithoutFeedback>
   );

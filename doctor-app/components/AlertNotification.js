@@ -1,4 +1,10 @@
-import { ALERT_TYPE, Dialog, Toast } from 'react-native-alert-notification';
+import { Dialog, Toast } from 'react-native-alert-notification';
+export const ALERT_DIALOG = 'dialog';
+export const ALERT_TOAST = 'toast';
+export const ALERT_SUCCESS = 'SUCCESS';
+export const ALERT_DANGER = 'DANGER';
+export const ALERT_WARNING = 'WARNING';
+export const ALERT_INFO = 'INFO';
 
 export function AlertNotification({
   title,
@@ -12,9 +18,9 @@ export function AlertNotification({
   autoClose = true,
 }) {
   switch (variant) {
-    case AlertVarient.DIALOG:
+    case ALERT_DIALOG:
       Dialog.show({
-        type: type ?? ALERT_TYPE.SUCCESS,
+        type: type ?? ALERT_SUCCESS,
         title,
         textBody,
         button,
@@ -31,9 +37,9 @@ export function AlertNotification({
         onShow,
       });
       break;
-    case AlertVarient.TOAST:
+    case ALERT_TOAST:
       Toast.show({
-        type: type ?? ALERT_TYPE.SUCCESS,
+        type: type ?? ALERT_SUCCESS,
         title,
         textBody,
         onPress: () => {
@@ -50,7 +56,7 @@ export function AlertNotification({
       break;
     default:
       Toast.show({
-        type: type ?? ALERT_TYPE.SUCCESS,
+        type: type ?? ALERT_SUCCESS,
         title,
         textBody,
         onPress: () => {

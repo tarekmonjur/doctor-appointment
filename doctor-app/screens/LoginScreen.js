@@ -11,14 +11,23 @@ import { unwrapResult } from '@reduxjs/toolkit';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState } from 'react';
 import ContainerView from './../components/ContainerView';
-import { authLogin } from './../store';
+import { authLogin, sendVerifyEmail } from './../store';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../components/AlertNotification';
 
 const LoginScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [formData, setFormData] = useState({
-    email: 'tarekmonjur@gmail.com',
-    password: 'tarekmonjur',
+    // email: 'tarekmonjur@gmail.com',
+    // password: 'tarekmonjur',
+    email: 'tarekdevelopment92@gmail.com',
+    password: 'tarekdevelopment92',
     role: 'customer',
   });
   const [formValidation, setFormValidation] = useState({
@@ -72,18 +81,69 @@ const LoginScreen = ({ navigation }) => {
         message: '',
         loading: true,
       });
-      const response = await dispatch(authLogin({ ...formData }));
-      unwrapResult(response);
-    } catch (err) {
-      const error = err;
+      const response = unwrapResult(await dispatch(authLogin({ ...formData })));
+    } catch (error) {
       const message = error.message;
       console.log('login failed: ', error);
-      setFormValidation((state) => ({
-        ...state,
-        errors: {},
+      if (error?.statusCode === 403) {
+        AlertNotification({
+          title: error?.message,
+          textBody: error?.error?.message,
+          variant: ALERT_DIALOG,
+          type: ALERT_DANGER,
+          button: 'Close',
+        });
+      }
+      setFormValidation({
+        ...formValidation,
+        errors: error,
         message: message ?? 'Login failed',
         loading: false,
-      }));
+      });
+    }
+  };
+
+  const handleSendVerifyEmail = async () => {
+    try {
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: '',
+        loading: true,
+      });
+      const response = unwrapResult(
+        await dispatch(sendVerifyEmail({ ...formData })),
+      );
+      if (response?.statusCode == 200) {
+        AlertNotification({
+          title: 'Success!',
+          textBody: response?.message,
+          variant: ALERT_DIALOG,
+          type: ALERT_SUCCESS,
+          button: 'Close',
+        });
+      }
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: '',
+        loading: false,
+      });
+    } catch (error) {
+      console.error('failed send email', error);
+      AlertNotification({
+        title: error?.message,
+        textBody: error?.error?.message,
+        variant: ALERT_TOAST,
+        type: ALERT_DANGER,
+        button: 'Close',
+      });
+      setFormValidation({
+        ...formValidation,
+        errors: {},
+        message: error?.message,
+        loading: false,
+      });
     }
   };
 
@@ -95,7 +155,23 @@ const LoginScreen = ({ navigation }) => {
           Back!
         </Text>
 
-        <Text style={[styles.errorText]}>{formValidation.message}</Text>
+        <Text style={[styles.errorText]}>{formValidation?.message}</Text>
+        <Text style={[styles.errorText, { fontSize: 14, marginTop: 5 }]}>
+          {formValidation?.errors?.error?.message}
+        </Text>
+        {formValidation?.errors?.statusCode == 403 && (
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={{ fontSize: 14, marginTop: 5 }}>
+              Don't get verification email?
+            </Text>
+            <TouchableOpacity
+              style={{ fontSize: 14, marginTop: 5 }}
+              onPress={handleSendVerifyEmail}
+            >
+              <Text style={styles.signupButtonText}>Click here.</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <TextInput
           style={styles.input}
@@ -140,7 +216,7 @@ const LoginScreen = ({ navigation }) => {
         >
           <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
         </TouchableOpacity>
-        
+
         <TouchableOpacity
           style={styles.signinButton}
           onPress={handleSubmit}
@@ -187,6 +263,7 @@ const styles = StyleSheet.create({
   error: {
     color: 'red',
     fontSize: 14,
+    marginLeft: 5,
   },
   input: {
     height: 50,

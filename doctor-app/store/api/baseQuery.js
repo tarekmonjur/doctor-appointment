@@ -14,7 +14,9 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
 
     try {
       const state = api.getState();
-      const accessToken = state?.authSlice?.user?.accessToken ?? state?.authSlice?.user?.stsTokenManager?.accessToken;
+      const accessToken =
+        state?.authSlice?.user?.accessToken ??
+        state?.authSlice?.user?.stsTokenManager?.accessToken;
       headers = {
         ...headers,
       };

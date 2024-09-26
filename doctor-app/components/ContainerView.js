@@ -26,16 +26,14 @@ const ContainerView = ({ children, ...rest }) => {
         resizeMode="stretch"
         style={styles.bgImage}
       >
-        <View style={[styles.container, styles.overlay, customStyles]}>{children}</View>
+        <View style={[styles.container, styles.overlay, customStyles]}>
+          {children}
+        </View>
       </ImageBackground>
     );
   }
 
-  return (
-    <View style={[styles.container, customStyles]}>
-      {children}
-    </View>
-  );
+  return <View style={[styles.container, customStyles]}>{children}</View>;
 };
 
 const styles = StyleSheet.create({

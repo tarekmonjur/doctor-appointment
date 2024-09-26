@@ -2,6 +2,7 @@
   "expo": {
     "name": "doctor_app",
     "entryPoint": "index.js",
+    "scheme": "doctor-appointment-app",
     "slug": "doctor_app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,16 +17,48 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.doctor.appointment.009911",
+      "buildNumber": "1.0.0",
+      "associatedDomains": ["applinks:localhost"],
+      "infoPlist": {
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": ["doctor-appointment-app"]
+          }
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.doctor.appointment.009911",
+      "versionCode": 1,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": {
+            "scheme": "http",
+            "host": "localhost",
+            "pathPrefix": "/"
+          }
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-dev-launcher",
+        {
+          "launchMode": "most-recent"
+        }
+      ]
+    ]
   }
 }

@@ -1,8 +1,11 @@
 import { Platform } from 'react-native';
-import { APP_ENV, API_BASE_URL } from '@env';
+import { APP_ENV, API_URL, API_BASE_URL } from '@env';
 import axios from 'axios';
 
-console.log({APP_ENV});
+console.log({ APP_ENV });
+
+export const APP_URL =
+  APP_ENV === 'development' ? `http://localhost:3000` : API_URL;
 
 export const BASE_URL =
   APP_ENV === 'production'

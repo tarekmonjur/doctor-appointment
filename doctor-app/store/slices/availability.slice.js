@@ -27,9 +27,11 @@ export const AvailabilitySlice = createApi({
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
-          ToastErrorMessage({
-            title: response?.message,
-            message: error?.message || error,
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
           });
           return response;
         },

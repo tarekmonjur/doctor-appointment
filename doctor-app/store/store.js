@@ -1,3 +1,4 @@
+import { APP_ENV } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { persistReducer, persistStore } from 'redux-persist';
@@ -12,12 +13,19 @@ import {
 const rootPersistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  blacklist: [],
-  whiteList: [AuthSlice.name],
+  blacklist: [AuthSlice.name],
+  whiteList: [],
+};
+
+const authPersistConfig = {
+  key: 'auth',
+  storage: AsyncStorage,
+  blacklist: ['error', 'loading', 'isVerifyNeeded', 'providerLoading'],
+  whitelist: ['user', 'isAuthenticated'],
 };
 
 const rootReducer = combineReducers({
-  [AuthSlice.name]: authReducer,
+  [AuthSlice.name]: persistReducer(authPersistConfig, authReducer),
   [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer,
   [BookingsSlice.reducerPath]: BookingsSlice.reducer,
   [ServiceSlice.reducerPath]: ServiceSlice.reducer,
@@ -33,7 +41,7 @@ export const store = configureStore({
       BookingsSlice.middleware,
       ServiceSlice.middleware,
     ]),
-  devTools: process.env.NODE_ENV === 'development' ? true : false,
+  devTools: APP_ENV === 'development',
 });
 
 export const persistedStore = persistStore(store);

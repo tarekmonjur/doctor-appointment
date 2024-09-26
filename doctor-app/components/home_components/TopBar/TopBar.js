@@ -24,12 +24,10 @@ const TopBar = ({ navigation }) => {
           <Text style={homeStyles.welcome_container_Text1}>Hey, Rakul ck</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => dispatch(authLogout())}>
-          <Text style={homeStyles.welcome_container_Text2}>
-            Sign Out!
-          </Text>
+          <Text style={homeStyles.welcome_container_Text2}>Sign Out!</Text>
         </TouchableOpacity>
       </View>
-      
+
       <TouchableOpacity
         style={homeStyles.notificationIconContainer}
         onPress={() => navigation.navigate('ChatScreen')}
