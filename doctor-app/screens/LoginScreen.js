@@ -13,7 +13,7 @@ import React, { useState, useEffect } from 'react';
 import ContainerView from './../components/ContainerView';
 import {
   authSelector,
-  resetAuth,
+  resetAuthError,
   authLogin,
   sendVerifyEmail,
   authGoogleSignIn,
@@ -61,7 +61,7 @@ const LoginScreen = ({ navigation }) => {
         type: ALERT_DANGER,
         button: 'Close',
       });
-      dispatch(resetAuth());
+      dispatch(resetAuthError());
     }
   }, [isAuthenticated, loading, error, providerLoading]);
 

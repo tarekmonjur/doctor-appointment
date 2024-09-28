@@ -26,8 +26,6 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
         headers.Authorization = `Bearer ${accessToken}`;
       }
 
-      url = '/api' + url;
-
       const result = await apiClient.request({
         url,
         method,

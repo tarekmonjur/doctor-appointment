@@ -7,10 +7,10 @@ export const ServiceSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: '',
   }),
-  tagTypes: ['Service'],
+  tagTypes: ['Service', 'Facts'],
   endpoints(build) {
     return {
-      // region GET ALL SERVICES
+      // region GET SERVICES
       getAllServices: build.query({
         query: (query) => {
           return {
@@ -41,8 +41,39 @@ export const ServiceSlice = createApi({
         },
         providesTags: ['Service'],
       }),
+      // region GET FACTS
+      getFacts: build.query({
+        query: (query) => {
+          return {
+            url: `/facts`,
+            method: 'get',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            params: query,
+          };
+        },
+        transformResponse: async (response) => {
+          return response?.data;
+        },
+        transformErrorResponse: (response) => {
+          const error = response?.error;
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: 'toast',
+            type: 'danger',
+          });
+          return response;
+        },
+        forceRefetch({ currentArg, previousArg }) {
+          return true;
+        },
+        providesTags: ['Facts'],
+      }),
     };
   },
 });
 
-export const { useGetAllServicesQuery } = ServiceSlice;
+export const { useGetAllServicesQuery, useGetFactsQuery } = ServiceSlice;

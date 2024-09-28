@@ -2,12 +2,11 @@ import React, { useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import Navigation from './navigation/Navigation';
 import AuthNavigator from './navigation/AuthNavigator';
-import { isAuthenticatedSelector, isAccessTokenExpiredSelector,userSelector,  logout, refreshAuth } from './store';
+import { isAuthenticatedSelector, isAccessTokenExpiredSelector, logout, refreshAuth } from './store';
 import SplashScreen from './screens/SplashScreen';
 
 export default function Layout() {
   const dispatch = useDispatch();
-  // const user = useSelector(userSelector);
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
   // console.log({user: JSON.stringify(user), isAuthenticated, isAccessTokenExpired});

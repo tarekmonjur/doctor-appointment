@@ -1,19 +1,22 @@
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { AppService } from './app.service';
-import { ApiExcludeController } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
-@Controller({ version: '1', path: '/' })
-@ApiExcludeController()
+@Controller('/')
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get('/')
-  getWelcome(): string {
-    return this.appService.getWelcome();
-  }
-
-  @Post('/')
-  postWelcome(): string {
-    return this.appService.getWelcome();
+  @Get('/facts')
+  @ApiOperation({ summary: 'Get facts' })
+  @ApiResponse({
+    status: 200,
+    description: 'medical facts response.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'medical facts response.',
+  })
+  async getFacts(@Query() query: any) {
+    return this.appService.getFacts(query?.seed);
   }
 }

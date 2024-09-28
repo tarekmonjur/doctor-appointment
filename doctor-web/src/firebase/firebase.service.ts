@@ -9,6 +9,7 @@ export class FirebaseService {
     availability_slots: 'availabilitySlots',
     bookings: 'bookings',
     services: 'services',
+    health_tips: 'healthTips',
   };
 
   constructor() {

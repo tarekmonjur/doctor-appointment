@@ -14,7 +14,7 @@ import ContainerView from './../components/ContainerView';
 import {
   authRegister,
   authSelector,
-  resetAuth,
+  resetAuthError,
   authGoogleSignIn,
 } from './../store';
 import {
@@ -51,7 +51,7 @@ const SignupScreen = ({ navigation }) => {
         variant: ALERT_TOAST,
         type: ALERT_DANGER,
       });
-      dispatch(resetAuth());
+      dispatch(resetAuthError());
     }
   }, [isAuthenticated, loading, error]);
 

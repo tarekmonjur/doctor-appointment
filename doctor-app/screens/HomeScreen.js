@@ -9,7 +9,6 @@ const HomeScreen = ({ navigation }) => {
   return (
     <ScrollView contentContainerStyle={homeStyles.container}>
       <TopBar navigation={navigation} />
-      {/* <Search /> */}
       <RenderFacts />
       <SpecialistsRender />
       <AvailableDoctors />

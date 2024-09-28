@@ -121,7 +121,7 @@ export const authLogin = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return singInToken?.user;
+            return { ...singInToken?.user, ...response?.data?.data };
           }
         }
       }
@@ -190,7 +190,7 @@ export const authGoogleSignIn = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return singInToken?.user;
+            return { ...singInToken?.user, ...response?.data?.data };
           }
         }
       }
@@ -570,13 +570,9 @@ export const AuthSlice = createSlice({
         accessToken: action.payload,
       };
     },
-    resetAuth(state, action) {
+    resetAuthError(state, action) {
       state.loading = false;
-      state.user = null;
       state.error = null;
-      state.isAuthenticated = false;
-      state.providerLoading = false;
-      state.isVerifyNeeded = false;
     },
   },
   extraReducers: (builder) => {
@@ -887,7 +883,7 @@ export const isAccessTokenExpiredSelector = createSelector(
   },
 );
 
-export const { logout, refreshAuth, resetAuth } = AuthSlice.actions;
+export const { logout, refreshAuth, resetAuthError } = AuthSlice.actions;
 
 // Export actions and reducer
 export default AuthSlice.reducer;
