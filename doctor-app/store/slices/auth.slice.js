@@ -122,16 +122,27 @@ export const authLogin = createAsyncThunk(
         }
       }
     } catch (error) {
-      if (error?.data || error?.statusCode) {
-        return rejectWithValue(error);
-      } else {
+      const errorMessages = handleFirebaseError(error);
+      if (errorMessages?.message) {
         return rejectWithValue({
-          error: error,
+          error: {
+            code: errorMessages?.code,
+            message: errorMessages?.errorMessage,
+          },
           message: error?.message,
           data: null,
-          statusCode: error?.code || 500,
+          statusCode: errorMessages?.code || 500,
         });
       }
+      if (error?.data || error?.statusCode) {
+        return rejectWithValue(error);
+      }
+      return rejectWithValue({
+        error: error,
+        message: error?.message,
+        data: null,
+        statusCode: error?.code || 500,
+      });
     }
   },
 );
@@ -242,7 +253,6 @@ export const sendVerifyEmail = createAsyncThunk(
       }
 
       if (userCredential.user) {
-        console.log(actionCodeSettings);
         await sendEmailVerification(userCredential.user, {
           ...actionCodeSettings,
           url: actionCodeSettings.url + '/verify',
@@ -694,8 +704,6 @@ export const AuthSlice = createSlice({
         state.isAuthenticated = false;
         state.loading = false;
         const serverErrorObj = action?.payload;
-        let message;
-        let title;
         const code =
           serverErrorObj?.error?.code ||
           serverErrorObj?.statusCode ||
@@ -704,26 +712,15 @@ export const AuthSlice = createSlice({
           // email not verified
           state.error = serverErrorObj;
         } else {
-          if (code === 'auth/invalid-credential') {
-            message = 'Invalid Credentials.';
-            title = 'Please try again with valid credentials';
-          } else if (code === 'auth/user-not-found') {
-            message = 'User not found.';
-            title = 'Please sign up with new account';
-          } else if (code === 'auth/too-many-requests') {
-            message = 'Too many requests.';
-            title = 'Your account is suspended. Please reset your password.';
-          } else if (code === 'auth/network-request-failed') {
-            message = 'Network request failed.';
-            title = 'Please check your internet connection.';
-          }
-          if (message) {
+          const errorMessages = handleFirebaseError(serverErrorObj);
+          if (errorMessages?.message) {
             state.error = {
               ...serverErrorObj,
               error: {
-                message: title,
+                code: errorMessages?.code,
+                message: errorMessages?.message,
               },
-              message,
+              message: errorMessages?.message,
             };
           }
         }
@@ -788,43 +785,27 @@ export const AuthSlice = createSlice({
       .addCase(sendVerifyEmail.rejected, (state, action) => {
         state.loading = false;
         const serverErrorObj = action?.payload;
-        let message;
-        let errorMessage;
-        const code =
-          serverErrorObj?.error?.code ||
-          serverErrorObj?.statusCode ||
-          serverErrorObj?.error?.statusCode;
-
-        if (code === 'auth/invalid-credential') {
-          message = 'Invalid Credentials.';
-          errorMessage = 'Please try again with valid credentials';
-        } else if (code === 'auth/user-not-found') {
-          message = 'User not found.';
-          errorMessage = 'Please sign up with new account';
-        } else if (code === 'auth/too-many-requests') {
-          message = 'Too many requests.';
-          errorMessage =
-            'Your account is suspended. Please reset your password.';
-        } else if (code === 'auth/network-request-failed') {
-          message = 'Network request failed.';
-          errorMessage = 'Please check your internet connection.';
+        const errorMessages = handleFirebaseError(error);
+        if (errorMessages?.message) {
+          state.error = {
+            ...serverErrorObj,
+            error: {
+              code: errorMessages?.code,
+              message: errorMessages?.message,
+            },
+            message: errorMessages?.message,
+          };
         } else {
-          if (code === 500) {
-            state.error = serverErrorObj;
-            return;
-          } else {
-            message = 'Something went wrong';
-            errorMessage = 'Pleas try again later.';
-          }
+          const message = 'Something went wrong';
+          const errorMessage = 'Pleas try again later.';
+          state.error = {
+            ...serverErrorObj,
+            error: {
+              message: errorMessage,
+            },
+            message,
+          };
         }
-
-        state.error = {
-          ...serverErrorObj,
-          error: {
-            message: errorMessage,
-          },
-          message,
-        };
       })
       // region VERIFY EMAIL ACTION
       .addCase(verifyEmail.pending, (state) => {

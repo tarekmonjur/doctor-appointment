@@ -6,12 +6,12 @@ import {
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ContainerView from './../components/ContainerView';
-import { authLogin, sendVerifyEmail } from './../store';
+import { authSelector, resetAuth, authLogin, sendVerifyEmail, authGoogleSignIn } from './../store';
 import {
   AlertNotification,
   ALERT_DIALOG,
@@ -36,6 +36,43 @@ const LoginScreen = ({ navigation }) => {
     loading: false,
     valid: true,
   });
+
+  const { isAuthenticated, loading, error, providerLoading } =
+  useSelector(authSelector);
+
+  useEffect(() => {
+    if (!isAuthenticated && !loading && error?.message) {
+      setFormValidation({
+        ...formValidation,
+        errors: error,
+        message: error?.message,
+        loading: false,
+      });
+      AlertNotification({
+        title: error?.message,
+        textBody: error?.error?.message,
+        variant: ALERT_DIALOG,
+        type: ALERT_DANGER,
+        button: 'Close'
+      });
+      dispatch(resetAuth());
+    }
+  }, [isAuthenticated, loading, error, providerLoading]);
+
+  const handleGoogleSignIn = () => {
+    try {
+      dispatch(authGoogleSignIn({ role: formData.role }));
+    } catch (error) {
+      console.error('Google failed', error);
+      AlertNotification({
+        title: 'Google sign-in failed. Try again.',
+        textBody: error?.message,
+        variant: ALERT_TOAST,
+        type: ALERT_DANGER,
+        button: 'Close',
+      });
+    }
+  };
 
   const handleChange = (field, value) => {
     setFormData({
@@ -81,24 +118,15 @@ const LoginScreen = ({ navigation }) => {
         message: '',
         loading: true,
       });
-      const response = unwrapResult(await dispatch(authLogin({ ...formData })));
+      dispatch(authLogin({ ...formData }));
     } catch (error) {
-      const message = error.message;
-      console.log('login failed: ', error);
-      if (error?.statusCode === 403) {
-        AlertNotification({
-          title: error?.message,
-          textBody: error?.error?.message,
-          variant: ALERT_DIALOG,
-          type: ALERT_DANGER,
-          button: 'Close',
-        });
-      }
-      setFormValidation({
-        ...formValidation,
-        errors: error,
-        message: message ?? 'Login failed',
-        loading: false,
+      console.error('login failed: ', error);
+      AlertNotification({
+        title: 'Login failed. Try again.',
+        textBody: error?.message,
+        variant: ALERT_TOAST,
+        type: ALERT_DANGER,
+        button: 'Close',
       });
     }
   };
@@ -131,13 +159,6 @@ const LoginScreen = ({ navigation }) => {
       });
     } catch (error) {
       console.error('failed send email', error);
-      AlertNotification({
-        title: error?.message,
-        textBody: error?.error?.message,
-        variant: ALERT_TOAST,
-        type: ALERT_DANGER,
-        button: 'Close',
-      });
       setFormValidation({
         ...formValidation,
         errors: {},
@@ -154,11 +175,7 @@ const LoginScreen = ({ navigation }) => {
           Welcome{'\n'}
           Back!
         </Text>
-
         <Text style={[styles.errorText]}>{formValidation?.message}</Text>
-        <Text style={[styles.errorText, { fontSize: 14, marginTop: 5 }]}>
-          {formValidation?.errors?.error?.message}
-        </Text>
         {formValidation?.errors?.statusCode == 403 && (
           <View style={{ flexDirection: 'row' }}>
             <Text style={{ fontSize: 14, marginTop: 5 }}>
@@ -168,7 +185,7 @@ const LoginScreen = ({ navigation }) => {
               style={{ fontSize: 14, marginTop: 5 }}
               onPress={handleSendVerifyEmail}
             >
-              <Text style={styles.signupButtonText}>Click here.</Text>
+              <Text style={styles.signupButtonText}> Click here.</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -220,12 +237,24 @@ const LoginScreen = ({ navigation }) => {
         <TouchableOpacity
           style={styles.signinButton}
           onPress={handleSubmit}
-          disabled={formValidation.loading}
+          disabled={formValidation.loading || loading}
         >
-          {formValidation.loading && (
+          {(formValidation.loading || loading) && (
             <ActivityIndicator size="small" color="white" />
           )}
           <Text style={styles.signinButtonText}> Sign In</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.signinButton, { marginTop: 0, paddingVertical: 10 }]}
+          onPress={handleGoogleSignIn}
+          disabled={providerLoading}
+        >
+          {(providerLoading) && (
+            <ActivityIndicator size="small" color="white" />
+          )}
+          <Ionicons name="logo-google" size={28} color="white" />
+          <Text style={styles.signinButtonText}>oogle</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

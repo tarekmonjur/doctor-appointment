@@ -1,5 +1,5 @@
 export function handleFirebaseError(error) {
-  const code = error?.code || error?.statusCode || error?.error?.statusCode;
+  const code = error?.code || error?.error?.code || error?.statusCode || error?.error?.statusCode;
 
   let message = null;
   let errorMessage = null;

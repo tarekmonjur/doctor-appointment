@@ -198,6 +198,18 @@ const SignupScreen = ({ navigation }) => {
           <Text style={styles.signupButtonText}>Sign Up</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={[
+            styles.signupButton,
+            { marginTop: 0, paddingVertical: 10, gap: 0 },
+          ]}
+          onPress={handleSubmit}
+          disabled={formValidation.loading}
+        >
+          <Ionicons name="logo-google" size={28} color="white" />
+          <Text style={styles.signupButtonText}>oogle</Text>
+        </TouchableOpacity>
+
         <View style={styles.loginPromptContainer}>
           <Text style={styles.loginPromptText}>Already have an account?</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Login')}>

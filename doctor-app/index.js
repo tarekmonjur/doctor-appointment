@@ -10,8 +10,8 @@ import 'react-native-devsettings/withAsyncStorage';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
-// import { ANDROID_WEB_CLIENT_ID, IOS_WEB_CLIENT_ID, SPEAKN_STRIPE_PUBLISHABLE_KEY } from '@env';
-// import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { ANDROID_WEB_CLIENT_ID, IOS_WEB_CLIENT_ID, STRIPE_PUBLISHABLE_KEY } from '@env';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // import { StripeProvider } from '@stripe/stripe-react-native';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import { Linking, Alert } from 'react-native';
@@ -20,15 +20,15 @@ import App from './App';
 import SplashScreen from './screens/SplashScreen';
 import { persistedStore, store } from './store';
 
-// const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;
+const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;
 
 const Root = () => {
-  // useEffect(() => {
-  //   GoogleSignin.configure({
-  //     webClientId: WEB_CLIENT_ID,
-  //     offlineAccess: true,
-  //   });
-  // }, []);
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: WEB_CLIENT_ID,
+      offlineAccess: true,
+    });
+  }, []);
 
   useEffect(() => {
     const handleDeepLink = (url) => {
