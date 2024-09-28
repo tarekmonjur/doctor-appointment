@@ -11,14 +11,12 @@ import {
   APP_FIREBASE_MEASUREMENT_ID,
 } from '@env';
 import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  OAuthProvider,
   signInWithEmailAndPassword,
   signInWithCustomToken,
   sendEmailVerification,
   signOut,
+  signInWithCredential,
+  GoogleAuthProvider,
 } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -35,16 +33,13 @@ const app = initializeApp(firebaseConfig);
 const auth = initializeAuth(app, {
   persistence: getReactNativePersistence(AsyncStorage),
 });
-const googleProvider = new GoogleAuthProvider();
-const appleProvider = new OAuthProvider('apple.com');
 
 export {
-  signInWithPopup,
   auth,
-  googleProvider,
-  appleProvider,
   signInWithEmailAndPassword,
   signInWithCustomToken,
   sendEmailVerification,
   signOut,
+  GoogleAuthProvider,
+  signInWithCredential,
 };

@@ -11,7 +11,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ContainerView from './../components/ContainerView';
-import { authRegister, authSelector, resetAuth } from './../store';
+import {
+  authRegister,
+  authSelector,
+  resetAuth,
+  authGoogleSignIn,
+} from './../store';
 import {
   AlertNotification,
   ALERT_DIALOG,
@@ -49,6 +54,21 @@ const SignupScreen = ({ navigation }) => {
       dispatch(resetAuth());
     }
   }, [isAuthenticated, loading, error]);
+
+  const handleGoogleSignIn = () => {
+    try {
+      dispatch(authGoogleSignIn({ role: formData.role }));
+    } catch (error) {
+      console.error('Google failed', error);
+      AlertNotification({
+        title: 'Google sign-in failed. Try again.',
+        textBody: error?.message,
+        variant: ALERT_TOAST,
+        type: ALERT_DANGER,
+        button: 'Close',
+      });
+    }
+  };
 
   const handleChange = (field, value) => {
     setFormData({

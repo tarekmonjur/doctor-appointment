@@ -30,7 +30,7 @@ export default function SplashScreen({ loading }) {
   return (
     <View style={styles.container}>
       <ImageBackground
-        source={require('./../assets/splash.jpg')}
+        source={require('./../assets/splash.png')}
         resizeMode="stretch"
         style={styles.item}
       >

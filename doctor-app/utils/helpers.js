@@ -9,6 +9,9 @@ export function handleFirebaseError(error) {
   } else if (code === 'auth/user-not-found') {
     message = 'User not found.';
     errorMessage = 'Please sign up with new account';
+  } else if (code === 'auth/invalid-email') {
+    message = 'Invalid email.'
+    errorMessage = 'Please provide correct email.';
   } else if (code === 'auth/too-many-requests') {
     message = 'Too many requests.';
     errorMessage = 'Your account is suspended. Please reset your password.';

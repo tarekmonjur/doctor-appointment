@@ -3,15 +3,99 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  Image,
   TouchableOpacity,
-  navigation,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import ContainerView from '../components/ContainerView';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_DANGER,
+  ALERT_SUCCESS,
+} from './../components/AlertNotification';
+import { sendPasswordResetEmailRequest } from './../store';
+import { unwrapResult } from '@reduxjs/toolkit';
 
 const ForgotPasswordScreen = ({ navigation }) => {
-  const [passwordVisible, setPasswordVisible] = useState(false);
+  const dispatch = useDispatch();
+
+  const [formData, setFormData] = useState({
+    email: '',
+    errors: {},
+    loading: false,
+    valid: true,
+  });
+
+  const handleChange = (name, value) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  const handleValidation = () => {
+    const errors = {};
+    let valid = true;
+
+    if (!formData.email.trim()) {
+      errors.email = 'Email is required';
+      valid = false;
+    }
+
+    return { valid, errors };
+  };
+
+  const handleSubmit = async () => {
+    const { valid, errors } = handleValidation();
+
+    if (!valid) {
+      setFormData({
+        ...formData,
+        errors,
+        loading: false,
+        valid,
+      });
+      return;
+    }
+
+    try {
+      setFormData({
+        ...formData,
+        errors: {},
+        message: '',
+        loading: true,
+      });
+
+      const response = await dispatch(
+        sendPasswordResetEmailRequest({ email: formData.email?.trim() }),
+      );
+      unwrapResult(response);
+      AlertNotification({
+        title: 'Email successfully sent',
+        textBody: 'Password reset email sent to your email.',
+        variant: ALERT_DIALOG,
+        type: ALERT_SUCCESS,
+        button: 'Close',
+      });
+    } catch (err) {
+      console.error('Password reset failed:', err);
+      AlertNotification({
+        title: err?.message || 'Email send failed',
+        textBody: err?.error?.message || 'Password reset email send failed, try again.',
+        variant: ALERT_DIALOG,
+        type: ALERT_DANGER,
+        button: 'Close',
+      });
+    } finally {
+      setFormData({
+        ...formData,
+        errors: {},
+        loading: false,
+      });
+    }
+  };
 
   return (
     <ContainerView bgImage="true">
@@ -23,13 +107,19 @@ const ForgotPasswordScreen = ({ navigation }) => {
 
         <TextInput
           style={styles.input}
+          value={formData.email}
+          onChangeText={(value) => handleChange('email', value)}
           placeholder="Username or Email"
           placeholderTextColor="#aaa"
           keyboardType="email-address"
           autoCapitalize="none"
         />
+        {formData?.errors?.email ? (
+          <Text style={[styles.error]}>{formData?.errors?.email}</Text>
+        ) : null}
 
-        <TouchableOpacity style={styles.signinButton}>
+        <TouchableOpacity style={styles.signinButton} disabled={formData.loading} onPress={handleSubmit}>
+          {formData.loading && <ActivityIndicator size="small" color="white" />}
           <Text style={styles.signinButtonText}>Sent Reset Email</Text>
         </TouchableOpacity>
 
@@ -56,7 +146,12 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: 'bold',
     color: '#333',
-    marginBottom: 40,
+    marginBottom: 20,
+  },
+  error: {
+    color: 'red',
+    fontSize: 14,
+    marginLeft: 5,
   },
   input: {
     height: 50,
@@ -67,7 +162,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 10,
-    marginBottom: 20,
+    marginTop: 20,
   },
   passwordContainer: {
     flexDirection: 'row',
@@ -107,6 +202,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     marginTop: 30,
     elevation: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   signinButtonText: {
     color: '#fff',

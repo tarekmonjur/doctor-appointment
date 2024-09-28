@@ -11,7 +11,13 @@ import { unwrapResult } from '@reduxjs/toolkit';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useState, useEffect } from 'react';
 import ContainerView from './../components/ContainerView';
-import { authSelector, resetAuth, authLogin, sendVerifyEmail, authGoogleSignIn } from './../store';
+import {
+  authSelector,
+  resetAuth,
+  authLogin,
+  sendVerifyEmail,
+  authGoogleSignIn,
+} from './../store';
 import {
   AlertNotification,
   ALERT_DIALOG,
@@ -38,7 +44,7 @@ const LoginScreen = ({ navigation }) => {
   });
 
   const { isAuthenticated, loading, error, providerLoading } =
-  useSelector(authSelector);
+    useSelector(authSelector);
 
   useEffect(() => {
     if (!isAuthenticated && !loading && error?.message) {
@@ -53,7 +59,7 @@ const LoginScreen = ({ navigation }) => {
         textBody: error?.error?.message,
         variant: ALERT_DIALOG,
         type: ALERT_DANGER,
-        button: 'Close'
+        button: 'Close',
       });
       dispatch(resetAuth());
     }
@@ -250,9 +256,7 @@ const LoginScreen = ({ navigation }) => {
           onPress={handleGoogleSignIn}
           disabled={providerLoading}
         >
-          {(providerLoading) && (
-            <ActivityIndicator size="small" color="white" />
-          )}
+          {providerLoading && <ActivityIndicator size="small" color="white" />}
           <Ionicons name="logo-google" size={28} color="white" />
           <Text style={styles.signinButtonText}>oogle</Text>
         </TouchableOpacity>

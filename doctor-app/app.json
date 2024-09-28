@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "doctor_app",
-    "entryPoint": "index.js",
+    "name": "Doctor App",
+    "entryPoint": "./node_modules/expo/AppEntry.js",
     "scheme": "doctor-appointment-app",
     "slug": "doctor_app",
     "version": "1.0.0",
@@ -9,23 +9,28 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.jpg",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "assetBundlePatterns": [
       "**/*"
     ],
-    "plugins": ["@react-native-google-signin/google-signin"],
+    "plugins": [
+      "@react-native-google-signin/google-signin"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.doctor.appointment.009911",
-      "buildNumber": "1.0.0",
-      "associatedDomains": ["applinks:localhost"],
+      "associatedDomains": [
+        "applinks:localhost"
+      ],
       "infoPlist": {
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": ["doctor-appointment-app"]
+            "CFBundleURLSchemes": [
+              "doctor-appointment-app"
+            ]
           }
         ]
       },
@@ -36,23 +41,32 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.doctor.appointment.009911",
+      "package": "com.doctor.appointment.app",
       "versionCode": 1,
       "intentFilters": [
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": ["BROWSABLE", "DEFAULT"],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
           "data": {
             "scheme": "http",
             "host": "localhost",
             "pathPrefix": "/"
           }
         }
-      ]
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bbb51bed-8c23-4aa2-b9ed-16a09559b7b4"
+      }
     }
   }
 }

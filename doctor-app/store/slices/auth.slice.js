@@ -7,13 +7,17 @@ import {
 import apiClient from '../api/api';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import {
+  GoogleSignin,
+  GoogleSigninButton,
+} from '@react-native-google-signin/google-signin';
+import {
   signInWithEmailAndPassword,
   auth,
   signInWithCustomToken,
-  signInWithPopup,
-  googleProvider,
   sendEmailVerification,
   signOut,
+  GoogleAuthProvider,
+  signInWithCredential,
 } from './../../utils/firebaseConfig';
 import { APP_URL, actionCodeSettings } from './../../utils/const';
 import { handleFirebaseError } from './../../utils/helpers';
@@ -129,7 +133,7 @@ export const authLogin = createAsyncThunk(
             code: errorMessages?.code,
             message: errorMessages?.errorMessage,
           },
-          message: error?.message,
+          message: errorMessages?.message,
           data: null,
           statusCode: errorMessages?.code || 500,
         });
@@ -154,14 +158,26 @@ export const authGoogleSignIn = createAsyncThunk(
   'auth/google-signin',
   async (payload, { rejectWithValue }) => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const token = await result?.user?.getIdToken();
+      // google
+      const hasService = await GoogleSignin.hasPlayServices({
+        showPlayServicesUpdateDialog: true,
+      });
+      if (!hasService) {
+        throw Error('service not available');
+      }
+      const userInfo = await GoogleSignin.signIn();
+      const googleCredential = await GoogleAuthProvider.credential(
+        userInfo?.data?.idToken,
+      );
+      // firebase
+      const userCredential = await signInWithCredential(auth, googleCredential);
+      const firebaseToken = await userCredential.user.getIdToken();
 
       const response = await apiClient.request({
         method: 'post',
         url: '/auth/login',
         data: {
-          token,
+          token: firebaseToken,
           role: payload?.role,
           provider: 'google',
         },
@@ -281,7 +297,7 @@ export const sendVerifyEmail = createAsyncThunk(
             code: errorMessages?.code,
             message: errorMessages?.errorMessage,
           },
-          message: error?.message,
+          message: errorMessages?.message,
           data: null,
           statusCode: errorMessages?.code || 500,
         });
@@ -369,7 +385,10 @@ export const authLogout = createAsyncThunk(
             Authorization: `Bearer ${accessToken}`,
           },
         });
-        await signOut(auth);
+        try {
+          await signOut(auth);
+          await GoogleSignin.signOut();
+        } catch (err) {}
         return response.data;
       }
     } catch (error) {
@@ -494,10 +513,24 @@ export const sendPasswordResetEmailRequest = createAsyncThunk(
   async ({ email }, { rejectWithValue }) => {
     try {
       await sendPasswordResetEmail(auth, email, {
-        url: APP_URL + '/login',
+        ...actionCodeSettings,
+        url: actionCodeSettings.url + '/login',
       });
       return { message: 'Password reset email sent successfully' };
     } catch (error) {
+      const errorMessages = handleFirebaseError(error);
+      console.log(error, errorMessages);
+      if (errorMessages?.message) {
+        return rejectWithValue({
+          error: {
+            code: errorMessages?.code,
+            message: errorMessages?.errorMessage,
+          },
+          message: errorMessages?.message,
+          data: null,
+          statusCode: errorMessages?.code || 500,
+        });
+      }
       if (error?.data || error?.statusCode) {
         return rejectWithValue(error);
       } else {

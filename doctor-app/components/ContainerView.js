@@ -22,7 +22,7 @@ const ContainerView = ({ children, ...rest }) => {
   if (bgImage) {
     return (
       <ImageBackground
-        source={require('./../assets/splash.jpg')}
+        source={require('./../assets/splash.png')}
         resizeMode="stretch"
         style={styles.bgImage}
       >
