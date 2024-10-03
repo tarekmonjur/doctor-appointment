@@ -1,5 +1,11 @@
 import React from 'react';
-import { FlatList, Text, View, StyleSheet, ActivityIndicator } from 'react-native';
+import {
+  FlatList,
+  Text,
+  View,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { Dimensions } from 'react-native';
 import { useGetFactsQuery } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
@@ -8,7 +14,7 @@ const windowWidth = Dimensions.get('window').width;
 
 const RenderFacts = () => {
   const { data, isLoading } = useGetFactsQuery({
-    seed: true
+    seed: true,
   });
 
   const renderItem = ({ item }) => (
@@ -19,7 +25,7 @@ const RenderFacts = () => {
 
   if (isLoading) {
     return (
-      <View style={{justifyContent: 'center'}}>
+      <View style={{ justifyContent: 'center' }}>
         <ActivityIndicator size="small" color="black" />
       </View>
     );

@@ -6,58 +6,16 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import Global_Styles from '../../../utils/Global_Styles';
 import { useNavigation } from '@react-navigation/native';
+import ProfileImage from './../../../assets/images/doc1.png';
+import { useGetDoctorsQuery } from './../../../store/slices';
 
 const AvailableDoctors = () => {
-  // Dummy data for available doctors
-  const doctorsData = [
-    {
-      id: 1,
-      name: 'Dr. John Doe',
-      specialty: 'Dentist',
-      image: require('../../../assets/images/doc1.png'),
-      availableDate: 'Apr 25 - Apr 28',
-      starRating: 4.5,
-    },
-    {
-      id: 2,
-      name: 'Dr. Jane Smith',
-      specialty: 'Dentist',
-      image: require('../../../assets/images/doc1.png'),
-      availableDate: 'May 3 - May 4',
-      starRating: 4.7,
-    },
-    {
-      id: 3,
-      name: 'Dr. Jane Smith',
-      specialty: 'Dentist',
-      image: require('../../../assets/images/doc1.png'),
-      availableDate: 'May 3 - May 4',
-      starRating: 4.7,
-    },
-    {
-      id: 4,
-      name: 'Dr. Jane Smith',
-      specialty: 'Dentist',
-      image: require('../../../assets/images/doc1.png'),
-      availableDate: 'May 3 - May 4',
-      starRating: 4.7,
-    },
-    {
-      id: 5,
-      name: 'Dr. Jane Smith',
-      specialty: 'Dentist',
-      image: require('../../../assets/images/doc1.png'),
-      availableDate: 'May 3 - May 4',
-      starRating: 4.7,
-    },
-
-    // Add more doctors as needed
-  ];
-
   const navigation = useNavigation();
+  const { data, isLoading } = useGetDoctorsQuery({ limit: 5 });
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
@@ -69,34 +27,48 @@ const AvailableDoctors = () => {
       <View style={styles.topContainer}>
         <Text
           style={styles.specialty}
-        >{`Looking For Your ${item.specialty}`}</Text>
+        >{`Looking For Your ${item?.expertiseList?.join(', ')}`}</Text>
         <Text style={styles.specialty}>Specialist Doctors</Text>
       </View>
       <View style={styles.bottomContainer}>
         <View style={styles.bottomLeftContainer}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.details}>{`${item.availableDate}`}</Text>
+          <Text style={styles.name}>{item?.display_name}</Text>
           <Text
             style={styles.details}
-          >{`Star Rating: ${item.starRating}`}</Text>
+          >{`${item?.availability_days?.join(', ')}`}</Text>
+          <Text
+            style={styles.details}
+          >{`Star Rating: ${item?.star_rating}`}</Text>
           <TouchableOpacity style={styles.bookNowButton}>
             <Text style={styles.bookNowText}>BOOK NOW</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.bottomRightContainer}>
-          <Image source={item.image} style={styles.image} />
+          {item.photoUrl ? (
+            <Image style={styles.image} src={item?.photoUrl} />
+          ) : (
+            <Image style={styles.image} source={ProfileImage} />
+          )}
         </View>
       </View>
     </TouchableOpacity>
   );
 
+  if (isLoading) {
+    return (
+      <View style={{ justifyContent: 'center' }}>
+        <ActivityIndicator size="small" color="black" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Available Doctor</Text>
       <FlatList
-        data={doctorsData}
+        data={data}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item?.uid}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20 }}

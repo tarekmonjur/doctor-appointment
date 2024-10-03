@@ -1,4 +1,5 @@
 import apiClient from './api';
+import { refreshAuth } from './../slices/auth.slice';
 
 export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
   return async (
@@ -43,6 +44,12 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
       // console.log('axiosBaseQuery', error);
       if (error?.statusCode === 401) {
         error.message = 'Something was wrong. Try again.';
+        api.dispatch(
+          refreshAuth({
+            expirationTime: null,
+            stsTokenManager: null,
+          }),
+        );
       }
       return {
         error,

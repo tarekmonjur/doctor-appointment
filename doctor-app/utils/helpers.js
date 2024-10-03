@@ -1,5 +1,9 @@
 export function handleFirebaseError(error) {
-  const code = error?.code || error?.error?.code || error?.statusCode || error?.error?.statusCode;
+  const code =
+    error?.code ||
+    error?.error?.code ||
+    error?.statusCode ||
+    error?.error?.statusCode;
 
   let message = null;
   let errorMessage = null;
@@ -10,7 +14,7 @@ export function handleFirebaseError(error) {
     message = 'User not found.';
     errorMessage = 'Please sign up with new account';
   } else if (code === 'auth/invalid-email') {
-    message = 'Invalid email.'
+    message = 'Invalid email.';
     errorMessage = 'Please provide correct email.';
   } else if (code === 'auth/too-many-requests') {
     message = 'Too many requests.';

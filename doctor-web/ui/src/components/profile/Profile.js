@@ -210,7 +210,7 @@ const Profile = () => {
                     className="profile-form"
                   >
                     <div className="form-group">
-                      <label htmlFor="display_name">Name</label>
+                      <label htmlFor="display_name">Full Name</label>
                       <input
                         type="text"
                         className="form-control"
@@ -223,7 +223,7 @@ const Profile = () => {
                     </div>
 
                     <div className="form-group">
-                      <label htmlFor="title">Title</label>
+                      <label htmlFor="title">Designation/Title</label>
                       <input
                         type="text"
                         className="form-control"
@@ -290,7 +290,7 @@ const Profile = () => {
                     </div>
 
                     <div className="form-group">
-                      <label htmlFor="expertiseList">Expertise</label>
+                      <label htmlFor="expertiseList">Specialty/Expertise</label>
                       <div className="tags-input-wrapper">
                         <div className="tags">
                           {Array.isArray(formFields?.expertiseList) &&

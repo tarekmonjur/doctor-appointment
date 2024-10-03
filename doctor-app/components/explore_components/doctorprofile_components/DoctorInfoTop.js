@@ -1,21 +1,37 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
+import ProfileImage from './../../../assets/images/doc1.png';
 
-const DoctorInfoTop = ({ navigation, onPressBack }) => {
+const DoctorInfoTop = ({ doctor }) => {
+  const navigation = useNavigation();
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-        <Ionicons name="arrow-back-outline" size={22} />
+      <TouchableOpacity
+        onPress={() => navigation.goBack()}
+        style={styles.backButton}
+      >
+        <View>
+          <Ionicons name="arrow-back-outline" size={25} />
+        </View>
       </TouchableOpacity>
       {/* Doctor Image */}
       <View style={styles.imageContainer}>
-        <Image
-          source={require('../../../assets/images/doc1.png')}
-          style={styles.image}
-          resizeMode="cover"
-        />
+        {doctor.photoUrl ? (
+          <Image
+            style={styles.image}
+            src={doctor?.photoUrl}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            style={styles.image}
+            source={ProfileImage}
+            resizeMode="cover"
+          />
+        )}
       </View>
       {/* Icons Section */}
       <View style={styles.iconsContainer}>

@@ -2,24 +2,34 @@ import React, { useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import Navigation from './navigation/Navigation';
 import AuthNavigator from './navigation/AuthNavigator';
-import { isAuthenticatedSelector, isAccessTokenExpiredSelector, logout, refreshAuth } from './store';
+import { auth } from './utils/firebaseConfig';
+import {
+  isAuthenticatedSelector,
+  isAccessTokenExpiredSelector,
+  logout,
+  refreshAuth,
+} from './store/slices';
 import SplashScreen from './screens/SplashScreen';
 
 export default function Layout() {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
-  // console.log({user: JSON.stringify(user), isAuthenticated, isAccessTokenExpired});
-  const refreshToken = useCallback(() => {
+  console.log({isAuthenticated, isAccessTokenExpired});
+  const refreshToken = useCallback((isAccessTokenExpired) => {
     auth.onAuthStateChanged(async (user) => {
+      console.log({user});
       if (user) {
-        const expirationTime = user?.stsTokenManager?.expirationTime;
-        const currentTime = new Date().getTime() + 1000 * 60 * 2;
-
-        if (currentTime >= expirationTime) {
+        if (isAccessTokenExpired) {
           const refreshUser = await user.getIdTokenResult(true);
           if (refreshUser?.token) {
-            dispatch(refreshAuth(refreshUser?.token));
+            await dispatch(
+              refreshAuth({
+                accessToken: refreshUser?.token,
+                expirationTime: refreshUser?.expirationTime,
+                stsTokenManager: user?.stsTokenManager,
+              }),
+            );
           } else {
             dispatch(logout());
           }
@@ -28,11 +38,11 @@ export default function Layout() {
         dispatch(logout());
       }
     });
-  }, []);
+  }, [isAccessTokenExpired]);
 
   useEffect(() => {
     if (isAuthenticated && isAccessTokenExpired) {
-      refreshToken();
+      refreshToken(isAccessTokenExpired);
     }
   }, [isAuthenticated, refreshToken]);
 

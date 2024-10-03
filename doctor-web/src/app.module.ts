@@ -25,6 +25,7 @@ import { UserModule } from './user/user.module';
 import { AvailabilityModule } from './availability/availability.module';
 import { BookingModule } from './booking/booking.module';
 import { ServiceModule } from './service/service.module';
+import { DoctorModule } from './doctor/doctor.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { ServiceModule } from './service/service.module';
     AvailabilityModule,
     BookingModule,
     ServiceModule,
+    DoctorModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import TopBar from '../components/home_components/TopBar/TopBar';
 import AvailableDoctors from '../components/home_components/AvailableDoctors/AvailableDoctors';
 import RenderFacts from '../components/home_components/Facts/RenderFacts';

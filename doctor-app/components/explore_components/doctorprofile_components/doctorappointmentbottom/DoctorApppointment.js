@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icon
 import FeesInformation from './FeesInformation';
 import BookAppointmentButton from './BookAppointmentButton';
 
-const DoctorAppointment = ({ navigation }) => {
+const DoctorAppointment = ({ onPressBack }) => {
   // Receive navigation prop here
   // Sample data for time slots
   const morningSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM'];
@@ -40,10 +40,7 @@ const DoctorAppointment = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.backButton}
-        >
+        <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
           <Ionicons name="arrow-back-outline" size={22} />
         </TouchableOpacity>
       </View>

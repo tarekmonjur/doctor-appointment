@@ -8,6 +8,7 @@ import {
   AvailabilitySlice,
   BookingsSlice,
   ServiceSlice,
+  DoctorsSlice,
 } from './slices';
 
 const rootPersistConfig = {
@@ -29,6 +30,7 @@ const rootReducer = combineReducers({
   [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer,
   [BookingsSlice.reducerPath]: BookingsSlice.reducer,
   [ServiceSlice.reducerPath]: ServiceSlice.reducer,
+  [DoctorsSlice.reducerPath]: DoctorsSlice.reducer,
 });
 
 const persistedReducer = persistReducer(rootPersistConfig, rootReducer);
@@ -40,6 +42,7 @@ export const store = configureStore({
       AvailabilitySlice.middleware,
       BookingsSlice.middleware,
       ServiceSlice.middleware,
+      DoctorsSlice.middleware,
     ]),
   devTools: APP_ENV === 'development',
 });

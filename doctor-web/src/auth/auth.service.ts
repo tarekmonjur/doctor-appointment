@@ -188,7 +188,6 @@ export class AuthService {
             email: !provider ? email : userRecord.email,
             photoUrl: !provider ? '' : userRecord.photoURL,
             role: role,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
             isVerified: userRecord.emailVerified,
             bio: '',
             phone: '',
@@ -196,6 +195,9 @@ export class AuthService {
             gender: '',
             experience: 0,
             expertiseList: [],
+            availability_days: [],
+            ratings: [],
+            star_rating: 0,
             services: [],
             location: {
               address: '',
@@ -203,6 +205,7 @@ export class AuthService {
               state: '',
               country: '',
             },
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
           },
           { merge: true },
         );

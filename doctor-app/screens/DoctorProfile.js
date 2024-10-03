@@ -5,7 +5,14 @@ import DoctorInfoTop from '../components/explore_components/doctorprofile_compon
 import AppointmentButton from '../components/explore_components/doctorprofile_components/AppointmentButton';
 import DoctorApppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 
-const DoctorProfile = () => {
+import { useGetDoctorDetailsQuery } from './../store/slices';
+
+const DoctorProfile = ({ navigation, route }) => {
+  const doctor = route?.params?.doctor;
+  const { data, isLoading } = useGetDoctorDetailsQuery({
+    id: doctor?.uid,
+    params: {},
+  });
   const [showAppointment, setShowAppointment] = useState(false);
 
   const handleAppointmentPress = () => {
@@ -18,9 +25,11 @@ const DoctorProfile = () => {
 
   return (
     <View style={styles.container}>
-      <DoctorInfoTop />
+      <DoctorInfoTop doctor={{ ...doctor, ...data }} />
       {!showAppointment ? <DoctorInfoBottom /> : null}
-      <AppointmentButton onPress={handleAppointmentPress} />
+      {!showAppointment && (
+        <AppointmentButton onPress={handleAppointmentPress} />
+      )}
       {showAppointment && <DoctorApppointment onPressBack={handleBackPress} />}
     </View>
   );

@@ -124,16 +124,18 @@ const ForgotPassword = () => {
       <div className="container-fluid">
         <div className="row no-gutters">
           <div className="col-lg-6 d-none d-lg-flex login-image-container">
-          <div
+            <div
               className="login-image"
               style={{ backgroundImage: `url(${loginBackground})` }}
             ></div>
           </div>
           <div className="col-lg-6 d-flex align-items-center justify-content-center">
-            <div className="card shadow-sm" style={{width: '80%'}}>
+            <div className="card shadow-sm" style={{ width: '80%' }}>
               <div className="card-body">
                 <h3 className="card-title text-center">
-                  {step === 1 ? 'Forgot Password' : 'Please check your email address.'}
+                  {step === 1
+                    ? 'Forgot Password'
+                    : 'Please check your email address.'}
                 </h3>
                 <form onSubmit={handleSubmit}>
                   {step === 1 && (

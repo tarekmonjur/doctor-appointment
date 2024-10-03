@@ -59,6 +59,7 @@ export class AvailabilityService {
 
     const batch = fireStore.batch();
     const availabilitySlots = [];
+    const availabilityDays = [];
 
     for (const slot of payload) {
       const slotId = String(slot?.slot_id || uuidv7());
@@ -78,19 +79,26 @@ export class AvailabilityService {
         1000 /
         60;
 
+      const day = slot?.day.toLocaleLowerCase() as IDay;
       const slotDoc: IAvailabilitySlot = {
         slot_id: slotId,
         uid: doctorId,
-        day: slot?.day.toLocaleLowerCase() as IDay,
+        day,
         duration: duration,
         start_time: `${startTime?.hours}:${startTime?.minutes}`,
         end_time: `${endTime?.hours}:${endTime?.minutes}`,
       };
+      availabilityDays.push(day);
       availabilitySlots.push(slotDoc);
       batch.create(docRef, slotDoc);
     }
 
     await batch.commit();
+
+    await fireStore
+      .collection(this.firebaseService.collections.profiles)
+      .doc(doctorId)
+      .set({ availability_days: availabilityDays }, { merge: true });
 
     return availabilitySlots;
   }

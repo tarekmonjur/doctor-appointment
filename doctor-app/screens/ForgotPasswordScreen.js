@@ -83,7 +83,8 @@ const ForgotPasswordScreen = ({ navigation }) => {
       console.error('Password reset failed:', err);
       AlertNotification({
         title: err?.message || 'Email send failed',
-        textBody: err?.error?.message || 'Password reset email send failed, try again.',
+        textBody:
+          err?.error?.message || 'Password reset email send failed, try again.',
         variant: ALERT_DIALOG,
         type: ALERT_DANGER,
         button: 'Close',
@@ -118,7 +119,11 @@ const ForgotPasswordScreen = ({ navigation }) => {
           <Text style={[styles.error]}>{formData?.errors?.email}</Text>
         ) : null}
 
-        <TouchableOpacity style={styles.signinButton} disabled={formData.loading} onPress={handleSubmit}>
+        <TouchableOpacity
+          style={styles.signinButton}
+          disabled={formData.loading}
+          onPress={handleSubmit}
+        >
           {formData.loading && <ActivityIndicator size="small" color="white" />}
           <Text style={styles.signinButtonText}>Sent Reset Email</Text>
         </TouchableOpacity>

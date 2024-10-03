@@ -8,7 +8,7 @@ import Global_Styles from '../../../utils/Global_Styles';
 const TopBar = ({ navigation }) => {
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
-  console.log(user);
+
   return (
     <View style={homeStyles.welcome_container}>
       <TouchableOpacity style={homeStyles.logoContainer}>

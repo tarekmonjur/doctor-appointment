@@ -6,10 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 import apiClient from '../api/api';
 import { sendPasswordResetEmail } from 'firebase/auth';
-import {
-  GoogleSignin,
-  GoogleSigninButton,
-} from '@react-native-google-signin/google-signin';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
   signInWithEmailAndPassword,
   auth,
@@ -567,7 +564,7 @@ export const AuthSlice = createSlice({
     refreshAuth(state, action) {
       state.user = {
         ...state.user,
-        accessToken: action.payload,
+        ...action.payload,
       };
     },
     resetAuthError(state, action) {
@@ -875,9 +872,9 @@ export const isAccessTokenExpiredSelector = createSelector(
     let isExpired = false;
     const expirationTime =
       user?.expirationTime || user?.stsTokenManager?.expirationTime;
-    const currentTime = new Date().getTime() + 1000 * 60 * 3;
-    if (currentTime >= expirationTime) {
-      isExpired = false;
+    const currentTime = new Date().getTime() + 1000 * 60 * 5;
+    if (!expirationTime || currentTime >= expirationTime) {
+      return true;
     }
     return isExpired;
   },
