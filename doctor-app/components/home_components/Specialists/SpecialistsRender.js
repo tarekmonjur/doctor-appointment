@@ -16,7 +16,7 @@ import ProfileImage from './../../../assets/images/doc1.png';
 
 const SpecialistsRender = () => {
   const navigation = useNavigation();
-  const { data, isLoading } = useGetDoctorsQuery({});
+  const { data, isLoading } = useGetDoctorsQuery({ limit: 10 });
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
@@ -40,7 +40,7 @@ const SpecialistsRender = () => {
       <View style={styles.textContainer}>
         <Text style={styles.name}>{item.display_name}</Text>
         <Text style={styles.designation}>
-          {item?.title || item?.expertiseList?.join(', ')}
+          {item?.expertiseList?.join(', ') || item?.title}
         </Text>
       </View>
     </TouchableOpacity>

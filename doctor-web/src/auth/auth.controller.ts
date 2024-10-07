@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ProfileDto } from '@app/profile/dto/profile.dto';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -14,6 +15,7 @@ export class AuthController {
   @ApiResponse({
     status: 200,
     description: 'The user has been successfully registered.',
+    type: ProfileDto,
   })
   @ApiResponse({
     status: 400,

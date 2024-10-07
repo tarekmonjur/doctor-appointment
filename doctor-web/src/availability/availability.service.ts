@@ -2,6 +2,7 @@ import { FirebaseService } from '@app/firebase/firebase.service';
 import { IAvailabilitySlot, IDay } from './type';
 import { Injectable } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
+import { validateTime } from '@app/common/utils';
 
 @Injectable()
 export class AvailabilityService {
@@ -43,20 +44,6 @@ export class AvailabilityService {
     currentRef.forEach((doc) => deleteBatch.delete(doc.ref));
     await deleteBatch.commit();
 
-    const validateTime = (timeValue: string) => {
-      let [hours, minutes] = timeValue?.split(':') as any[];
-      hours = +hours;
-      minutes = +minutes;
-
-      if (hours > 24 || hours <= 0) {
-        hours = 0;
-      }
-      if (minutes > 60 || minutes < 0) {
-        minutes = 0;
-      }
-      return { hours, minutes } as Record<string, number>;
-    };
-
     const batch = fireStore.batch();
     const availabilitySlots = [];
     const availabilityDays = [];
@@ -88,7 +75,9 @@ export class AvailabilityService {
         start_time: `${startTime?.hours}:${startTime?.minutes}`,
         end_time: `${endTime?.hours}:${endTime?.minutes}`,
       };
-      availabilityDays.push(day);
+      if (!availabilityDays.includes(day)) {
+        availabilityDays.push(day);
+      }
       availabilitySlots.push(slotDoc);
       batch.create(docRef, slotDoc);
     }
@@ -98,7 +87,13 @@ export class AvailabilityService {
     await fireStore
       .collection(this.firebaseService.collections.profiles)
       .doc(doctorId)
-      .set({ availability_days: availabilityDays }, { merge: true });
+      .set(
+        {
+          availability: availabilityDays,
+          availabilitySlots: JSON.stringify(availabilitySlots),
+        },
+        { merge: true },
+      );
 
     return availabilitySlots;
   }

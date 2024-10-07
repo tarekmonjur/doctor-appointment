@@ -38,3 +38,45 @@ export function handleFirebaseError(error) {
 
   return { code, message, errorMessage };
 }
+
+export function getNextDayOfWeek(dayName, referenceDate = new Date()) {
+  const daysOfWeek = [
+    'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+  ];
+  // Find the index of the target day (e.g., Monday -> 1, Tuesday -> 2)
+  const dayIndex = daysOfWeek.indexOf(dayName);
+  if (dayIndex === -1) {
+    console.error('Invalid day name.');
+  }
+  // Get the current day index
+  const currentDayIndex = referenceDate.getDay();
+  // Calculate the number of days to add to get the next occurrence of the target day
+  let daysUntilNextDay = (dayIndex + 7 - currentDayIndex) % 7;
+  daysUntilNextDay = daysUntilNextDay >= 0 ? daysUntilNextDay : 7;
+  // Create a new Date object representing the next occurrence of the target day
+  const nextDate = new Date(referenceDate);
+  nextDate.setDate(referenceDate.getDate() + daysUntilNextDay);
+  return {
+    month: nextDate.getMonth() + 1,
+    month_name: nextDate.toLocaleString('en-US', { month: 'long' }),
+    date: nextDate.getDate(),
+    day: nextDate.toLocaleString('en-US', { weekday: 'short' }),
+    day_name: nextDate.toLocaleString('en-US', { weekday: 'long' }),
+  };
+}
+
+export const formatTime = (time) => {
+  if (!time) {
+    return '00:00';
+  }
+  let [hours, minutes] = time?.split(':');
+  const ampm = hours < 12 ? 'AM' : 'PM';
+  hours = hours % 12 || 12;
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+};

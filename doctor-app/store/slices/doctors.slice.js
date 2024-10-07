@@ -36,7 +36,8 @@ export const DoctorsSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          // return currentArg !== previousArg;
+          return true;
         },
         providesTags: ['Doctors'],
       }),
@@ -66,7 +67,8 @@ export const DoctorsSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          // return currentArg !== previousArg;
+          return true;
         },
         providesTags: ['DoctorDetails'],
       }),

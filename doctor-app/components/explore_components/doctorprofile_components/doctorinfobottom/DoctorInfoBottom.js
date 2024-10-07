@@ -1,25 +1,45 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import React from 'react';
 import Reviews from './Reviews';
 
-const DoctorInfoBottom = () => {
+const DoctorInfoBottom = ({ doctor, isLoading }) => {
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
-        <Text style={styles.doctorName}>Dr. John Doe</Text>
-        <Text style={styles.designation}>Cardiologist - City Hospital</Text>
+        <Text style={styles.doctorName}>{doctor?.display_name}</Text>
+        {doctor?.title && (
+          <Text style={styles.designation}>{doctor?.title}</Text>
+        )}
+        {doctor?.expertiseList && (
+          <Text style={styles.designation}>
+            {doctor?.expertiseList?.join(', ')}
+          </Text>
+        )}
+        {(doctor?.location?.address || doctor?.location?.city) && (
+          <Text style={styles.designation}>
+            {doctor?.location?.address}, {doctor?.location?.city}
+          </Text>
+        )}
       </View>
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.aboutContainer}>
           <Text style={styles.aboutTitle}>About Doctor</Text>
-          <Text style={styles.aboutText}>
-            Dr. John Doe is a renowned cardiologist with over 20 years of
-            experience in treating various heart conditions. He is known for his
-            compassionate care and expertise in the field.
-          </Text>
+          <Text style={styles.aboutText}>{doctor?.bio}</Text>
         </View>
 
-        <Reviews />
+        {!isLoading ? (
+          <Reviews bookings={doctor?.bookings} />
+        ) : (
+          <View style={{ justifyContent: 'center' }}>
+            <ActivityIndicator size="small" color="black" />
+          </View>
+        )}
       </ScrollView>
     </View>
   );

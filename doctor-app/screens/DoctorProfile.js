@@ -26,11 +26,24 @@ const DoctorProfile = ({ navigation, route }) => {
   return (
     <View style={styles.container}>
       <DoctorInfoTop doctor={{ ...doctor, ...data }} />
-      {!showAppointment ? <DoctorInfoBottom /> : null}
+      {!showAppointment ? (
+        <DoctorInfoBottom
+          doctor={{ ...doctor, ...data }}
+          isLoading={isLoading}
+          navigation={navigation}
+        />
+      ) : null}
       {!showAppointment && (
         <AppointmentButton onPress={handleAppointmentPress} />
       )}
-      {showAppointment && <DoctorApppointment onPressBack={handleBackPress} />}
+      {showAppointment && (
+        <DoctorApppointment
+          doctor={{ ...doctor, ...data }}
+          isLoading={isLoading}
+          onPressBack={handleBackPress}
+          navigation={navigation}
+        />
+      )}
     </View>
   );
 };

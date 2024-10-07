@@ -1,9 +1,12 @@
 import { FirebaseService } from '@app/firebase/firebase.service';
-import { IAvailabilitySlot, IDay } from './type';
-import { Injectable } from '@nestjs/common';
-import { v7 as uuidv7 } from 'uuid';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+// import { v7 as uuidv7 } from 'uuid';
 import { IRole } from '@app/common/types/type';
 import { DoctorFilterDto } from './dto/filters.dto';
+import { DoctorDto } from './dto/doctor.dto';
+import { ServiceDto } from '@app/booking/dto/booking.dto';
+import { AvailabilitySlot } from '@app/availability/dto/availability.dto';
+import { IDay } from './type';
 
 @Injectable()
 export class DoctorService {
@@ -12,21 +15,8 @@ export class DoctorService {
   async getDoctors(filters?: DoctorFilterDto) {
     const fireStore = this.firebaseService.getFireStore();
 
-    // const availabilityData = {};
-    // const availabilitySnapshot = await fireStore
-    //   .collection(this.firebaseService.collections.availability_slots)
-    //   .get();
-    // availabilitySnapshot.docs.forEach((doc) => {
-    //   const data = doc?.data();
-    //   if (availabilityData[data?.uid]) {
-    //     availabilityData[data?.uid].push(data);
-    //   } else {
-    //     availabilityData[data?.uid] = [data];
-    //   }
-    // });
-
     // get services
-    const serviceData = {};
+    const serviceData = {} as any;
     const serviceIds = [];
     const services = await fireStore
       .collection(this.firebaseService.collections.services)
@@ -53,8 +43,14 @@ export class DoctorService {
     }
 
     const doctorSnapshot = await doctorRef.get();
-    return doctorSnapshot.docs.map((doc: any) => {
-      const data = doc.data();
+    const doctorResults = [];
+    doctorSnapshot.docs.forEach((doc: any) => {
+      const data = doc.data() as DoctorDto;
+
+      // filter by availability
+      if (filters?.availability && !data?.availability?.length) {
+        return;
+      }
 
       // filter by name
       if (
@@ -78,28 +74,149 @@ export class DoctorService {
         }
       }
 
-      if (!data?.availability_days) {
-        data.availability_days = [];
+      // get availability
+      if (!data?.availability) {
+        data.availability = [];
+      }
+      if (data?.availabilitySlots) {
+        try {
+          data.availabilitySlots = JSON.parse(
+            data.availabilitySlots as unknown as string,
+          );
+        } catch (error) {
+          data.availabilitySlots = [];
+        }
       }
 
       // get ratings
-      data.star_rating = Math.floor(Math.random() * 4);
-      if (data?.ratings && Object.keys(data?.ratings).length) {
-        const ratings = (Object.values(data?.ratings) ?? []).reduce(
-          (p, c) => +p + +c,
-          0,
-        );
-        data.star_rating = Math.ceil(ratings as number);
+      if (
+        !data.star_rating &&
+        Array.isArray(data?.ratings) &&
+        data?.ratings?.length
+      ) {
+        const total_ratings = (data?.ratings).reduce((p, c) => +p + +c, 0);
+        data.star_rating = +parseFloat(
+          String(total_ratings / data?.ratings?.length),
+        ).toFixed(2);
+        data.star_rating = data.star_rating > 5 ? 5 : data.star_rating;
+      } else {
+        data.star_rating = Math.floor(Math.random() * 4);
+        data.ratings = [data.star_rating];
       }
 
       // get doctor services
       if (Array.isArray(data?.services) && data?.services.length) {
-        data.services = data?.services.map(
+        data.providingServices = data?.services.map(
           (serviceId) => serviceData[serviceId] ?? undefined,
         );
       }
 
+      doctorResults.push(data);
+    });
+
+    if (filters?.limit) {
+      // generate random data by shuffle
+      let randomLimit =
+        doctorResults.length < +filters?.limit
+          ? +doctorResults.length
+          : +filters?.limit;
+      const doctorData = [];
+      const checked = [];
+
+      while (randomLimit > 0) {
+        const randomIndex = Math.round(Math.random() * doctorResults.length);
+        if (!checked.includes(randomIndex) && doctorResults[randomIndex]) {
+          doctorData.push(doctorResults[randomIndex]);
+          checked.push(randomIndex);
+          --randomLimit;
+        }
+      }
+      return doctorData;
+    }
+
+    return doctorResults;
+  }
+
+  async getDoctorDetails(doctorId: string) {
+    const fireStore = this.firebaseService.getFireStore();
+
+    // get doctors
+    const doctorData = (
+      await fireStore
+        .collection(this.firebaseService.collections.profiles)
+        .doc(doctorId)
+        .get()
+    ).data() as DoctorDto;
+    if (doctorData?.role !== IRole.DOCTOR) {
+      throw new HttpException('invalid doctor', HttpStatus.BAD_REQUEST);
+    }
+
+    // get services data
+    if (doctorData?.services?.length) {
+      const servicesRef = await fireStore
+        .collection(this.firebaseService.collections.services)
+        .where('service_id', 'in', doctorData.services)
+        .get();
+      doctorData.providingServices = servicesRef?.docs?.map(
+        (doc: any) => doc?.data() as ServiceDto,
+      );
+    } else {
+      doctorData.providingServices = [];
+    }
+
+    // get availability data
+    const availabilityDays = {};
+    const availabilitySnapshot = await fireStore
+      .collection(this.firebaseService.collections.availability_slots)
+      .where('uid', '==', doctorId)
+      .get();
+    doctorData.availabilitySlots = availabilitySnapshot.docs.map((doc) => {
+      const data = doc?.data() as AvailabilitySlot;
+      availabilityDays[data?.day] = data?.day;
       return data;
     });
+    if (!doctorData?.availability) {
+      doctorData.availability = Object.keys(availabilityDays) as IDay[];
+    }
+
+    // get ratings
+    if (
+      !doctorData.star_rating &&
+      Array.isArray(doctorData?.ratings) &&
+      doctorData?.ratings?.length
+    ) {
+      const ratings = (doctorData?.ratings).reduce((p, c) => +p + +c, 0);
+      doctorData.star_rating = +parseFloat(
+        String(ratings / doctorData?.ratings?.length),
+      ).toFixed(2);
+      doctorData.star_rating =
+        doctorData.star_rating > 5 ? 5 : doctorData.star_rating;
+    } else {
+      doctorData.star_rating = Math.floor(Math.random() * 4);
+      doctorData.ratings = [doctorData.star_rating];
+    }
+
+    // get bookings
+    const bookingsSnapshot = await fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .where('doctor_id', '==', doctorId)
+      .where('status', '==', 'completed')
+      .get();
+    const bookings = [];
+    for (const bookingDoc of bookingsSnapshot.docs) {
+      const booking = bookingDoc?.data();
+      const bookingRefs = [];
+      bookingRefs.push(booking?.customer ? booking.customer.get() : null);
+      bookingRefs.push(booking?.service ? booking.service.get() : null);
+      bookingRefs.push(booking?.slot ? booking.slot.get() : null);
+      const refs = await Promise.all(bookingRefs);
+      booking.customer = refs[0]?.exists ? refs[0]?.data() : {};
+      booking.service = refs[1]?.exists ? refs[1]?.data() : {};
+      booking.slot = refs[2]?.exists ? refs[2]?.data() : {};
+      bookings.push(booking);
+    }
+    doctorData.bookings = bookings;
+
+    return doctorData;
   }
 }

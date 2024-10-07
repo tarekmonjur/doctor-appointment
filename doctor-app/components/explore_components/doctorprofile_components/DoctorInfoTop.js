@@ -1,18 +1,24 @@
 import React from 'react';
+import { useDispatch } from 'react-redux';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
 import ProfileImage from './../../../assets/images/doc1.png';
+import { setBooking } from './../../../store/slices';
 
 const DoctorInfoTop = ({ doctor }) => {
   const navigation = useNavigation();
+  const dispatch = useDispatch();
+
+  const resetBookingAndBack = () => {
+    dispatch(setBooking({ reset: true }));
+    navigation.goBack();
+  };
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.backButton}
-      >
+      <TouchableOpacity onPress={resetBookingAndBack} style={styles.backButton}>
         <View>
           <Ionicons name="arrow-back-outline" size={25} />
         </View>
@@ -46,14 +52,14 @@ const DoctorInfoTop = ({ doctor }) => {
           <TouchableOpacity style={styles.iconItem2}>
             <Ionicons name="calendar" size={30} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.captionText}>10 +</Text>
+          <Text style={styles.captionText}>{doctor?.experience || 0} +</Text>
           <Text style={styles.captionText1}>Experience</Text>
         </View>
         <View style={styles.iconWrapper}>
           <TouchableOpacity style={styles.iconItem3}>
             <Ionicons name="star" size={30} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.captionText}>4.9</Text>
+          <Text style={styles.captionText}>{doctor?.star_rating}</Text>
           <Text style={styles.captionText1}>Rating</Text>
         </View>
       </View>

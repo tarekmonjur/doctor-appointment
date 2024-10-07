@@ -15,7 +15,10 @@ import { useGetDoctorsQuery } from './../../../store/slices';
 
 const AvailableDoctors = () => {
   const navigation = useNavigation();
-  const { data, isLoading } = useGetDoctorsQuery({ limit: 5 });
+  const { data, isLoading } = useGetDoctorsQuery({
+    limit: 10,
+    availability: true,
+  });
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
@@ -27,15 +30,14 @@ const AvailableDoctors = () => {
       <View style={styles.topContainer}>
         <Text
           style={styles.specialty}
-        >{`Looking For Your ${item?.expertiseList?.join(', ')}`}</Text>
-        <Text style={styles.specialty}>Specialist Doctors</Text>
+        >{`Looking For Your ${item?.expertiseList?.join(', ')} Doctors`}</Text>
       </View>
       <View style={styles.bottomContainer}>
         <View style={styles.bottomLeftContainer}>
           <Text style={styles.name}>{item?.display_name}</Text>
           <Text
             style={styles.details}
-          >{`${item?.availability_days?.join(', ')}`}</Text>
+          >{`${item?.availability?.join(', ')}`}</Text>
           <Text
             style={styles.details}
           >{`Star Rating: ${item?.star_rating}`}</Text>

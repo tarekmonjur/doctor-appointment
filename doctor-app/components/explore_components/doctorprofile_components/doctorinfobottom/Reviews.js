@@ -2,68 +2,33 @@ import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 
-const Reviews = () => {
-  const reviews = [
-    {
-      id: 1,
-      name: 'Patient A',
-      review: 'Great doctor, very attentive and knowledgeable.',
-      rating: 5,
-      time: '2 hrs ago',
-    },
-    {
-      id: 2,
-      name: 'Patient B',
-      review: 'Had a wonderful experience. Highly recommended!',
-      rating: 4,
-      time: '1 day ago',
-    },
-    {
-      id: 3,
-      name: 'Patient C',
-      review: 'Very professional and caring.',
-      rating: 5,
-      time: '3 days ago',
-    },
-    {
-      id: 4,
-      name: 'Patient C',
-      review: 'Very professional and caring.',
-      rating: 5,
-      time: '3 days ago',
-    },
-    {
-      id: 5,
-      name: 'Patient C',
-      review: 'Very professional and caring.',
-      rating: 5,
-      time: '3 days ago',
-    },
-
-    {
-      id: 6,
-      name: 'Patient C',
-      review: 'Very professional and caring.',
-      rating: 5,
-      time: '3 days ago',
-    },
-  ];
+const Reviews = ({ bookings }) => {
+  console.log(bookings);
   return (
     <View style={styles.reviewsContainer}>
       <Text style={styles.reviewsTitle}>Recent Reviews</Text>
 
-      {reviews.map((review) => (
-        <View key={review.id} style={styles.reviewItem}>
+      {(bookings || []).map((booking, index) => (
+        <View key={'review' + index} style={styles.reviewItem}>
           <View style={styles.reviewHeader}>
-            <Text style={styles.reviewName}>{review.name}</Text>
+            <Text style={styles.reviewName}>
+              {booking?.customer?.display_name}
+            </Text>
             <View style={styles.ratingContainer}>
-              {Array.from({ length: review.rating }).map((_, index) => (
-                <Ionicons key={index} name="star" size={14} color="#ffd700" />
-              ))}
+              {Array.from({ length: booking?.review?.rating }).map(
+                (_, index) => (
+                  <Ionicons
+                    key={'star' + index}
+                    name="star"
+                    size={14}
+                    color="#ffd700"
+                  />
+                ),
+              )}
             </View>
-            <Text style={styles.reviewTime}>{review.time}</Text>
+            <Text style={styles.reviewTime}>{booking?.review?.datetime}</Text>
           </View>
-          <Text style={styles.reviewText}>{review.review}</Text>
+          <Text style={styles.reviewText}>{booking?.review?.comment}</Text>
         </View>
       ))}
     </View>

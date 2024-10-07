@@ -516,7 +516,6 @@ export const sendPasswordResetEmailRequest = createAsyncThunk(
       return { message: 'Password reset email sent successfully' };
     } catch (error) {
       const errorMessages = handleFirebaseError(error);
-      console.log(error, errorMessages);
       if (errorMessages?.message) {
         return rejectWithValue({
           error: {
@@ -550,6 +549,7 @@ const initialState = {
   error: null,
   isVerifyNeeded: false,
   isAuthenticated: false,
+  booking: {},
 };
 
 // region Crate Slice
@@ -570,6 +570,17 @@ export const AuthSlice = createSlice({
     resetAuthError(state, action) {
       state.loading = false;
       state.error = null;
+    },
+    setBooking(state, action) {
+      console.log(action);
+      if (action?.payload?.reset) {
+        state.booking = {};
+      } else {
+        state.booking = {
+          ...state.booking,
+          ...action?.payload,
+        };
+      }
     },
   },
   extraReducers: (builder) => {
@@ -748,6 +759,8 @@ export const AuthSlice = createSlice({
               },
               message: errorMessages?.message,
             };
+          } else {
+            state.error = serverErrorObj;
           }
         }
       })
@@ -879,8 +892,13 @@ export const isAccessTokenExpiredSelector = createSelector(
     return isExpired;
   },
 );
+export const bookingSelector = createSelector(
+  authState,
+  (auth) => auth.booking,
+);
 
-export const { logout, refreshAuth, resetAuthError } = AuthSlice.actions;
+export const { logout, refreshAuth, resetAuthError, setBooking } =
+  AuthSlice.actions;
 
 // Export actions and reducer
 export default AuthSlice.reducer;

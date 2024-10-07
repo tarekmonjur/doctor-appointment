@@ -21,7 +21,13 @@ const rootPersistConfig = {
 const authPersistConfig = {
   key: 'auth',
   storage: AsyncStorage,
-  blacklist: ['error', 'loading', 'isVerifyNeeded', 'providerLoading'],
+  blacklist: [
+    'error',
+    'loading',
+    'isVerifyNeeded',
+    'providerLoading',
+    'booking',
+  ],
   whitelist: ['user', 'isAuthenticated'],
 };
 

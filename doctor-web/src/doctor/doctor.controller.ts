@@ -3,16 +3,14 @@ import {
   Get,
   Req,
   UseGuards,
-  Post,
   HttpException,
   HttpStatus,
-  Body,
   Query,
+  Param,
 } from '@nestjs/common';
 import { DoctorService } from './doctor.service';
 import {
   ApiBearerAuth,
-  ApiBody,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -21,6 +19,7 @@ import { RolesGuard } from '@app/auth/guard/roles.guard';
 import { Roles } from '@app/auth/decorators/roles.decorator';
 import { IRole } from '@app/common/types/type';
 import { DoctorFilterDto } from './dto/filters.dto';
+import { DoctorDto } from './dto/doctor.dto';
 
 @Controller('doctors')
 @ApiBearerAuth()
@@ -35,43 +34,36 @@ export class DoctorController {
   @ApiResponse({
     status: 200,
     description: 'doctors response.',
+    type: [DoctorDto],
   })
   @ApiResponse({
     status: 400,
-    description: 'doctor availability slots response.',
+    description: 'doctors response.',
   })
   async getDoctors(@Req() req: any, @Query() query: DoctorFilterDto) {
     const filters = { ...query } as any;
     return await this.doctorService.getDoctors(filters);
   }
 
-  // @Post('/slots')
-  // @Roles(IRole.DOCTOR)
-  // @ApiOperation({ summary: 'Save doctor availability slots' })
-  // @ApiBody({
-  //   type: [AvailabilitySlot],
-  // })
-  // @ApiResponse({
-  //   status: 200,
-  //   description: 'doctor availability slots response.',
-  //   type: [AvailabilitySlot],
-  // })
-  // @ApiResponse({
-  //   status: 400,
-  //   description: 'doctor availability slots response.',
-  // })
-  // async saveAvailabilitySlots(
-  //   @Req() req: any,
-  //   @Body() body: AvailabilitySlot[],
-  // ) {
-  //   const userId = req.user.uid;
-  //   const payload = body;
-  //   if (!Array.isArray(payload)) {
-  //     throw new HttpException('Invalid payload', HttpStatus.BAD_REQUEST);
-  //   }
-  //   return await this.availabilityService.saveAvailabilitySlots(
-  //     userId,
-  //     payload,
-  //   );
-  // }
+  @Get('/:doctor_id')
+  @Roles(IRole.CUSTOMER, IRole.ADMIN)
+  @ApiOperation({ summary: 'Get doctor details' })
+  @ApiResponse({
+    status: 200,
+    description: 'doctor details response.',
+    type: () => DoctorDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'doctor details response.',
+  })
+  async getDoctorDetails(
+    @Req() req: any,
+    @Param('doctor_id') doctorId: string,
+  ) {
+    if (!doctorId) {
+      throw new HttpException('Doctor id is required', HttpStatus.BAD_REQUEST);
+    }
+    return await this.doctorService.getDoctorDetails(doctorId);
+  }
 }

@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDecimal, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsBoolean, IsDecimal, IsOptional, IsString } from 'class-validator';
 
 export class DoctorFilterDto {
   @ApiPropertyOptional({
@@ -25,6 +26,15 @@ export class DoctorFilterDto {
   @IsString()
   @IsOptional()
   expertise?: string;
+
+  @ApiPropertyOptional({
+    description: 'The availability of the doctor',
+    example: 10,
+  })
+  @IsBoolean()
+  @Transform(({ value }) => ['true', 'false'].includes(value))
+  @IsOptional()
+  availability?: boolean;
 
   @ApiPropertyOptional({
     description: 'The limit of the doctor',

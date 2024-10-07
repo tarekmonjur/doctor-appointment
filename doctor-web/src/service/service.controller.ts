@@ -29,6 +29,7 @@ export class ServiceController {
   @ApiResponse({
     status: 200,
     description: 'Services fetched successfully.',
+    type: [ServiceDto],
   })
   @ApiResponse({
     status: 400,
@@ -43,6 +44,7 @@ export class ServiceController {
   @ApiResponse({
     status: 200,
     description: 'Service created successfully.',
+    type: ServiceDto,
   })
   @ApiResponse({
     status: 400,
