@@ -1,4 +1,3 @@
-// SpecialistsRender.js
 import React from 'react';
 import {
   View,
@@ -7,14 +6,17 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import Global_Styles from '../../../utils/Global_Styles';
-import { DoctorsData } from '../../../utils/data/DoctorsData';
+import { useGetDoctorsQuery } from './../../../store/slices';
 
 import { useNavigation } from '@react-navigation/native';
+import ProfileImage from './../../../assets/images/doc1.png';
 
-const SpecialistsRender = ({ data }) => {
+const SpecialistsRender = () => {
   const navigation = useNavigation();
+  const { data, isLoading } = useGetDoctorsQuery({ limit: 10 });
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
@@ -23,22 +25,42 @@ const SpecialistsRender = ({ data }) => {
       onPress={() => navigation.navigate('DoctorProfile', { doctor: item })}
     >
       <View style={styles.imageContainer}>
-        <Image source={item.image} />
+        {item.photoUrl ? (
+          <Image
+            style={{ width: '100%', height: '100%' }}
+            src={item?.photoUrl}
+          />
+        ) : (
+          <Image
+            style={{ width: '100%', height: '100%' }}
+            source={ProfileImage}
+          />
+        )}
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.designation}>{item.designation}</Text>
+        <Text style={styles.name}>{item.display_name}</Text>
+        <Text style={styles.designation}>
+          {item?.expertiseList?.join(', ') || item?.title}
+        </Text>
       </View>
     </TouchableOpacity>
   );
+
+  if (isLoading) {
+    return (
+      <View style={{ justifyContent: 'center' }}>
+        <ActivityIndicator size="small" color="black" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Specialists</Text>
       <FlatList
-        data={DoctorsData}
+        data={data ?? []}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item?.uid}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}

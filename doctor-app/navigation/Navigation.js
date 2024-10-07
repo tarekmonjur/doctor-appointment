@@ -1,4 +1,6 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
@@ -8,6 +10,10 @@ import ProfileScreen from '../screens/ProfileScreen';
 import ExploreScreen from '../screens/ExploreScreen';
 import DoctorProfile from '../screens/DoctorProfile';
 import NotificationsScreen from '../screens/NotificationsScreen';
+import ChatScreen from '../screens/ChatScreen';
+import Payment from '../screens/PaymentScreen';
+import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
+import MyProfile from '../screens/MyProfile';
 
 import Stethoscope_Selected from '../assets/icons/Stethoscope_Selected';
 import Stethoscope_Icon from '../assets/icons/Stethoscope_Icon';
@@ -89,7 +95,7 @@ const TabNavigator = () => {
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{ headerShown: false }}
+        options={{ headerShown: false, tabBarHideOnKeyboard: true }}
       />
     </Tab.Navigator>
   );
@@ -97,11 +103,23 @@ const TabNavigator = () => {
 
 const Navigation = () => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Main" component={TabNavigator} />
-      <Stack.Screen name="DoctorProfile" component={DoctorProfile} />
-    </Stack.Navigator>
+    <NavigationContainer style={Styles.container}>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Main" component={TabNavigator} />
+        <Stack.Screen name="DoctorProfile" component={DoctorProfile} />
+        <Stack.Screen name="ChatScreen" component={ChatScreen} />
+        <Stack.Screen name="DoctorAppointment" component={DoctorAppointment} />
+        <Stack.Screen name="Payment" component={Payment} />
+        <Stack.Screen name="MyProfile" component={MyProfile} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 };
+
+const Styles = StyleSheet.create({
+  container: {
+    backgroundColor: '#F9F9F9',
+  },
+});
 
 export default Navigation;

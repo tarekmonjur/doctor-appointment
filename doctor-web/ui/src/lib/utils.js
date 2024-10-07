@@ -3,8 +3,8 @@ export const formatTime = (time) => {
     return '00:00';
   }
   let [hours, minutes] = time?.split(':');
-  hours = hours % 12 || 12;
   const ampm = hours < 12 ? 'AM' : 'PM';
+  hours = hours % 12 || 12;
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
 };
 

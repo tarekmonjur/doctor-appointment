@@ -1,15 +1,14 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import TopBar from '../components/home_components/TopBar/TopBar';
 import AvailableDoctors from '../components/home_components/AvailableDoctors/AvailableDoctors';
 import RenderFacts from '../components/home_components/Facts/RenderFacts';
 import SpecialistsRender from '../components/home_components/Specialists/SpecialistsRender';
 
-const HomeScreen = () => {
+const HomeScreen = ({ navigation }) => {
   return (
     <ScrollView contentContainerStyle={homeStyles.container}>
-      <TopBar />
-      {/* <Search /> */}
+      <TopBar navigation={navigation} />
       <RenderFacts />
       <SpecialistsRender />
       <AvailableDoctors />

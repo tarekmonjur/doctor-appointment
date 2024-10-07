@@ -2,6 +2,7 @@ import { FirebaseService } from '@app/firebase/firebase.service';
 import { IAvailabilitySlot, IDay } from './type';
 import { Injectable } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
+import { validateTime } from '@app/common/utils';
 
 @Injectable()
 export class AvailabilityService {
@@ -43,22 +44,9 @@ export class AvailabilityService {
     currentRef.forEach((doc) => deleteBatch.delete(doc.ref));
     await deleteBatch.commit();
 
-    const validateTime = (timeValue: string) => {
-      let [hours, minutes] = timeValue?.split(':') as any[];
-      hours = +hours;
-      minutes = +minutes;
-
-      if (hours > 24 || hours <= 0) {
-        hours = 0;
-      }
-      if (minutes > 60 || minutes < 0) {
-        minutes = 0;
-      }
-      return { hours, minutes } as Record<string, number>;
-    };
-
     const batch = fireStore.batch();
     const availabilitySlots = [];
+    const availabilityDays = [];
 
     for (const slot of payload) {
       const slotId = String(slot?.slot_id || uuidv7());
@@ -78,19 +66,34 @@ export class AvailabilityService {
         1000 /
         60;
 
+      const day = slot?.day.toLocaleLowerCase() as IDay;
       const slotDoc: IAvailabilitySlot = {
         slot_id: slotId,
         uid: doctorId,
-        day: slot?.day.toLocaleLowerCase() as IDay,
+        day,
         duration: duration,
         start_time: `${startTime?.hours}:${startTime?.minutes}`,
         end_time: `${endTime?.hours}:${endTime?.minutes}`,
       };
+      if (!availabilityDays.includes(day)) {
+        availabilityDays.push(day);
+      }
       availabilitySlots.push(slotDoc);
       batch.create(docRef, slotDoc);
     }
 
     await batch.commit();
+
+    await fireStore
+      .collection(this.firebaseService.collections.profiles)
+      .doc(doctorId)
+      .set(
+        {
+          availability: availabilityDays,
+          availabilitySlots: JSON.stringify(availabilitySlots),
+        },
+        { merge: true },
+      );
 
     return availabilitySlots;
   }

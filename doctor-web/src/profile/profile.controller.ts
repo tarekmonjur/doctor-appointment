@@ -34,6 +34,7 @@ export class ProfileController {
   @ApiResponse({
     status: 200,
     description: 'Profile fetched successfully.',
+    type: ProfileDto,
   })
   @ApiResponse({
     status: 400,
@@ -76,6 +77,7 @@ export class ProfileController {
   @ApiResponse({
     status: 200,
     description: 'Profile updated successfully.',
+    type: ProfileDto,
   })
   @ApiResponse({
     status: 400,

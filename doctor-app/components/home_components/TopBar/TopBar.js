@@ -1,29 +1,41 @@
 import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { authLogout, userSelector } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
 
-const TopBar = () => {
+const TopBar = ({ navigation }) => {
+  const dispatch = useDispatch();
+  const user = useSelector(userSelector);
+
   return (
     <View style={homeStyles.welcome_container}>
       <TouchableOpacity style={homeStyles.logoContainer}>
-        {/* Your profile_pic */}
         <View style={homeStyles.logo}>
-          <Image
-            source={require('../../../assets/images/ck.jpg')}
-            style={homeStyles.profileImage}
-          />
+          {user?.photoUrl ? (
+            <Image source={user?.photoUrl} style={homeStyles.profileImage} />
+          ) : (
+            <Ionicons name="person-circle-outline" size={55} />
+          )}
         </View>
       </TouchableOpacity>
-      {/* Welcome text */}
-      <TouchableOpacity style={homeStyles.textContainer}>
-        <Text style={homeStyles.welcome_container_Text1}>Hey, Rakul ck</Text>
-        <Text style={homeStyles.welcome_container_Text2}>
-          Let's Start......!
-        </Text>
-      </TouchableOpacity>
-      {/* Notification icon */}
-      <TouchableOpacity style={homeStyles.notificationIconContainer}>
+
+      <View style={homeStyles.textContainer}>
+        <TouchableOpacity>
+          <Text style={homeStyles.welcome_container_Text1}>
+            Hey, {user?.displayName}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => dispatch(authLogout())}>
+          <Text style={homeStyles.welcome_container_Text2}>Sign Out!</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity
+        style={homeStyles.notificationIconContainer}
+        onPress={() => navigation.navigate('ChatScreen')}
+      >
         <Ionicons name="chatbubbles-outline" size={30} />
       </TouchableOpacity>
     </View>

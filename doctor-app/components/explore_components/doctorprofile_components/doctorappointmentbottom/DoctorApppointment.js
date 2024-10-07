@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,32 +6,146 @@ import {
   TouchableOpacity,
   FlatList,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icons
 import FeesInformation from './FeesInformation';
 import BookAppointmentButton from './BookAppointmentButton';
-const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
-  // Sample data for time slots
-  const morningSlots = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM'];
+import { getNextDayOfWeek, formatTime } from './../../../../utils/helpers';
+import { bookingSelector, setBooking } from './../../../../store/slices';
 
-  const afternoonSlots = ['01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM'];
+function generateDateSlot(slotDays, slots) {
+  if (!slotDays?.length || !slots?.length) {
+    return { months: [], dateSlots: {} };
+  }
 
-  const eveningSlots = ['05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM'];
+  const availableSlots = {};
+  const slotDates = [];
+  const months = {};
+  let nextDay = 0;
+  let dayIndex = 0;
+  let dayRepeat = 0;
+  let startDate = new Date();
+  while (nextDay < 7) {
+    if (!slotDays[dayIndex]) {
+      dayIndex = 0;
+      dayRepeat++;
+      const today = new Date();
+      startDate = new Date(today.setDate(today.getDate() + dayRepeat * 7));
+    }
+    const dayName = slotDays[dayIndex]?.toLowerCase();
+    const nextDateInfo = getNextDayOfWeek(dayName, startDate);
+    const daySlots = slots.filter((item) => item?.day === dayName);
+    availableSlots[nextDateInfo?.day] = {
+      ...nextDateInfo,
+      slots: daySlots,
+    };
+    slotDates.push(nextDateInfo);
+    months[nextDateInfo?.month_name] = nextDateInfo?.month_name;
+    dayIndex++;
+    nextDay++;
+  }
+  return { months, availableSlots, slotDates };
+}
 
-  // Sample data for dates (assuming next 7 days)
-  const dates = [
-    { id: '1', date: ' 24', day: 'Mon' },
-    { id: '2', date: ' 25', day: 'Tue' },
-    { id: '3', date: ' 26', day: 'Wed' },
-    { id: '4', date: ' 27', day: 'Thur' },
-    { id: '5', date: ' 28', day: 'Fri' },
-    { id: '6', date: ' 29', day: 'Sat' },
-    { id: '7', date: ' 30', day: 'Sun' },
-  ];
+const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
+  const dispatch = useDispatch();
+  const booking = useSelector(bookingSelector);
+  const [slotData, setSlotData] = useState({
+    months: [],
+    availableSlots: {},
+    slotsData: [],
+    slotDates: [],
+    slotParts: [],
+  });
+
+  useEffect(() => {
+    const { availableSlots, months, slotDates } = generateDateSlot(
+      doctor?.availability,
+      doctor?.availabilitySlots,
+    );
+
+    if (availableSlots && months) {
+      setSlotData({
+        months: Object.values(months),
+        availableSlots,
+        slotsData: booking?.day
+          ? [availableSlots[booking?.day] || []]
+          : Object.values(availableSlots),
+        slotDates: slotDates,
+      });
+    }
+  }, [doctor?.availabilitySlots]);
+
+  const selectSlotDate = (slotDate) => {
+    const daySlots = slotData?.availableSlots[slotDate?.day];
+    const slotsData = {};
+    daySlots?.slots?.forEach((item) => {
+      let dayPart = '';
+      const hours = item?.start_time?.split(':')[0];
+      if (hours < 11) {
+        dayPart = 'Morning';
+      }
+      if (hours >= 11) {
+        dayPart = 'Noon';
+      }
+      if (hours >= 15) {
+        dayPart = 'Afternoon';
+      }
+      if (hours >= 18) {
+        dayPart = 'Evening';
+      }
+      if (hours >= 21) {
+        dayPart = 'Night';
+      }
+      slotsData[dayPart] = {
+        day_part: dayPart,
+      };
+      if (!slotsData[dayPart]?.slots) {
+        slotsData[dayPart]['slots'] = [];
+      }
+      slotsData[dayPart]['slots'].push(item);
+    });
+
+    setSlotData((state) => ({
+      ...state,
+      slotsData: Object.values(slotsData),
+    }));
+    dispatch(setBooking({ ...slotDate }));
+  };
+
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
+            <Ionicons name="arrow-back-outline" size={22} />
+          </TouchableOpacity>
+        </View>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={{ justifyContent: 'center' }}>
+            <ActivityIndicator size="small" color="black" />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   const renderDateItem = ({ item }) => (
-    <TouchableOpacity style={styles.dateItem}>
-      <Text style={styles.dateText}>{`${item.day}\n${item.date}`}</Text>
+    <TouchableOpacity
+      style={[
+        styles.dateItem,
+        booking?.date === item?.date ? styles.dateActive : {},
+      ]}
+      onPress={() => selectSlotDate(item)}
+    >
+      <Text
+        style={[
+          styles.dateText,
+          booking?.date === item?.date ? styles.dateActive : {},
+        ]}
+      >{`${item.day}\n${item.date}`}</Text>
     </TouchableOpacity>
   );
 
@@ -44,48 +158,42 @@ const DoctorAppointment = ({ onPressBack, onPressAppointment }) => {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.monthText}>May</Text>
+        <Text style={styles.monthText}>{slotData?.months?.join(', ')}</Text>
         <FlatList
           horizontal
-          data={dates}
-          keyExtractor={(item) => item.id}
+          data={slotData?.slotDates}
+          keyExtractor={(item) => item.month_name + item.date}
           renderItem={renderDateItem}
           contentContainerStyle={styles.dateList}
           showsHorizontalScrollIndicator={false}
         />
 
-        <Text style={styles.slotsText}>Morning Slots</Text>
-        <View style={styles.timeSlotsContainer}>
-          {morningSlots.map((slot, index) => (
-            <View key={index} style={styles.timeSlotItem}>
-              <Text style={styles.timeSlotText}>{slot}</Text>
+        {(slotData?.slotsData || []).map((slotItem, index) => {
+          return (
+            <View key={'day_part' + index}>
+              <Text style={styles.slotsText}>
+                {slotItem?.day_part || slotItem?.day_name} Slots
+              </Text>
+              <View style={styles.timeSlotsContainer}>
+                {slotItem?.slots.map((slot, index) => (
+                  <View key={'slot' + index} style={styles.timeSlotItem}>
+                    <Text style={styles.timeSlotText}>
+                      {formatTime(slot?.start_time)} -{' '}
+                      {formatTime(slot?.end_time)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </View>
-          ))}
-        </View>
+          );
+        })}
 
-        <Text style={styles.slotsText}>Afternoon Slots</Text>
-        <View style={styles.timeSlotsContainer}>
-          {afternoonSlots.map((slot, index) => (
-            <View key={index} style={styles.timeSlotItem}>
-              <Text style={styles.timeSlotText}>{slot}</Text>
-            </View>
-          ))}
-        </View>
-
-        <Text style={styles.slotsText}>Evening Slots</Text>
-        <View style={styles.timeSlotsContainer}>
-          {eveningSlots.map((slot, index) => (
-            <View key={index} style={styles.timeSlotItem}>
-              <Text style={styles.timeSlotText}>{slot}</Text>
-            </View>
-          ))}
-        </View>
         <Text style={styles.slotsText}>Fees Information</Text>
-        <FeesInformation />
+        <FeesInformation services={doctor?.providingServices} />
       </ScrollView>
       <BookAppointmentButton
         title="Book Appointment"
-        onPress={onPressAppointment}
+        onPress={() => navigation.navigate('Payment')}
       />
     </View>
   );
@@ -145,6 +253,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
+  dateActive: {
+    color: '#eee',
+    backgroundColor: '#18A0FB',
+  },
   slotsText: {
     fontSize: 18,
     fontWeight: '500',
@@ -153,12 +265,12 @@ const styles = StyleSheet.create({
   },
   timeSlotsContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginHorizontal: 20,
-    marginTop: 10,
+    justifyContent: 'flex-start',
+    marginHorizontal: 5,
+    marginTop: 5,
   },
   timeSlotItem: {
-    width: '26%',
+    width: 'auto',
     margin: 5,
     padding: 10,
     backgroundColor: '#eee',

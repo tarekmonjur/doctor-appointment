@@ -34,4 +34,12 @@ export class ServiceDto {
   @IsNumber({}, { message: 'Price amount must be a number' })
   @IsNotEmpty({ message: 'Price amount cannot be empty' })
   price_amount: number;
+
+  @ApiProperty({
+    description: 'Icon for the service',
+    example: 150.0,
+  })
+  @IsString({ message: 'Icon name must be a string' })
+  @IsNotEmpty({ message: 'Icon name cannot be empty' })
+  icon_name: string;
 }

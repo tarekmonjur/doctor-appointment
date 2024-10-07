@@ -1,18 +1,53 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import Navigation from './navigation/Navigation'; // Adjust the import path if necessary
-import { StyleSheet } from 'react-native';
+/**
+ * @format
+ */
+import { APP_ENV } from '@env';
+const __DEV__ = APP_ENV === 'development';
+import { ANDROID_WEB_CLIENT_ID, IOS_WEB_CLIENT_ID, STRIPE_PUBLISHABLE_KEY } from '@env';
+import React, { StrictMode, useEffect } from 'react';
+import { Platform, NativeModules } from 'react-native';
+globalThis.expo = {
+  ...globalThis?.expo,
+  NativeModules
+};
+import 'react-native-devsettings';
+import 'react-native-devsettings/withAsyncStorage';
+import 'react-native-gesture-handler';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+// import { StripeProvider } from '@stripe/stripe-react-native';
+import { AlertNotificationRoot } from 'react-native-alert-notification';
+import Layout from './Layout';
+import SplashScreen from './screens/SplashScreen';
+import { persistedStore, store } from './store';
 
-export default function App() {
+const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;;
+
+export default function APP () {
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: WEB_CLIENT_ID,
+      offlineAccess: true,
+    });
+  }, []);
+
   return (
-    <NavigationContainer style={Styles.container}>
-      <Navigation />
-    </NavigationContainer>
+    <>
+      <StrictMode>
+        <Provider store={store}>
+          <PersistGate loading={<SplashScreen />} persistor={persistedStore}>
+            <AlertNotificationRoot>
+              {/* <StripeProvider
+                publishableKey={SPEAKN_STRIPE_PUBLISHABLE_KEY}
+                urlScheme="doctorapp">
+                <App />
+              </StripeProvider> */}
+              <Layout />
+            </AlertNotificationRoot>
+          </PersistGate>
+        </Provider>
+      </StrictMode>
+    </>
   );
-}
-
-const Styles = StyleSheet.create({
-container:{
-  backgroundColor:"#F9F9F9"
-}
-})
+};

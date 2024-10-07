@@ -8,6 +8,7 @@ import {
   resetPassword,
 } from '../../store/slices/auth.slice';
 import { unwrapResult } from '@reduxjs/toolkit';
+import loginBackground from '../../assets/images/doc_image.jpg';
 
 const ForgotPassword = () => {
   const dispatch = useDispatch();
@@ -118,51 +119,61 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="container">
+    <div className="login-container">
       <ToastContainer />
-      <div className="row justify-content-center mt-4">
-        <div className="col-md-8.5">
-          <div className="card shadow-sm">
-            <div className="card-body">
-              <h3 className="card-title text-center">
-                {step === 1 ? 'Forgot Password' : 'Reset Password'}
-              </h3>
-              <form onSubmit={handleSubmit}>
-                {step === 1 && (
-                  <div className="form-group">
-                    <label htmlFor="email">Email</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
-                    {formValidation.errors.email && (
-                      <small className="text-danger">
-                        {formValidation.errors.email}
-                      </small>
-                    )}
-                  </div>
-                )}
-                {formValidation.errors.submit && (
-                  <div className="alert alert-danger" role="alert">
-                    {formValidation.errors.submit}
-                  </div>
-                )}
-                <button
-                  disabled={formValidation.loading}
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  {formValidation.loading
-                    ? 'Loading...'
-                    : step === 1
-                      ? 'Send Reset Email'
-                      : 'Reset Password'}
-                </button>
-              </form>
+      <div className="container-fluid">
+        <div className="row no-gutters">
+          <div className="col-lg-6 d-none d-lg-flex login-image-container">
+            <div
+              className="login-image"
+              style={{ backgroundImage: `url(${loginBackground})` }}
+            ></div>
+          </div>
+          <div className="col-lg-6 d-flex align-items-center justify-content-center">
+            <div className="card shadow-sm" style={{ width: '80%' }}>
+              <div className="card-body">
+                <h3 className="card-title text-center">
+                  {step === 1
+                    ? 'Forgot Password'
+                    : 'Please check your email address.'}
+                </h3>
+                <form onSubmit={handleSubmit}>
+                  {step === 1 && (
+                    <div className="form-group">
+                      <label htmlFor="email">Email</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        id="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                      />
+                      {formValidation.errors.email && (
+                        <small className="text-danger">
+                          {formValidation.errors.email}
+                        </small>
+                      )}
+                    </div>
+                  )}
+                  {formValidation.errors.submit && (
+                    <div className="alert alert-danger" role="alert">
+                      {formValidation.errors.submit}
+                    </div>
+                  )}
+                  <button
+                    disabled={formValidation.loading || step === 2}
+                    type="submit"
+                    className="btn btn-primary w-100"
+                  >
+                    {formValidation.loading
+                      ? 'Loading...'
+                      : step === 1
+                        ? 'Send Reset Email'
+                        : 'Reset Email Sent'}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>

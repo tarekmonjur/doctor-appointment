@@ -37,7 +37,7 @@ const Signup = () => {
 
   // REDUX ACTIONS EFFECTS WITH LOGIN USER..
   useEffect(() => {
-    if (!isAuthenticated && !loading && error) {
+    if (!isAuthenticated && !loading && error?.message) {
       ToastErrorMessage({
         title: error?.message,
         message: error?.error?.message,

@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   googleProvider,
   sendEmailVerification,
+  signOut,
 } from '../../firebaseConfig';
 import { APP_URL } from '../../types/const';
 
@@ -352,7 +353,7 @@ export const authLogout = createAsyncThunk(
             Authorization: `Bearer ${accessToken}`,
           },
         });
-
+        await signOut(auth);
         return response.data;
       }
     } catch (error) {
@@ -690,9 +691,9 @@ const AuthSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(authLogout.fulfilled, (state, action) => {
+      .addCase(authLogout.fulfilled, (state) => {
         state.loading = false;
-        state.user = action.payload;
+        state.user = null;
         state.error = null;
         // Delete the token..
         const accessToken = localStorage.getItem('accessToken');

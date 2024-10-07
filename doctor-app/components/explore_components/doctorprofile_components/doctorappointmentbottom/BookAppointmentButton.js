@@ -1,6 +1,5 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
-import Global_Styles from '../../../../utils/Global_Styles';
 
 const StickyButton = ({ onPress, title }) => {
   return (

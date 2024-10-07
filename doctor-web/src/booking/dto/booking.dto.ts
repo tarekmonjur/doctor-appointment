@@ -10,6 +10,7 @@ import {
   IsString,
   ValidateIf,
 } from 'class-validator';
+import { ProfileDto } from '@app/profile/dto/profile.dto';
 
 export class ServiceDto {
   @ApiProperty({ description: 'The ID of the service', example: 'serv123' })
@@ -57,6 +58,25 @@ export class PaymentDto {
   status: IPaymentStatus;
 }
 
+export class ReviewDto {
+  @ApiProperty({
+    description: 'The comment of the review',
+  })
+  @IsString()
+  comment: string;
+
+  @ApiProperty({ description: 'The rating of the review' })
+  @IsDecimal()
+  rating: number | string;
+
+  @ApiProperty({
+    description: 'The date time of the review',
+    enum: IPaymentStatus,
+  })
+  @IsString()
+  datetime: string;
+}
+
 export class BookingDto {
   @ApiProperty({ description: 'The ID of the booking', example: 'booking123' })
   booking_id: string;
@@ -85,14 +105,38 @@ export class BookingDto {
   })
   date: string;
 
-  @ApiProperty({ type: ServiceDto })
+  @ApiPropertyOptional({
+    type: ProfileDto,
+    description: 'The customer info of the booking',
+  })
+  customer: ProfileDto;
+
+  @ApiPropertyOptional({
+    type: ProfileDto,
+    description: 'The doctor info of the booking',
+  })
+  doctor: ProfileDto;
+
+  @ApiPropertyOptional({
+    type: ServiceDto,
+    description: 'The service of the booking',
+  })
   service: ServiceDto;
 
-  @ApiProperty({ type: AvailabilitySlot })
+  @ApiProperty({
+    type: AvailabilitySlot,
+    description: 'The slot of the booking',
+  })
   slot: AvailabilitySlot;
 
-  @ApiProperty({ type: PaymentDto })
+  @ApiPropertyOptional({
+    type: PaymentDto,
+    description: 'The payment of the booking',
+  })
   payment: PaymentDto;
+
+  @ApiPropertyOptional({ description: 'The review of the booking' })
+  review: ReviewDto;
 
   @ApiProperty({
     description: 'The creation date of the booking',

@@ -1,21 +1,39 @@
 import React from 'react';
-import { FlatList, Text, View, StyleSheet } from 'react-native';
-import Facts from './Facts';
+import {
+  FlatList,
+  Text,
+  View,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { Dimensions } from 'react-native';
+import { useGetFactsQuery } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
 
 const windowWidth = Dimensions.get('window').width;
 
 const RenderFacts = () => {
+  const { data, isLoading } = useGetFactsQuery({
+    seed: true,
+  });
+
   const renderItem = ({ item }) => (
     <View style={styles.item}>
       <Text style={styles.fact}>{item.fact}</Text>
     </View>
   );
 
+  if (isLoading) {
+    return (
+      <View style={{ justifyContent: 'center' }}>
+        <ActivityIndicator size="small" color="black" />
+      </View>
+    );
+  }
+
   return (
     <FlatList
-      data={Facts}
+      data={data}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
       horizontal

@@ -1,45 +1,29 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Global_Styles from '../../../../utils/Global_Styles';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 
-const FeesInformation = () => {
-  const data = [
-    {
-      id: 1,
-      icon: 'dollar',
-      title: 'In Person',
-      subtext: 'Meet Doctor at the Hospital',
-      amount: '$50',
-      image: require('../../../../assets/images/call.png'),
-    },
-    {
-      id: 2,
-      icon: 'credit-card',
-      title: 'Video Call',
-      subtext: 'Contact Doctor through Video call',
-      amount: '$20',
-      image: require('../../../../assets/images/VideoCall.png'),
-    },
-    {
-      id: 3,
-      icon: 'stethoscope',
-      title: 'Message',
-      subtext: 'Contact Doctor through Text',
-      amount: '$30',
-      image: require('../../../../assets/images/Text.png'),
-    },
-  ];
+const FeesInformation = ({ services }) => {
+  const renderIcon = (name = '') => {
+    if (!!Ionicons?.glyphMap[name]) {
+      return <Ionicons name={name} size={45} />;
+    }
+    if (!!MaterialIcons?.glyphMap[name]) {
+      return <MaterialIcons name={name} size={45} />;
+    }
+    return <></>;
+  };
 
   return (
     <View style={styles.container}>
-      {data.map((item) => (
-        <View key={item.id} style={styles.itemContainer}>
-          <Image source={item.image} style={styles.icon} />
+      {(services || []).map((item) => (
+        <View key={item.service_id} style={styles.itemContainer}>
+          {renderIcon(item?.icon_name)}
           <View style={styles.textContainer}>
-            <Text style={styles.title}>{item.title}</Text>
-            <Text style={styles.subtext}>{item.subtext}</Text>
+            <Text style={styles.title}>{item?.name}</Text>
+            <Text style={styles.subtext}>{item?.description}</Text>
           </View>
-          <Text style={styles.amount}>{item.amount}</Text>
+          <Text style={styles.amount}>${item?.price_amount}</Text>
         </View>
       ))}
     </View>

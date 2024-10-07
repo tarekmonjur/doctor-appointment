@@ -45,6 +45,7 @@ export class AuthService {
         displayName: providerUser.name || '',
         photoURL: providerUser.picture || '',
         emailVerified: providerUser.email_verified,
+        role: providerUser?.role || '',
       };
     }
 
@@ -187,7 +188,6 @@ export class AuthService {
             email: !provider ? email : userRecord.email,
             photoUrl: !provider ? '' : userRecord.photoURL,
             role: role,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
             isVerified: userRecord.emailVerified,
             bio: '',
             phone: '',
@@ -195,6 +195,10 @@ export class AuthService {
             gender: '',
             experience: 0,
             expertiseList: [],
+            availability: [],
+            availabilitySlots: JSON.stringify([]),
+            ratings: [],
+            star_rating: 0,
             services: [],
             location: {
               address: '',
@@ -202,6 +206,7 @@ export class AuthService {
               state: '',
               country: '',
             },
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
           },
           { merge: true },
         );
@@ -358,6 +363,27 @@ export class AuthService {
 
       // Generate a new id token..
       const idToken = await this.generateToken(userRecord.uid, role);
+
+      // verify role
+      const userProfile = (
+        await this.firebaseService
+          .getFireStore()
+          .collection(this.firebaseService.collections.profiles)
+          .doc(userRecord.uid)
+          .get()
+      ).data();
+
+      if (userProfile?.role !== role) {
+        return {
+          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'Invalid Role Credentials',
+          data: null,
+          error: {
+            code: HttpStatus.INTERNAL_SERVER_ERROR,
+            message: 'Invalid Role Credentials',
+          },
+        };
+      }
 
       return {
         message: 'User logged in successfully',
