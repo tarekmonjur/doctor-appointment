@@ -1,19 +1,14 @@
 import React from 'react';
-import { StyleSheet, Text, View, FlatList } from 'react-native';
-import Signup from './SignupScreen';
-import SocialSignup from '../components/auth_components/social_auth_components/SocialSignUp';
+import { StyleSheet, FlatList } from 'react-native';
 import Profile from '../components/profile_components/Profile';
-import Global_Styles from '../utils/Global_Styles';
-import MyProfile from './MyProfile';
-import Payment from './PaymentScreen';
 
 const profileScreenData = [{ id: '1', component: 'Profile' }];
 
-const ProfileScreen = () => {
+const ProfileScreen = ({ navigation }) => {
   const renderItem = ({ item }) => {
     switch (item.component) {
       case 'Profile':
-        return <Profile />;
+        return <Profile navigation={navigation} />;
 
       default:
         return null;

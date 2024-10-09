@@ -27,6 +27,7 @@ const authPersistConfig = {
     'isVerifyNeeded',
     'providerLoading',
     'booking',
+    'profile',
   ],
   whitelist: ['user', 'isAuthenticated'],
 };

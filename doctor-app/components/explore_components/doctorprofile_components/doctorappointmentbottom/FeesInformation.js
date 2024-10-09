@@ -1,9 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
 import Global_Styles from '../../../../utils/Global_Styles';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { bookingSelector, setBooking } from './../../../../store/slices';
 
 const FeesInformation = ({ services }) => {
+  const dispatch = useDispatch();
+  const booking = useSelector(bookingSelector);
+
   const renderIcon = (name = '') => {
     if (!!Ionicons?.glyphMap[name]) {
       return <Ionicons name={name} size={45} />;
@@ -16,16 +21,29 @@ const FeesInformation = ({ services }) => {
 
   return (
     <View style={styles.container}>
-      {(services || []).map((item) => (
-        <View key={item.service_id} style={styles.itemContainer}>
-          {renderIcon(item?.icon_name)}
-          <View style={styles.textContainer}>
-            <Text style={styles.title}>{item?.name}</Text>
-            <Text style={styles.subtext}>{item?.description}</Text>
-          </View>
-          <Text style={styles.amount}>${item?.price_amount}</Text>
-        </View>
-      ))}
+      {(services || []).map((item) => {
+        const isActive = booking?.service?.service_id === item?.service_id;
+        return (
+          <TouchableOpacity
+            key={item.service_id}
+            style={[styles.itemContainer, isActive && styles.active]}
+            onPress={() => dispatch(setBooking({ service: item }))}
+          >
+            {renderIcon(item?.icon_name)}
+            <View style={styles.textContainer}>
+              <Text style={[styles.title, isActive && styles.active]}>
+                {item?.name}
+              </Text>
+              <Text style={[styles.subtext, isActive && styles.active]}>
+                {item?.description}
+              </Text>
+            </View>
+            <Text style={[styles.amount, isActive && styles.active]}>
+              ${item?.price_amount}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 };
@@ -68,6 +86,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: Global_Styles.PrimaryColour,
+  },
+  active: {
+    color: '#eee',
+    backgroundColor: '#18A0FB',
   },
 });
 

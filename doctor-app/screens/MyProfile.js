@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,16 @@ import {
   Image,
   TouchableOpacity,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { Ionicons } from '@expo/vector-icons';
+import { authSelector, fetchUserProfile } from './../store/slices';
+import Loading from '../components/Loading';
 
-const MyProfile = () => {
-  const [name, setName] = useState('Rakul CK');
+const MyProfile = ({ navigation }) => {
+  const dispatch = useDispatch();
+  const { profile, error, loading } = useSelector(authSelector);
+
+  const [name, setName] = useState();
   const [email, setEmail] = useState('rakulck31@gmail.com');
   const [contact, setContact] = useState('1234567890');
   const [height, setHeight] = useState('175 cm');
@@ -18,11 +25,33 @@ const MyProfile = () => {
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [gender, setGender] = useState('Male');
 
+  useEffect(() => {
+    dispatch(fetchUserProfile());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!loading && error) {
+      // toast(error.message);
+    }
+
+    if (profile && !error && !loading) {
+      setName(profile?.display_name);
+      setEmail(profile?.email);
+      setContact(profile?.phone);
+      setHeight(profile?.height);
+      setWeight(profile?.weight);
+      setDob(profile?.dob);
+      setBloodGroup(profile?.blood_group);
+      setGender(profile?.gender);
+    }
+  }, [profile, error, loading]);
+
   return (
     <View style={styles.container}>
+      {loading && <Loading />}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          {/* <Image source={require('../../../assets/back.png')} style={styles.backIcon} /> */}
+          <Ionicons name="arrow-back-outline" size={22} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Profile</Text>
       </View>

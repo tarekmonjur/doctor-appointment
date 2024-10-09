@@ -14,6 +14,14 @@ import FeesInformation from './FeesInformation';
 import BookAppointmentButton from './BookAppointmentButton';
 import { getNextDayOfWeek, formatTime } from './../../../../utils/helpers';
 import { bookingSelector, setBooking } from './../../../../store/slices';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../../../AlertNotification';
 
 function generateDateSlot(slotDays, slots) {
   if (!slotDays?.length || !slots?.length) {
@@ -78,6 +86,23 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
     }
   }, [doctor?.availabilitySlots]);
 
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
+            <Ionicons name="arrow-back-outline" size={22} />
+          </TouchableOpacity>
+        </View>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={{ justifyContent: 'center' }}>
+            <ActivityIndicator size="small" color="black" />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+
   const selectSlotDate = (slotDate) => {
     const daySlots = slotData?.availableSlots[slotDate?.day];
     const slotsData = {};
@@ -112,42 +137,64 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
       ...state,
       slotsData: Object.values(slotsData),
     }));
-    dispatch(setBooking({ ...slotDate }));
+    dispatch(
+      setBooking({
+        ...slotDate,
+        day_name: slotDate?.day_name?.toLowerCase(),
+        doctor,
+      }),
+    );
   };
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-            <Ionicons name="arrow-back-outline" size={22} />
-          </TouchableOpacity>
-        </View>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={{ justifyContent: 'center' }}>
-            <ActivityIndicator size="small" color="black" />
-          </View>
-        </ScrollView>
-      </View>
-    );
-  }
+  const handleBooking = () => {
+    if (!booking?.slot?.slot_id) {
+      AlertNotification({
+        title: 'Slot is required.',
+        textBody: 'Please select a slot from day.',
+        variant: ALERT_DIALOG,
+        type: ALERT_WARNING,
+        button: 'Close',
+      });
+      return;
+    }
 
-  const renderDateItem = ({ item }) => (
-    <TouchableOpacity
-      style={[
-        styles.dateItem,
-        booking?.date === item?.date ? styles.dateActive : {},
-      ]}
-      onPress={() => selectSlotDate(item)}
-    >
-      <Text
-        style={[
-          styles.dateText,
-          booking?.date === item?.date ? styles.dateActive : {},
-        ]}
-      >{`${item.day}\n${item.date}`}</Text>
-    </TouchableOpacity>
-  );
+    if (booking?.day_name !== booking?.slot?.day) {
+      AlertNotification({
+        title: 'You selected different slot.',
+        textBody: 'Please select a slot from the same day.',
+        variant: ALERT_DIALOG,
+        type: ALERT_WARNING,
+        button: 'Close',
+      });
+      return;
+    }
+
+    if (!booking?.service?.service_id) {
+      AlertNotification({
+        title: 'Service is required.',
+        textBody: 'Please select a service.',
+        variant: ALERT_DIALOG,
+        type: ALERT_WARNING,
+        button: 'Close',
+      });
+      return;
+    }
+    navigation.navigate('Payment');
+  };
+
+  const renderDateItem = ({ item }) => {
+    const isActive = booking?.date === item?.date;
+    return (
+      <TouchableOpacity
+        style={[styles.dateItem, isActive && styles.active]}
+        onPress={() => selectSlotDate(item)}
+      >
+        <Text
+          style={[styles.dateText, isActive && styles.active]}
+        >{`${item.day}\n${item.date}`}</Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -175,26 +222,32 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
                 {slotItem?.day_part || slotItem?.day_name} Slots
               </Text>
               <View style={styles.timeSlotsContainer}>
-                {slotItem?.slots.map((slot, index) => (
-                  <View key={'slot' + index} style={styles.timeSlotItem}>
-                    <Text style={styles.timeSlotText}>
-                      {formatTime(slot?.start_time)} -{' '}
-                      {formatTime(slot?.end_time)}
-                    </Text>
-                  </View>
-                ))}
+                {slotItem?.slots.map((slot, index) => {
+                  const isActive = booking?.slot?.slot_id === slot?.slot_id;
+                  return (
+                    <TouchableOpacity
+                      key={'slot' + index}
+                      style={[styles.timeSlotItem, isActive && styles.active]}
+                      onPress={() => dispatch(setBooking({ slot }))}
+                    >
+                      <Text
+                        style={[styles.timeSlotText, isActive && styles.active]}
+                      >
+                        {formatTime(slot?.start_time)} -{' '}
+                        {formatTime(slot?.end_time)}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             </View>
           );
         })}
 
-        <Text style={styles.slotsText}>Fees Information</Text>
+        <Text style={styles.slotsText}>Service Fees</Text>
         <FeesInformation services={doctor?.providingServices} />
       </ScrollView>
-      <BookAppointmentButton
-        title="Book Appointment"
-        onPress={() => navigation.navigate('Payment')}
-      />
+      <BookAppointmentButton title="Book Appointment" onPress={handleBooking} />
     </View>
   );
 };
@@ -253,7 +306,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  dateActive: {
+  active: {
     color: '#eee',
     backgroundColor: '#18A0FB',
   },

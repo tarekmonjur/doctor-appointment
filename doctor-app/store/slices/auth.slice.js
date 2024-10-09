@@ -118,7 +118,14 @@ export const authLogin = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return { ...singInToken?.user, ...response?.data?.data };
+            const authUser = {
+              ...singInToken?.user,
+              auth: undefined,
+              metadata: undefined,
+              providerData: undefined,
+              reloadUserInfo: undefined,
+            };
+            return { ...authUser, ...response?.data?.data };
           }
         }
       }
@@ -546,6 +553,7 @@ const initialState = {
   loading: false,
   providerLoading: false,
   user: null,
+  profile: {},
   error: null,
   isVerifyNeeded: false,
   isAuthenticated: false,
@@ -620,8 +628,8 @@ export const AuthSlice = createSlice({
         state.loading = false;
 
         if (action?.payload?.statusCode === 200) {
-          const currentData = current(state.user);
-          state.user = {
+          const currentData = current(state.profile);
+          state.profile = {
             ...currentData,
             ...action?.payload?.data,
           };
@@ -873,6 +881,10 @@ export const AuthSlice = createSlice({
 const authState = (state) => state.authSlice;
 export const authSelector = createSelector(authState, (auth) => ({ ...auth }));
 export const userSelector = createSelector(authState, (auth) => auth.user);
+export const profileSelector = createSelector(
+  authState,
+  (auth) => auth.profile,
+);
 export const isAuthenticatedSelector = createSelector(authState, (auth) => {
   const hasAccessToken = !!(
     auth?.user?.accessToken || auth?.user?.stsTokenManager?.accessToken

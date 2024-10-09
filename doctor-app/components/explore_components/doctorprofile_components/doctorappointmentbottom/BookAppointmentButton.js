@@ -1,10 +1,14 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 
-const StickyButton = ({ onPress, title }) => {
+const StickyButton = ({ onPress, title, disabled }) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.button} onPress={onPress}>
+      <TouchableOpacity
+        disabled={disabled}
+        style={styles.button}
+        onPress={onPress}
+      >
         <Text style={styles.buttonText}>{title}</Text>
       </TouchableOpacity>
     </View>
@@ -31,6 +35,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.8,
     shadowRadius: 2,
     elevation: 5,
+  },
+  disabled: {
+    opacity: 0.7,
   },
   buttonText: {
     color: '#fff',

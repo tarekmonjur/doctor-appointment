@@ -37,7 +37,7 @@ export class ServiceDto {
 
   @ApiProperty({
     description: 'Icon for the service',
-    example: 150.0,
+    example: 'medical-outline',
   })
   @IsString({ message: 'Icon name must be a string' })
   @IsNotEmpty({ message: 'Icon name cannot be empty' })

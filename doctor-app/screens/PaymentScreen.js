@@ -7,35 +7,18 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../utils/Global_Styles';
 import PaymentButton from '../components/payment_component/PaymentButton';
+import { bookingSelector, setBooking } from './../store/slices';
+import ProfileImage from './../assets/images/doc1.png';
+import { formatTime } from './../utils/helpers';
 
 const Payment = ({ navigation }) => {
   const [selectedMethod, setSelectedMethod] = useState('Credit Card');
-
-  const paymentMethods = [
-    {
-      id: 'creditCard',
-      label: 'Credit / Debit card',
-      icon: require('../assets/payment_icons/creditcard_logo.png'),
-    },
-    {
-      id: 'googlePay',
-      label: 'Google Pay',
-      icon: require('../assets/payment_icons/google_logo.png'),
-    },
-    {
-      id: 'applePay',
-      label: 'Apple Pay',
-      icon: require('../assets/payment_icons/apple_logo.png'),
-    },
-    {
-      id: 'paypal',
-      label: 'Paypal',
-      icon: require('../assets/payment_icons/paypal_logo.png'),
-    },
-  ];
+  const dispatch = useDispatch();
+  const booking = useSelector(bookingSelector);
 
   return (
     <View style={styles.container}>
@@ -48,23 +31,67 @@ const Payment = ({ navigation }) => {
         </View>
 
         <View style={styles.doctorInfo}>
-          <Image
-            source={require('../assets/images/doc1.png')}
-            style={styles.doctorImage}
-          />
+          {booking?.doctor.photoUrl ? (
+            <Image
+              style={styles.doctorImage}
+              src={booking?.doctor?.photoUrl}
+              resizeMode="cover"
+            />
+          ) : (
+            <Image
+              style={styles.doctorImage}
+              source={ProfileImage}
+              resizeMode="cover"
+            />
+          )}
           <View style={styles.doctorDetails}>
-            <Text style={styles.doctorName}>Dr. Kawsar Ahmed</Text>
-            <Text style={styles.doctorSpeciality}>
-              Cardiologist - Cumilla clinic
+            <Text style={styles.doctorName}>
+              {booking?.doctor?.display_name}
             </Text>
-            <TouchableOpacity style={styles.appointmentButton}>
-              <Text style={styles.appointmentButtonText}>Got Appointment</Text>
-            </TouchableOpacity>
+            <Text style={styles.doctorSpecialty}>{booking?.doctor?.title}</Text>
+            <Text style={styles.doctorSpecialty}>
+              {booking?.doctor?.expertiseList?.join(', ')}
+            </Text>
+            <Text style={styles.doctorSpecialty}>
+              {booking?.doctor?.location?.address},{' '}
+              {booking?.doctor?.location?.city}
+            </Text>
+            <View style={styles.appointmentButton}>
+              <Text style={styles.appointmentButtonText}>
+                {booking?.service?.name}
+              </Text>
+            </View>
           </View>
-          <Text style={styles.price}>$20</Text>
+          <Text style={styles.price}>${booking?.service?.price_amount}</Text>
         </View>
 
-        {paymentMethods.map((method) => (
+        <View style={styles.paymentMethod}>
+          <Text style={styles.paymentLabel}>Booking Day : </Text>
+          <Text style={styles.paymentText}>
+            {booking?.day_name?.toUpperCase()}
+          </Text>
+        </View>
+
+        <View style={styles.paymentMethod}>
+          <Text style={styles.paymentLabel}>Booking Date : </Text>
+          <Text style={styles.paymentText}>
+            {booking?.date} {booking?.month_name} {booking?.year}
+          </Text>
+        </View>
+
+        <View style={styles.paymentMethod}>
+          <Text style={styles.paymentLabel}>Booking Time : </Text>
+          <Text style={styles.paymentText}>
+            {formatTime(booking?.slot?.start_time)}
+          </Text>
+        </View>
+        <View style={styles.paymentMethod}>
+          <Text style={styles.paymentText}>
+            {booking?.service?.description}
+          </Text>
+        </View>
+
+        {/* {paymentMethods.map((method) => (
           <TouchableOpacity
             key={method.id}
             style={styles.paymentMethod}
@@ -78,7 +105,7 @@ const Payment = ({ navigation }) => {
               )}
             </View>
           </TouchableOpacity>
-        ))}
+        ))} */}
       </ScrollView>
       <PaymentButton
         style={styles.paymentButton}
@@ -131,7 +158,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
   },
-  doctorSpeciality: {
+  doctorSpecialty: {
     fontSize: 13,
     color: '#777',
   },
@@ -177,6 +204,12 @@ const styles = StyleSheet.create({
   paymentLabel: {
     flex: 1,
     fontSize: 16,
+  },
+  paymentText: {
+    fontSize: 16,
+    borderColor: '#18A0FB',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   radioButton: {
     width: 24,

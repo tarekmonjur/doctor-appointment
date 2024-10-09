@@ -8,13 +8,18 @@ import {
   Switch,
   FlatList,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import InviteFriend from './InviteFriend';
 import PreviousAppointments from './PreviousAppointments';
 import Help from './Help';
 import { menuData } from '../../utils/data/MenuData';
+import { userSelector, profileSelector } from './../../store';
 
 const Menu = ({ navigation }) => {
+  const user = useSelector(userSelector);
+  const profile = useSelector(profileSelector);
+
   const [isNotificationEnabled, setIsNotificationEnabled] = useState(true);
   const [selectedSheet, setSelectedSheet] = useState(null);
 
@@ -48,18 +53,28 @@ const Menu = ({ navigation }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          {/* <Image source={require('../../../assets/back.png')} style={styles.backIcon} /> */}
+          <Ionicons name="arrow-back-outline" size={22} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Profile</Text>
       </View>
 
       <View style={styles.profileContainer}>
-        <Image
-          source={require('../../assets/images/ck.jpg')}
-          style={styles.profileImage}
-        />
-        <Text style={styles.profileName}>Rakul CK</Text>
-        <Text style={styles.profileEmail}>rakulck31@gmail.com</Text>
+        {profile?.photoURL || user?.photoURL ? (
+          <Image
+            style={styles.profileImage}
+            src={profile?.photoURL || user?.photoURL}
+          />
+        ) : (
+          <Ionicons
+            style={[styles.profileImage, { borderWidth: 0, marginBottom: 0 }]}
+            name="person-circle-outline"
+            size={100}
+          />
+        )}
+        <Text style={styles.profileName}>
+          {profile?.display_name || user?.displayName}
+        </Text>
+        <Text style={styles.profileEmail}>{profile?.email || user?.email}</Text>
       </View>
 
       <FlatList

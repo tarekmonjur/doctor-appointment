@@ -4,6 +4,14 @@ import { IsBoolean, IsDecimal, IsOptional, IsString } from 'class-validator';
 
 export class DoctorFilterDto {
   @ApiPropertyOptional({
+    description: 'Search By doctor name or expertise',
+    example: 'doctor x',
+  })
+  @IsString()
+  @IsOptional()
+  search?: string;
+
+  @ApiPropertyOptional({
     description: 'The name of the doctor',
     example: 'doctor x',
   })
