@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,27 +7,149 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../utils/Global_Styles';
 import PaymentButton from '../components/payment_component/PaymentButton';
-import { bookingSelector, setBooking } from './../store/slices';
+import {
+  bookingSelector,
+  useGeneratePaymentSecretMutation,
+  useCreateBookingMutation,
+} from './../store/slices';
 import ProfileImage from './../assets/images/doc1.png';
 import { formatTime } from './../utils/helpers';
+import expoApp from './../app.json';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../components/AlertNotification';
+import Loading from '../components/Loading';
 
 const Payment = ({ navigation }) => {
-  const [selectedMethod, setSelectedMethod] = useState('Credit Card');
-  const dispatch = useDispatch();
+  const [loading, setLoading] = useState(false);
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const booking = useSelector(bookingSelector);
+  const [generatePayment, generatePaymentResult] =
+    useGeneratePaymentSecretMutation();
+  const [placeBooking, placeBookingResult] = useCreateBookingMutation();
+
+  const validateBooking = () => {
+    const doctorId = booking?.doctor?.uid;
+    const serviceId = booking?.service?.service_id;
+    const slotId = booking?.slot?.slot_id;
+    const date = booking?.date;
+    if (!doctorId || !serviceId || !slotId || !date) {
+      AlertNotification({
+        title: 'Required field missing',
+        textBody: 'Required doctor, service, slot and date.',
+        variant: ALERT_DIALOG,
+        type: ALERT_DANGER,
+      });
+      navigation.goBack();
+      return false;
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    validateBooking();
+    return () => generatePaymentResult.reset();
+  }, [booking, generatePaymentResult]);
+
+  const handleBooking = async () => {
+    if (!validateBooking()) {
+      return;
+    }
+    const result = await generatePayment({
+      doctor_id: booking?.doctor?.uid,
+      service_id: booking?.service?.service_id,
+    });
+    console.log(result?.data);
+    if (!result?.data) {
+      return;
+    }
+
+    setLoading(true);
+    const { error: sheetError } = await initPaymentSheet({
+      customerId: result?.data?.customer,
+      customerEphemeralKeySecret: result?.data?.ephemeralKey,
+      paymentIntentClientSecret: result?.data?.paymentIntent,
+      returnURL: `${expoApp.expo.scheme}://payment-sheet`,
+      allowsDelayedPaymentMethods: false,
+      merchantDisplayName: expoApp.expo.merchantDisplayName,
+      defaultBillingDetails: {
+        name: '',
+      },
+    });
+    if (sheetError) {
+      AlertNotification({
+        title: sheetError?.code,
+        textBody: sheetError?.message,
+        variant: ALERT_DIALOG,
+        type: ALERT_DANGER,
+      });
+      setLoading(false);
+      return;
+    }
+
+    setLoading(false);
+    const { error } = await presentPaymentSheet();
+    if (error) {
+      if (error.code === PaymentSheetError.Failed) {
+        // Handle failed
+        AlertNotification({
+          title: error?.code,
+          textBody: error?.message,
+          variant: ALERT_DIALOG,
+          type: ALERT_DANGER,
+        });
+      } else if (error.code === PaymentSheetError.Canceled) {
+        // Handle canceled
+        AlertNotification({
+          title: error?.code,
+          textBody: error?.message,
+          variant: ALERT_TOAST,
+          type: ALERT_WARNING,
+        });
+      }
+    } else {
+      // Payment succeeded
+      AlertNotification({
+        title: 'Payment Success!!',
+        textBody: 'Placing your booking now.',
+        variant: ALERT_TOAST,
+        type: ALERT_SUCCESS,
+      });
+      // Placing Booking
+      await placeBooking({
+        doctor_id: booking?.doctor?.uid,
+        service_id: booking?.service?.service_id,
+        slot_id: booking?.slot?.slot_id,
+        date: `${booking?.year}-${booking?.month}-${booking?.date}`,
+        payment: {
+          ephemeralId: result?.data?.ephemeralKey,
+        },
+      });
+      navigation.navigate('Notifications');
+    }
+  };
 
   return (
     <View style={styles.container}>
+      {(generatePaymentResult?.isLoading || placeBookingResult?.isLoading) && (
+        <Loading />
+      )}
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back" size={24} color="black" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Payment</Text>
+          <Text style={styles.headerTitle}>Payment & Booking</Text>
         </View>
 
         <View style={styles.doctorInfo}>
@@ -90,27 +212,15 @@ const Payment = ({ navigation }) => {
             {booking?.service?.description}
           </Text>
         </View>
-
-        {/* {paymentMethods.map((method) => (
-          <TouchableOpacity
-            key={method.id}
-            style={styles.paymentMethod}
-            onPress={() => setSelectedMethod(method.label)}
-          >
-            <Image source={method.icon} style={styles.paymentIcon} />
-            <Text style={styles.paymentLabel}>{method.label}</Text>
-            <View style={styles.radioButton}>
-              {selectedMethod === method.label && (
-                <View style={styles.radioButtonSelected} />
-              )}
-            </View>
-          </TouchableOpacity>
-        ))} */}
       </ScrollView>
       <PaymentButton
-        style={styles.paymentButton}
-        title="Payment"
-        onPress={() => console.log('Proceed to Payment')}
+        disabled={
+          loading ||
+          generatePaymentResult?.isLoading ||
+          placeBookingResult?.isLoading
+        }
+        title="Payment & Book"
+        onPress={handleBooking}
       />
     </View>
   );
@@ -131,7 +241,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginLeft: '30%',
+    marginLeft: '20%',
   },
   doctorInfo: {
     flexDirection: 'row',

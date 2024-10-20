@@ -1,6 +1,8 @@
 {
   "expo": {
     "name": "Doctor App",
+    "merchantIdentifier": "merchant.com.doctor.appointment.009911",
+    "merchantDisplayName": "Doctor Appointment",
     "entryPoint": "./node_modules/expo/AppEntry.js",
     "scheme": "doctor-appointment-app",
     "slug": "doctor_app",
@@ -22,6 +24,13 @@
         "expo-image-picker",
         {
           "photosPermission": "The app accesses your photos to let you share them with your friends."
+        }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.doctor.appointment.009911",
+          "enableGooglePay": false
         }
       ]
     ],

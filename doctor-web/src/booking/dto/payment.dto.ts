@@ -1,0 +1,56 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsDecimal,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { IPaymentStatus } from '../type';
+
+export class PaymentDto {
+  @IsString()
+  @IsOptional()
+  ephemeralId: string;
+
+  @ApiProperty({
+    description: 'The transaction ID for the payment',
+    example: 'txn789',
+  })
+  @IsString()
+  @IsOptional()
+  transaction_id: string;
+
+  @ApiProperty({ description: 'The amount of the payment', example: 150 })
+  @IsDecimal()
+  @IsOptional()
+  amount: number | string;
+
+  @ApiProperty({
+    description: 'The status of the payment',
+    enum: IPaymentStatus,
+  })
+  @IsEnum(IPaymentStatus)
+  @IsOptional()
+  status: IPaymentStatus;
+}
+
+export class CreatePaymentDto {
+  @ApiPropertyOptional({
+    description: 'The ID of the customer',
+    example: 'cust456',
+  })
+  @IsNotEmpty()
+  @IsOptional()
+  customer_id: string;
+
+  @ApiProperty({ description: 'The ID of the doctor', example: 'doc789' })
+  @IsString()
+  @IsNotEmpty()
+  doctor_id: string;
+
+  @ApiProperty({ description: 'The ID of the service', example: 'ser589' })
+  @IsString()
+  @IsNotEmpty()
+  service_id: string;
+}

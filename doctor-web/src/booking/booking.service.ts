@@ -1,6 +1,7 @@
 import { FirebaseService } from '@app/firebase/firebase.service';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
+import Stripe from 'stripe';
 import { BookingFilterDto } from '@app/booking/dto/filters.dto';
 import {
   BookingCreateDto,
@@ -9,10 +10,15 @@ import {
 } from '@app/booking/dto/booking.dto';
 import { IUnsafeObject } from '@app/common/types';
 import { IBookingStatus, IPaymentStatus } from './type';
+import { CreatePaymentDto } from './dto/payment.dto';
+import { IRole } from '@app/common/types/type';
 
 @Injectable()
 export class BookingService {
-  constructor(private readonly firebaseService: FirebaseService) {}
+  stripe: Stripe;
+  constructor(private readonly firebaseService: FirebaseService) {
+    this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
+  }
 
   async getBookings(filters: BookingFilterDto) {
     const fireStore = this.firebaseService.getFireStore();
@@ -31,6 +37,11 @@ export class BookingService {
     return await Promise.all(
       bookingsDocs.docs.map(async (doc: any) => {
         const booking = doc.data();
+        let doctor = null;
+        if (booking?.doctor) {
+          const doctorSnap = await booking.doctor.get();
+          doctor = doctorSnap.data();
+        }
         let customer = null;
         if (booking?.customer) {
           const customerSnap = await booking.customer.get();
@@ -49,6 +60,7 @@ export class BookingService {
 
         return {
           ...booking,
+          doctor,
           customer,
           service,
           slot,
@@ -57,8 +69,40 @@ export class BookingService {
     );
   }
 
-  async createBooking(payload: BookingCreateDto) {
+  async createBooking(payload: BookingCreateDto, user: any) {
     const fireStore = this.firebaseService.getFireStore();
+
+    const profile = (
+      await fireStore
+        .collection(this.firebaseService.collections.profiles)
+        .doc(payload?.customer_id)
+        .get()
+    ).data();
+
+    if (!profile?.uid) {
+      throw new HttpException('Customer not found', HttpStatus.BAD_REQUEST);
+    }
+
+    const service = (
+      await fireStore
+        .collection(this.firebaseService.collections.services)
+        .doc(payload?.service_id)
+        .get()
+    ).data();
+    if (!service?.service_id) {
+      throw new HttpException('Service not found', HttpStatus.BAD_REQUEST);
+    }
+
+    const doctor = (
+      await fireStore
+        .collection(this.firebaseService.collections.profiles)
+        .doc(payload?.doctor_id)
+        .get()
+    ).data();
+
+    if (!doctor?.uid) {
+      throw new HttpException('Doctor not found', HttpStatus.BAD_REQUEST);
+    }
 
     const payloadDate = new Date(payload?.date);
     const bookingDate = `${payloadDate.getFullYear()}-${payloadDate.getMonth()}-${payloadDate.getDate()}`;
@@ -72,11 +116,30 @@ export class BookingService {
       slot_id: payload?.slot_id,
       status: IBookingStatus.PENDING,
       payment: {
+        ephemeralId: payload?.payment?.ephemeralId || '',
         transaction_id: '',
-        amount: 0,
-        status: IPaymentStatus.PENDING,
+        amount:
+          user?.role === IRole.ADMIN && payload?.payment?.amount
+            ? payload?.payment?.amount
+            : service?.price_amount || 0,
+        status:
+          user?.role === IRole.ADMIN && payload?.payment?.status
+            ? payload?.payment?.status
+            : IPaymentStatus.PENDING,
       },
     } as IUnsafeObject<any>;
+
+    if (createPayload?.doctor_id) {
+      createPayload.doctor = fireStore.doc(
+        `${this.firebaseService.collections.profiles}/${createPayload?.doctor_id}`,
+      );
+    }
+
+    if (createPayload?.customer_id) {
+      createPayload.customer = fireStore.doc(
+        `${this.firebaseService.collections.profiles}/${createPayload?.customer_id}`,
+      );
+    }
 
     if (createPayload?.slot_id) {
       createPayload.slot = fireStore.doc(
@@ -85,7 +148,7 @@ export class BookingService {
     }
 
     if (createPayload?.service_id) {
-      createPayload.services = fireStore.doc(
+      createPayload.service = fireStore.doc(
         `${this.firebaseService.collections.services}/${createPayload?.service_id}`,
       );
     }
@@ -100,18 +163,28 @@ export class BookingService {
     return true;
   }
 
-  async updateBooking(bookingId: string, payload: BookingUpdateDto) {
+  async updateBooking(
+    bookingId: string,
+    filters: BookingFilterDto,
+    payload: BookingUpdateDto,
+    user: any,
+  ) {
     const fireStore = this.firebaseService.getFireStore();
-    const bookingData = (
-      await fireStore
-        .collection(this.firebaseService.collections.bookings)
-        .doc(bookingId)
-        .get()
-    ).data() as BookingDto;
+    let bookingsRef: any = fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .doc(bookingId);
 
-    if (!bookingData?.booking_id) {
+    if (filters) {
+      for (const filter in filters) {
+        bookingsRef = bookingsRef.where(filter, '==', filters[filter]);
+      }
+    }
+
+    const bookingsDocs = await bookingsRef.get();
+    if (!bookingsDocs?.exists) {
       throw new HttpException('No booking found', HttpStatus.BAD_REQUEST);
     }
+    const bookingData = bookingsDocs.data() as BookingDto;
 
     const updatePayload = {
       date: payload?.date || bookingData?.date,
@@ -120,14 +193,17 @@ export class BookingService {
       status: payload?.status || bookingData?.status,
       payment: {
         transaction_id:
-          payload?.payment?.transaction_id ||
-          bookingData?.payment?.transaction_id ||
-          '',
-        amount: payload?.payment?.amount || bookingData?.payment?.amount || '',
+          user?.role === IRole.ADMIN && payload?.payment?.transaction_id
+            ? payload?.payment?.transaction_id
+            : bookingData?.payment?.transaction_id || '',
+        amount:
+          user?.role === IRole.ADMIN && payload?.payment?.amount
+            ? payload?.payment?.amount
+            : bookingData?.payment?.amount || 0,
         status:
-          payload?.payment?.status ||
-          bookingData?.payment?.status ||
-          IPaymentStatus.PENDING,
+          user?.role === IRole.ADMIN && payload?.payment?.status
+            ? payload?.payment?.status
+            : bookingData?.payment?.status || IPaymentStatus.PENDING,
       },
     } as IUnsafeObject;
 
@@ -138,7 +214,7 @@ export class BookingService {
     }
 
     if (payload?.service_id) {
-      updatePayload.services = fireStore.doc(
+      updatePayload.service = fireStore.doc(
         `${this.firebaseService.collections.services}/${updatePayload?.service_id}`,
       );
     }
@@ -151,5 +227,82 @@ export class BookingService {
       .set(updatePayload, { merge: true });
 
     return true;
+  }
+
+  async createBookingPayment(payload: CreatePaymentDto) {
+    const fireStore = this.firebaseService.getFireStore();
+    const profile = (
+      await fireStore
+        .collection(this.firebaseService.collections.profiles)
+        .doc(payload?.customer_id)
+        .get()
+    ).data();
+
+    if (!profile) {
+      throw new HttpException('Customer not found', HttpStatus.BAD_REQUEST);
+    }
+
+    const service = (
+      await fireStore
+        .collection(this.firebaseService.collections.services)
+        .doc(payload?.service_id)
+        .get()
+    ).data();
+    if (!service) {
+      throw new HttpException('Service not found', HttpStatus.BAD_REQUEST);
+    }
+
+    let stripeCustomerId = profile?.stripe_id;
+    if (!stripeCustomerId) {
+      try {
+        const customer = await this.stripe.customers.create({
+          name: profile?.display_name,
+          email: profile?.email,
+          metadata: {
+            uid: profile?.uid,
+            user_name: profile?.user_name,
+          },
+        });
+        stripeCustomerId = customer?.id;
+        await fireStore
+          .collection(this.firebaseService.collections.profiles)
+          .doc(payload?.customer_id)
+          .set({ stripe_id: stripeCustomerId }, { merge: true });
+      } catch (error) {
+        console.log(error);
+        throw new HttpException(
+          'create payment customer failed',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+    }
+
+    const ephemeralKey = await this.stripe.ephemeralKeys.create(
+      {
+        customer: stripeCustomerId,
+      },
+      { apiVersion: '2024-09-30.acacia' },
+    );
+
+    const paymentIntent = await this.stripe.paymentIntents.create({
+      amount: +service?.price_amount * 100,
+      currency: 'usd',
+      customer: stripeCustomerId,
+      automatic_payment_methods: {
+        enabled: true,
+      },
+      metadata: {
+        customerId: profile.uid,
+        doctorId: payload?.doctor_id,
+        ephemeralId: ephemeralKey?.id,
+      },
+    });
+
+    return {
+      ephemeralId: ephemeralKey?.id,
+      ephemeralKey: ephemeralKey?.secret,
+      paymentIntent: paymentIntent.client_secret,
+      customer: stripeCustomerId,
+    };
   }
 }

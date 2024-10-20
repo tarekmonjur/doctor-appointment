@@ -30,6 +30,7 @@ import {
   BookingCreateDto,
 } from './dto/booking.dto';
 import { BookingFilterDto } from './dto/filters.dto';
+import { CreatePaymentDto } from './dto/payment.dto';
 
 @Controller('bookings')
 @ApiBearerAuth()
@@ -48,12 +49,12 @@ export class BookingController {
   })
   @ApiResponse({
     status: 200,
-    description: 'get user bookings response.',
+    description: 'get user bookings success response.',
     type: [BookingDto],
   })
   @ApiResponse({
     status: 400,
-    description: 'get user bookings response.',
+    description: 'get user bookings error response.',
   })
   async getBookings(@Req() req: any, @Query() query: any) {
     const filters = {} as BookingFilterDto;
@@ -73,6 +74,32 @@ export class BookingController {
     return await this.bookingService.getBookings(filters);
   }
 
+  @Post('/payment')
+  @Roles(IRole.CUSTOMER, IRole.ADMIN)
+  @ApiOperation({ summary: 'Create Payment' })
+  @ApiBody({
+    type: CreatePaymentDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Create payment success response.',
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Create payment error response.',
+  })
+  async createBookingPayment(@Req() req: any, @Body() body: CreatePaymentDto) {
+    if (req.user.role !== IRole.ADMIN) {
+      body.customer_id = req.user.uid;
+    }
+
+    if (!body?.customer_id) {
+      throw new HttpException('Customer id require!', HttpStatus.BAD_REQUEST);
+    }
+    return await this.bookingService.createBookingPayment(body);
+  }
+
   @Post('/')
   @Roles(IRole.CUSTOMER, IRole.ADMIN)
   @ApiOperation({ summary: 'Create Booking' })
@@ -81,12 +108,12 @@ export class BookingController {
   })
   @ApiResponse({
     status: 200,
-    description: 'Create bookings response.',
+    description: 'Create booking success response.',
     type: BookingDto,
   })
   @ApiResponse({
     status: 400,
-    description: 'Update bookings response.',
+    description: 'Create booking error response.',
   })
   async createBooking(@Req() req: any, @Body() body: BookingCreateDto) {
     if (req.user.role !== IRole.ADMIN) {
@@ -96,11 +123,11 @@ export class BookingController {
     if (!body?.customer_id) {
       throw new HttpException('Customer id require!', HttpStatus.BAD_REQUEST);
     }
-    return await this.bookingService.createBooking(body);
+    return await this.bookingService.createBooking(body, req.user);
   }
 
   @Put('/:booking_id')
-  @Roles(IRole.DOCTOR, IRole.ADMIN)
+  @Roles(IRole.CUSTOMER, IRole.DOCTOR, IRole.ADMIN)
   @ApiOperation({ summary: 'Update Booking' })
   @ApiParam({
     name: 'booking_id',
@@ -112,21 +139,36 @@ export class BookingController {
   })
   @ApiResponse({
     status: 200,
-    description: 'Update bookings response.',
+    description: 'Update booking success response.',
     type: BookingDto,
   })
   @ApiResponse({
     status: 400,
-    description: 'Update bookings response.',
+    description: 'Update booking error response.',
   })
   async updateBooking(
     @Param('booking_id') bookingId: string,
+    @Req() req: any,
     @Body() body: BookingUpdateDto,
   ) {
     if (!bookingId) {
       throw new HttpException('Booking Id is required', HttpStatus.BAD_REQUEST);
     }
+    const filters = {} as BookingFilterDto;
+    if (req.user.role !== IRole.ADMIN) {
+      if (req.user?.role === IRole.CUSTOMER) {
+        filters.customer_id = req.user.uid;
+      }
+      if (req.user?.role === IRole.DOCTOR) {
+        filters.doctor_id = req.user.uid;
+      }
+    }
 
-    return await this.bookingService.updateBooking(bookingId, body);
+    return await this.bookingService.updateBooking(
+      bookingId,
+      filters,
+      body,
+      req.user,
+    );
   }
 }

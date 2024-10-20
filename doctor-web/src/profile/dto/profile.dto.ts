@@ -29,6 +29,11 @@ export class ProfileDto {
 
   @IsOptional()
   @IsString()
+  @ApiPropertyOptional({ description: 'Stripe customer id of the profile' })
+  stripe_id?: string;
+
+  @IsOptional()
+  @IsString()
   @ApiPropertyOptional({ description: 'Role of the profile' })
   role?: string;
 

@@ -43,7 +43,8 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
       const error = errors;
       // console.log('axiosBaseQuery', error);
       if (error?.statusCode === 401) {
-        error.message = 'Something was wrong. Try again.';
+        error.error.message = 'Something was wrong.';
+        error.message = 'Please try again.';
         api.dispatch(
           refreshAuth({
             expirationTime: null,

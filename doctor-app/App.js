@@ -20,12 +20,13 @@ import 'react-native-gesture-handler';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-// import { StripeProvider } from '@stripe/stripe-react-native';
+import { StripeProvider } from '@stripe/stripe-react-native';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import Layout from './Layout';
 import SplashScreen from './screens/SplashScreen';
 import { persistedStore, store } from './store';
 import Global_Styles from './utils/Global_Styles';
+import expoApp from './app.json';
 
 const WEB_CLIENT_ID =
   Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;
@@ -52,12 +53,13 @@ export default function APP() {
                 },
               ]}
             >
-              {/* <StripeProvider
-                publishableKey={SPEAKN_STRIPE_PUBLISHABLE_KEY}
-                urlScheme="doctorapp">
-                <App />
-              </StripeProvider> */}
-              <Layout />
+              <StripeProvider
+                publishableKey={STRIPE_PUBLISHABLE_KEY}
+                merchantIdentifier={expoApp.expo.merchantIdentifier}
+                urlScheme={expoApp.expo.scheme}
+                >
+                <Layout />
+              </StripeProvider>
             </AlertNotificationRoot>
           </PersistGate>
         </Provider>
