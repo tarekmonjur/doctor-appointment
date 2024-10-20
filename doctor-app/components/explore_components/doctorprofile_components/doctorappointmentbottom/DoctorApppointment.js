@@ -8,6 +8,7 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons from expo-icons
 import FeesInformation from './FeesInformation';
@@ -18,6 +19,7 @@ import {
   AlertNotification,
   ALERT_DIALOG,
   ALERT_WARNING,
+  ALERT_INFO,
   ALERT_DANGER,
   ALERT_TOAST,
   ALERT_SUCCESS,
@@ -57,7 +59,13 @@ function generateDateSlot(slotDays, slots) {
   return { months, availableSlots, slotDates };
 }
 
-const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
+const DoctorAppointment = ({
+  onPressBack,
+  doctor,
+  isLoading,
+  onReschedule,
+}) => {
+  const navigation = useNavigation();
   const dispatch = useDispatch();
   const booking = useSelector(bookingSelector);
   const [slotData, setSlotData] = useState({
@@ -84,16 +92,20 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
         slotDates: slotDates,
       });
     }
+
+    return () => dispatch(setBooking({ reset: true }));
   }, [doctor?.availabilitySlots]);
 
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-            <Ionicons name="arrow-back-outline" size={22} />
-          </TouchableOpacity>
-        </View>
+        {onPressBack && (
+          <View style={styles.header}>
+            <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
+              <Ionicons name="arrow-back-outline" size={22} />
+            </TouchableOpacity>
+          </View>
+        )}
         <ScrollView contentContainerStyle={styles.content}>
           <View style={{ justifyContent: 'center' }}>
             <ActivityIndicator size="small" color="black" />
@@ -179,7 +191,12 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
       });
       return;
     }
-    navigation.navigate('Payment');
+
+    if (onReschedule) {
+      onReschedule(booking);
+    } else {
+      navigation.navigate('Payment');
+    }
   };
 
   const renderDateItem = ({ item }) => {
@@ -198,11 +215,13 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
-          <Ionicons name="arrow-back-outline" size={22} />
-        </TouchableOpacity>
-      </View>
+      {onPressBack && (
+        <View style={styles.header}>
+          <TouchableOpacity onPress={onPressBack} style={styles.backButton}>
+            <Ionicons name="arrow-back-outline" size={22} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.monthText}>{slotData?.months?.join(', ')}</Text>
@@ -244,10 +263,17 @@ const DoctorAppointment = ({ navigation, onPressBack, doctor, isLoading }) => {
           );
         })}
 
-        <Text style={styles.slotsText}>Service Fees</Text>
-        <FeesInformation services={doctor?.providingServices} />
+        {!onReschedule && (
+          <View>
+            <Text style={styles.slotsText}>Service Fees</Text>
+            <FeesInformation services={doctor?.providingServices} />
+          </View>
+        )}
       </ScrollView>
-      <BookAppointmentButton title="Book Appointment" onPress={handleBooking} />
+      <BookAppointmentButton
+        title={onReschedule ? 'Reschedule Appointment' : 'Book Appointment'}
+        onPress={handleBooking}
+      />
     </View>
   );
 };

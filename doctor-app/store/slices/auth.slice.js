@@ -580,7 +580,6 @@ export const AuthSlice = createSlice({
       state.error = null;
     },
     setBooking(state, action) {
-      console.log(action);
       if (action?.payload?.reset) {
         state.booking = {};
       } else {
@@ -794,13 +793,12 @@ export const AuthSlice = createSlice({
         state.error = null;
       })
       .addCase(updateUserProfile.fulfilled, (state, action) => {
-        const placeholderData = current(state.user);
+        const placeholderData = current(state.profile);
         const actionData = action?.payload?.data;
         state.loading = false;
-        state.user = {
+        state.profile = {
           ...placeholderData,
           ...actionData,
-          services: [...placeholderData?.services],
         };
         state.error = null;
       })

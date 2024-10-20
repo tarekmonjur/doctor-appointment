@@ -1,9 +1,9 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 
-const StickyButton = ({ onPress, title, disabled }) => {
+const StickyButton = ({ onPress, title, disabled, style = {} }) => {
   return (
-    <View style={styles.container}>
+    <View style={{...styles.container, ...style}}>
       <TouchableOpacity
         disabled={disabled}
         style={styles.button}

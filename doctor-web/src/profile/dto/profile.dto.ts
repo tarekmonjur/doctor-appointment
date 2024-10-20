@@ -1,7 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsArray, IsNumber } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsArray,
+  IsNumber,
+  IsDecimal,
+  IsDateString,
+  IsBoolean,
+} from 'class-validator';
 import { AddressDto } from './address.dto';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class ProfileDto {
   @IsOptional()
@@ -82,6 +90,32 @@ export class ProfileDto {
     type: AddressDto,
   })
   location?: AddressDto;
+
+  @IsDecimal()
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Height of the profile' })
+  height?: number;
+
+  @IsDecimal()
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Weight of the profile' })
+  weight?: number;
+
+  @IsString()
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Blood group of the profile' })
+  blood_group?: string;
+
+  @IsDateString()
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Date of birth of the profile' })
+  dob?: string;
+
+  @IsBoolean()
+  @Transform((value) => Boolean(value))
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Notification settings of the profile' })
+  notification_enabled?: boolean;
 
   @IsOptional()
   @IsString()

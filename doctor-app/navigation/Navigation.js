@@ -12,7 +12,7 @@ import DoctorProfile from '../screens/DoctorProfile';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import ChatScreen from '../screens/ChatScreen';
 import Payment from '../screens/PaymentScreen';
-import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
+// import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 import MyProfile from '../screens/MyProfile';
 
 import Stethoscope_Selected from '../assets/icons/Stethoscope_Selected';
@@ -108,7 +108,7 @@ const Navigation = () => {
         <Stack.Screen name="Main" component={TabNavigator} />
         <Stack.Screen name="DoctorProfile" component={DoctorProfile} />
         <Stack.Screen name="ChatScreen" component={ChatScreen} />
-        <Stack.Screen name="DoctorAppointment" component={DoctorAppointment} />
+        {/* <Stack.Screen name="DoctorAppointment" component={DoctorAppointment} /> */}
         <Stack.Screen name="Payment" component={Payment} />
         <Stack.Screen name="MyProfile" component={MyProfile} />
       </Stack.Navigator>

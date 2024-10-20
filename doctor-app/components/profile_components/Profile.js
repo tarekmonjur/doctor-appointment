@@ -8,23 +8,60 @@ import {
   Switch,
   FlatList,
 } from 'react-native';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { unwrapResult } from '@reduxjs/toolkit';
 import { Ionicons } from '@expo/vector-icons';
 import InviteFriend from './InviteFriend';
 import PreviousAppointments from './PreviousAppointments';
 import Help from './Help';
 import { menuData } from '../../utils/data/MenuData';
-import { userSelector, profileSelector } from './../../store';
+import { userSelector, profileSelector, updateUserProfile } from './../../store';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../AlertNotification';
 
 const Menu = ({ navigation }) => {
+  const dispatch = useDispatch();
   const user = useSelector(userSelector);
   const profile = useSelector(profileSelector);
 
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(true);
+  const [isNotificationEnabled, setIsNotificationEnabled] = useState(profile?.notification_enabled ?? false);
   const [selectedSheet, setSelectedSheet] = useState(null);
 
-  const toggleSwitch = () =>
+  const toggleSwitch = async () => {
     setIsNotificationEnabled((previousState) => !previousState);
+    try {
+      const formData = new FormData();
+      formData.append('notification_enabled', isNotificationEnabled);
+      const response = unwrapResult(
+        await dispatch(updateUserProfile(formData)),
+      );
+      if (response?.statusCode == 200) {
+        AlertNotification({
+          title: 'Save Success!',
+          textBody: response?.message,
+          variant: ALERT_TOAST,
+          type: ALERT_SUCCESS,
+        });
+      }
+    } catch (error) {
+      console.log('profile update error', error);
+      if (error?.statusCode) {
+        AlertNotification({
+          title: 'Something was wrong. Try again.',
+          textBody: error?.message,
+          variant: ALERT_TOAST,
+          type: ALERT_DANGER,
+        });
+      }
+    }
+  }
+    
 
   const handleMenuPress = (label) => {
     if (label === 'Invite a friend') {
@@ -59,10 +96,10 @@ const Menu = ({ navigation }) => {
       </View>
 
       <View style={styles.profileContainer}>
-        {profile?.photoURL || user?.photoURL ? (
+        {profile?.photoUrl || user?.photoURL ? (
           <Image
             style={styles.profileImage}
-            src={profile?.photoURL || user?.photoURL}
+            src={profile?.photoUrl || user?.photoURL}
           />
         ) : (
           <Ionicons

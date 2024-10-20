@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import Modal from 'react-native-modal';
 import { Rating } from 'react-native-elements';
 import Global_Styles from '../../utils/Global_Styles';
 import { Ionicons } from '@expo/vector-icons';
-const Ratings = ({ isVisible, onClose, onSubmit, doctorName, doctorImage }) => {
+const Ratings = ({ isVisible, onClose, onSubmit, doctorImage }) => {
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
 
@@ -143,4 +143,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Ratings;
+export default memo(Ratings);

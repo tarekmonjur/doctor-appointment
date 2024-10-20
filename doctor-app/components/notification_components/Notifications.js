@@ -8,12 +8,14 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import Ratings from './Ratings';
+import Reschedule from './Reschedule';
 import { notificationsData } from '../../utils/data/NotificationsData';
 import Global_Styles from '../../utils/Global_Styles';
 
-const Notifications = ({ navigation }) => {
+const Notifications = () => {
   const [isModalVisible, setModalVisible] = useState(false);
-  const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [selectedRating, setSelectedRating] = useState(null);
+  const [selectedReschedule, setSelectedReschedule] = useState(null);
 
   const toggleModal = () => {
     setModalVisible(!isModalVisible);
@@ -23,14 +25,14 @@ const Notifications = ({ navigation }) => {
     console.log(`Rating: ${rating}, Review: ${review}`);
   };
 
-  const openRatingModal = (doctor) => {
-    setSelectedDoctor(doctor);
+  const openRatingModal = (item) => {
+    setSelectedRating(item);
     toggleModal();
   };
 
-  const handleReschedule = (doctor) => {
-    // Navigate to the doctor's appointment booking screen
-    navigation.navigate('DoctorAppointmentBooking', { doctor });
+  const handleReschedule = (item) => {
+    setSelectedReschedule(item);
+    toggleModal();
   };
 
   const handleCancel = (doctor) => {
@@ -81,9 +83,6 @@ const Notifications = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          {/* <Image source={require('../../../assets/back.png')} style={styles.backIcon} /> */}
-        </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>
       </View>
       <FlatList
@@ -91,13 +90,25 @@ const Notifications = ({ navigation }) => {
         renderItem={renderSection}
         keyExtractor={(item) => item.id}
       />
-      {selectedDoctor && (
+      {selectedRating && (
         <Ratings
           isVisible={isModalVisible}
-          onClose={toggleModal}
+          onClose={() => {
+            toggleModal();
+            setSelectedRating(null);
+          }}
           onSubmit={handleRatingSubmit}
-          doctorName={selectedDoctor.message} // Assuming the message contains the doctor's name
-          doctorImage={require('../../assets/images/doc1.png')} // Assuming the icon contains the doctor's image
+          doctorImage={require('../../assets/images/doc1.png')}
+        />
+      )}
+      {selectedReschedule && (
+        <Reschedule
+          isVisible={isModalVisible}
+          onClose={() => {
+            toggleModal();
+            setSelectedReschedule(null);
+          }}
+          item={selectedReschedule}
         />
       )}
     </View>

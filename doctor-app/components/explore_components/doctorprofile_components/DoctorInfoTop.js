@@ -1,18 +1,14 @@
 import React from 'react';
-import { useDispatch } from 'react-redux';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
 import ProfileImage from './../../../assets/images/doc1.png';
-import { setBooking } from './../../../store/slices';
 
 const DoctorInfoTop = ({ doctor }) => {
   const navigation = useNavigation();
-  const dispatch = useDispatch();
 
   const resetBookingAndBack = () => {
-    dispatch(setBooking({ reset: true }));
     navigation.goBack();
   };
 

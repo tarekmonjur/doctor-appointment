@@ -3,7 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import DoctorInfoBottom from '../components/explore_components/doctorprofile_components/doctorinfobottom/DoctorInfoBottom';
 import DoctorInfoTop from '../components/explore_components/doctorprofile_components/DoctorInfoTop';
 import AppointmentButton from '../components/explore_components/doctorprofile_components/AppointmentButton';
-import DoctorApppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
+import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 
 import { useGetDoctorDetailsQuery } from './../store/slices';
 
@@ -30,18 +30,16 @@ const DoctorProfile = ({ navigation, route }) => {
         <DoctorInfoBottom
           doctor={{ ...doctor, ...data }}
           isLoading={isLoading}
-          navigation={navigation}
         />
       ) : null}
       {!showAppointment && (
         <AppointmentButton onPress={handleAppointmentPress} />
       )}
       {showAppointment && (
-        <DoctorApppointment
+        <DoctorAppointment
           doctor={{ ...doctor, ...data }}
           isLoading={isLoading}
           onPressBack={handleBackPress}
-          navigation={navigation}
         />
       )}
     </View>

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
+  ScrollView,
   Text,
   StyleSheet,
   TextInput,
@@ -8,22 +9,71 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
+import { unwrapResult } from '@reduxjs/toolkit';
+import SelectDropdown from 'react-native-select-dropdown';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import * as ImagePicker from 'expo-image-picker';
+
 import { Ionicons } from '@expo/vector-icons';
-import { authSelector, fetchUserProfile } from './../store/slices';
+import {
+  authSelector,
+  fetchUserProfile,
+  updateUserProfile,
+} from './../store/slices';
 import Loading from '../components/Loading';
+import StickyButton from './../components/explore_components/doctorprofile_components/doctorappointmentbottom/BookAppointmentButton';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../components/AlertNotification';
+
+const DropdownSelect = ({ placeholder, defaultValue, data, onSelect }) => {
+  return (
+    <SelectDropdown
+      defaultValue={defaultValue}
+      data={data}
+      onSelect={(selectedItem, index) => {
+        onSelect(selectedItem);
+      }}
+      renderButton={(selectedItem, isOpened) => {
+        return (
+          <View style={styles.dropdownButtonStyle}>
+            <Text style={styles.dropdownButtonTxtStyle}>
+              {(selectedItem && selectedItem.label) || placeholder}
+            </Text>
+            <Ionicons
+              name={isOpened ? 'chevron-up' : 'chevron-down'}
+              style={styles.dropdownButtonArrowStyle}
+            />
+          </View>
+        );
+      }}
+      renderItem={(item, index, isSelected) => {
+        return (
+          <View
+            style={{
+              ...styles.dropdownItemStyle,
+              ...(isSelected && { backgroundColor: '#D2D9DF' }),
+            }}
+          >
+            <Text style={styles.dropdownItemTxtStyle}>{item.label}</Text>
+          </View>
+        );
+      }}
+      showsVerticalScrollIndicator={true}
+      dropdownStyle={styles.dropdownMenuStyle}
+    />
+  );
+};
 
 const MyProfile = ({ navigation }) => {
   const dispatch = useDispatch();
   const { profile, error, loading } = useSelector(authSelector);
-
-  const [name, setName] = useState();
-  const [email, setEmail] = useState('rakulck31@gmail.com');
-  const [contact, setContact] = useState('1234567890');
-  const [height, setHeight] = useState('175 cm');
-  const [weight, setWeight] = useState('70 kg');
-  const [dob, setDob] = useState('01-01-1990');
-  const [bloodGroup, setBloodGroup] = useState('O+');
-  const [gender, setGender] = useState('Male');
+  const [profileInfo, setProfileInfo] = useState({});
 
   useEffect(() => {
     dispatch(fetchUserProfile());
@@ -31,115 +81,221 @@ const MyProfile = ({ navigation }) => {
 
   useEffect(() => {
     if (!loading && error) {
-      // toast(error.message);
+      AlertNotification({
+        title: error?.message,
+        textBody: error?.error?.message || '',
+        variant: ALERT_DIALOG,
+        type: ALERT_DANGER,
+        button: 'Close',
+      });
     }
 
     if (profile && !error && !loading) {
-      setName(profile?.display_name);
-      setEmail(profile?.email);
-      setContact(profile?.phone);
-      setHeight(profile?.height);
-      setWeight(profile?.weight);
-      setDob(profile?.dob);
-      setBloodGroup(profile?.blood_group);
-      setGender(profile?.gender);
+      const isValidDate = !isNaN(Date.parse(profile?.dob));
+      const dob = isValidDate ? profile?.dob : new Date().toISOString();
+      setProfileInfo({
+        ...profile,
+        dob,
+      });
     }
   }, [profile, error, loading]);
 
+  const pickImage = async () => {
+    // No permissions request is necessary for launching the image library
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      console.log(result?.assets[0]);
+      const file = result?.assets[0];
+      setProfileInfo((state) => ({
+        ...state,
+        file: {
+          uri: file?.uri,
+          type: file?.type,
+          name: file?.fileName ?? profile?.uid,
+        },
+        photoUrl: file?.uri,
+      }));
+    }
+  };
+
+  const handleSave = async () => {
+    const formData = new FormData();
+    formData.append('display_name', String(profileInfo.display_name));
+    formData.append('phone', String(profileInfo.phone));
+    formData.append('height', Number(profileInfo.height ?? 0));
+    formData.append('weight', Number(profileInfo.weight ?? 0));
+    formData.append('gender', String(profileInfo.gender));
+    formData.append('dob', String(profileInfo.dob));
+    formData.append('blood_group', String(profileInfo.blood_group));
+    if (profileInfo?.file) {
+      formData.append('file', profileInfo?.file, profileInfo?.file?.fileName ?? profile?.uid);
+    }
+
+    try {
+      const response = unwrapResult(
+        await dispatch(updateUserProfile(formData)),
+      );
+      if (response?.statusCode == 200) {
+        AlertNotification({
+          title: 'Save Success!',
+          textBody: response?.message,
+          variant: ALERT_TOAST,
+          type: ALERT_SUCCESS,
+        });
+      }
+    } catch (error) {
+      console.error('Updating profile failed:', error);
+      if (!error?.statusCode) {
+        AlertNotification({
+          title: 'Something was wrong. Try again.',
+          textBody: 'An error occurred while updating your profile.',
+          variant: ALERT_TOAST,
+          type: ALERT_DANGER,
+        });
+      }
+    }
+  };
+
+  console.log({ profileInfo, profile });
+
   return (
     <View style={styles.container}>
-      {loading && <Loading />}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back-outline" size={22} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Profile</Text>
-      </View>
-      <View style={styles.profileContainer}>
-        <Image
-          source={require('../assets/images/ck.jpg')}
-          style={styles.profileImage}
-        />
-        <TouchableOpacity style={styles.editButton}>
-          <Text style={styles.editButtonText}>Edit Picture</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.infoContainer}>
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Name</Text>
-          <TextInput style={styles.input} value={name} onChangeText={setName} />
+      <ScrollView style={styles.content}>
+        {loading && <Loading />}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back-outline" size={22} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>My Profile</Text>
         </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            editable={false}
+        <View style={styles.profileContainer}>
+          {profileInfo?.photoUrl ? (
+          <Image
+            style={styles.profileImage}
+            src={profileInfo?.photoUrl}
           />
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Contact</Text>
-          <TextInput
-            style={styles.input}
-            value={contact}
-            onChangeText={setContact}
+        ) : (
+          <Ionicons
+            style={[styles.profileImage, { borderWidth: 0, marginBottom: 0 }]}
+            name="person-circle-outline"
+            size={100}
           />
+        )}
+          <TouchableOpacity style={styles.editButton} onPress={pickImage}>
+            <Text style={styles.editButtonText}>Edit Picture</Text>
+          </TouchableOpacity>
         </View>
+        <View style={styles.infoContainer}>
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Name</Text>
+            <TextInput
+              style={styles.input}
+              value={profileInfo?.display_name}
+              onChangeText={(value) => {
+                setProfileInfo((state) => ({ ...state, display_name: value }));
+              }}
+            />
+          </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Height</Text>
-          <TextInput
-            style={styles.input}
-            value={height}
-            onChangeText={setHeight}
-            editable={false}
-          />
-        </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Email</Text>
+            <TextInput
+              style={styles.input}
+              value={profileInfo?.email}
+              editable={false}
+            />
+          </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Weight</Text>
-          <TextInput
-            style={styles.input}
-            value={weight}
-            onChangeText={setWeight}
-            editable={false}
-          />
-        </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Contact</Text>
+            <TextInput
+              style={styles.input}
+              value={profileInfo?.phone}
+              onChangeText={(value) => {
+                setProfileInfo((state) => ({ ...state, phone: value }));
+              }}
+            />
+          </View>
 
-        <View style={styles.infoRow}>
-          {/* add a calendar here */}
-          <Text style={styles.label}>Date of Birth</Text>
-          <TextInput
-            style={styles.input}
-            value={dob}
-            onChangeText={setDob}
-            editable={false}
-          />
-        </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Height (cm)</Text>
+            <TextInput
+              style={styles.input}
+              value={profileInfo?.height}
+              onChangeText={(value) => {
+                setProfileInfo((state) => ({ ...state, height: value }));
+              }}
+            />
+          </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Blood Group</Text>
-          <TextInput
-            style={styles.input}
-            value={bloodGroup}
-            onChangeText={setBloodGroup}
-            editable={false}
-          />
-        </View>
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Weight (kg)</Text>
+            <TextInput
+              style={styles.input}
+              value={profileInfo?.weight}
+              onChangeText={(value) => {
+                setProfileInfo((state) => ({ ...state, weight: value }));
+              }}
+            />
+          </View>
 
-        <View style={styles.infoRow}>
-          <Text style={styles.label}>Gender</Text>
-          <TextInput
-            style={styles.input}
-            value={gender}
-            onChangeText={setGender}
-            editable={false}
-          />
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Date of Birth</Text>
+            <DateTimePicker
+              testID="dateTimePicker"
+              value={new Date(profileInfo?.dob || null)}
+              mode={'date'}
+              onChange={(event, date) => {
+                date = date.toISOString();
+                setProfileInfo((state) => ({ ...state, dob: date }));
+              }}
+            />
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Blood Group</Text>
+            <DropdownSelect
+              placeholder="Select Blood Group"
+              defaultValue={{ label: profileInfo?.blood_group }}
+              data={[
+                { label: 'A+' },
+                { label: 'B+' },
+                { label: 'A-' },
+                { label: 'B-' },
+                { label: 'AB+' },
+                { label: 'AB-' },
+                { label: 'O+' },
+                { label: 'O-' },
+              ]}
+              onSelect={(item) => {
+                setProfileInfo((state) => ({
+                  ...state,
+                  blood_group: item?.label,
+                }));
+              }}
+            />
+          </View>
+
+          <View style={styles.infoRow}>
+            <Text style={styles.label}>Gender</Text>
+            <DropdownSelect
+              placeholder="Select Gender"
+              defaultValue={{ label: profileInfo?.gender }}
+              data={[{ label: 'Male' }, { label: 'Female' }]}
+              onSelect={(item) => {
+                setProfileInfo((state) => ({ ...state, gender: item?.label }));
+              }}
+            />
+          </View>
         </View>
-      </View>
+      </ScrollView>
+      <StickyButton title="Save Profile" onPress={handleSave} />
     </View>
   );
 };
@@ -148,6 +304,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#ffffff',
+  },
+  content: {
+    marginBottom: 50,
+    backgroundColor: 'white',
   },
   header: {
     flexDirection: 'row',
@@ -182,6 +342,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     marginTop: -55,
     marginBottom: 10,
+    resizeMode: 'cover',
   },
   editButton: {
     marginTop: 10,
@@ -211,6 +372,41 @@ const styles = StyleSheet.create({
     borderBottomColor: '#cccccc',
     padding: 10,
     flex: 1,
+  },
+
+  dropdownButtonStyle: {
+    flex: 1,
+    padding: 10,
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#cccccc',
+  },
+  dropdownButtonTxtStyle: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333333',
+  },
+  dropdownButtonArrowStyle: {
+    fontSize: 18,
+  },
+  dropdownMenuStyle: {
+    backgroundColor: '#E9ECEF',
+    borderRadius: 8,
+  },
+  dropdownItemStyle: {
+    width: '100%',
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: '#cccccc',
+  },
+  dropdownItemTxtStyle: {
+    flex: 1,
+    fontSize: 16,
+    color: '#333333',
   },
 });
 

@@ -3,12 +3,16 @@
  */
 import { APP_ENV } from '@env';
 const __DEV__ = APP_ENV === 'development';
-import { ANDROID_WEB_CLIENT_ID, IOS_WEB_CLIENT_ID, STRIPE_PUBLISHABLE_KEY } from '@env';
+import {
+  ANDROID_WEB_CLIENT_ID,
+  IOS_WEB_CLIENT_ID,
+  STRIPE_PUBLISHABLE_KEY,
+} from '@env';
 import React, { StrictMode, useEffect } from 'react';
 import { Platform, NativeModules } from 'react-native';
 globalThis.expo = {
   ...globalThis?.expo,
-  NativeModules
+  NativeModules,
 };
 import 'react-native-devsettings';
 import 'react-native-devsettings/withAsyncStorage';
@@ -21,10 +25,12 @@ import { AlertNotificationRoot } from 'react-native-alert-notification';
 import Layout from './Layout';
 import SplashScreen from './screens/SplashScreen';
 import { persistedStore, store } from './store';
+import Global_Styles from './utils/Global_Styles';
 
-const WEB_CLIENT_ID = Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;;
+const WEB_CLIENT_ID =
+  Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;
 
-export default function APP () {
+export default function APP() {
   useEffect(() => {
     GoogleSignin.configure({
       webClientId: WEB_CLIENT_ID,
@@ -37,7 +43,15 @@ export default function APP () {
       <StrictMode>
         <Provider store={store}>
           <PersistGate loading={<SplashScreen />} persistor={persistedStore}>
-            <AlertNotificationRoot>
+            <AlertNotificationRoot
+              colors={[
+                {
+                  card: 'white',
+                  label: 'black',
+                  warning: Global_Styles.PrimaryColour,
+                },
+              ]}
+            >
               {/* <StripeProvider
                 publishableKey={SPEAKN_STRIPE_PUBLISHABLE_KEY}
                 urlScheme="doctorapp">
@@ -50,4 +64,4 @@ export default function APP () {
       </StrictMode>
     </>
   );
-};
+}
