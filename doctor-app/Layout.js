@@ -21,7 +21,6 @@ export default function Layout() {
 
   const refreshToken = useCallback((isAccessTokenExpired) => {
     auth.onAuthStateChanged(async (user) => {
-      console.log({user});
       if (user) {
         if (isAccessTokenExpired) {
           const refreshUser = await user.getIdTokenResult(true);

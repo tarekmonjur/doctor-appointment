@@ -2,19 +2,20 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { authLogout, userSelector } from './../../../store';
+import { authLogout, userSelector, profileSelector } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
 
 const TopBar = ({ navigation }) => {
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
+  const profile = useSelector(profileSelector);
 
   return (
     <View style={homeStyles.welcome_container}>
       <TouchableOpacity style={homeStyles.logoContainer}>
         <View style={homeStyles.logo}>
-          {user?.photoUrl ? (
-            <Image source={user?.photoUrl} style={homeStyles.profileImage} />
+          {profile?.photoUrl || user?.photoURL ? (
+            <Image src={profile?.photoUrl || user?.photoURL} style={homeStyles.profileImage} />
           ) : (
             <Ionicons name="person-circle-outline" size={55} />
           )}
@@ -24,7 +25,7 @@ const TopBar = ({ navigation }) => {
       <View style={homeStyles.textContainer}>
         <TouchableOpacity>
           <Text style={homeStyles.welcome_container_Text1}>
-            Hey, {user?.displayName}
+            {profile?.display_name || user?.displayName}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => dispatch(authLogout())}>
@@ -69,11 +70,12 @@ const homeStyles = StyleSheet.create({
     flex: 3,
   },
   welcome_container_Text1: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '600',
   },
   welcome_container_Text2: {
     fontSize: 14,
+    fontWeight: '600',
   },
   notificationIconContainer: {
     flex: 1,

@@ -34,6 +34,9 @@ export function handleFirebaseError(error) {
   } else if (code === 'auth/network-request-failed') {
     message = 'Network request failed.';
     errorMessage = 'Please check your internet connection.';
+  } else if (code === 'auth/user-token-expired') {
+    message = 'Token expired.';
+    errorMessage = 'Please login again.';
   }
 
   return { code, message, errorMessage };

@@ -10,17 +10,33 @@ import {
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import Global_Styles from '../../utils/Global_Styles';
-import { DoctorsData } from '../../utils/data/DoctorsData';
+import { useGetBookingsQuery } from './../../store/slices';
+import ProfileImage from './../../assets/images/doc1.png';
+import Loading from '../Loading';
 
 const PreviousAppointments = ({ onClose }) => {
+  const { data, isLoading } = useGetBookingsQuery({});
   const renderItem = ({ item }) => (
     <View style={styles.item}>
       <View style={styles.imageContainer}>
-        <Image source={item.image} style={styles.image} />
+        {item?.doctor?.photoUrl ? (
+          <Image
+            style={styles.image}
+            src={item?.doctor?.photoUrl}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            style={styles.image}
+            source={ProfileImage}
+            resizeMode="cover"
+          />
+        )}
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.designation}>{item.designation}</Text>
+        <Text style={styles.name}>{item?.doctor?.display_name}</Text>
+        <Text style={styles.designation}>{item?.doctor?.title || item?.doctor?.expertiseList?.join(', ')}</Text>
+        <Text style={styles.designation}>Date: {item?.date}</Text>
       </View>
     </View>
   );
@@ -35,13 +51,14 @@ const PreviousAppointments = ({ onClose }) => {
               <FontAwesome name="close" size={20} color="white" />
             </TouchableOpacity>
           </View>
+          {isLoading ? <Loading size="small" /> : 
           <FlatList
-            data={DoctorsData}
+            data={data ?? []}
             renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
+            keyExtractor={(item) => item.booking_id}
             contentContainerStyle={styles.flatListContent}
             showsVerticalScrollIndicator={false}
-          />
+          />}
         </View>
       </View>
     </Modal>
@@ -63,12 +80,12 @@ const styles = StyleSheet.create({
   },
   modalHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Global_Styles.PrimaryColour,
-    paddingTop: 50,
+    paddingTop: 20,
     paddingBottom: 20,
-    paddingHorizontal: 20,
+    height: 80,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderBottomLeftRadius: 40,

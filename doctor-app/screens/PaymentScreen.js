@@ -69,7 +69,6 @@ const Payment = ({ navigation }) => {
       doctor_id: booking?.doctor?.uid,
       service_id: booking?.service?.service_id,
     });
-    console.log(result?.data);
     if (!result?.data) {
       return;
     }

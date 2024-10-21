@@ -110,7 +110,6 @@ const MyProfile = ({ navigation }) => {
     });
 
     if (!result.canceled) {
-      console.log(result?.assets[0]);
       const file = result?.assets[0];
       setProfileInfo((state) => ({
         ...state,
@@ -134,7 +133,11 @@ const MyProfile = ({ navigation }) => {
     formData.append('dob', String(profileInfo.dob));
     formData.append('blood_group', String(profileInfo.blood_group));
     if (profileInfo?.file) {
-      formData.append('file', profileInfo?.file, profileInfo?.file?.fileName ?? profile?.uid);
+      formData.append(
+        'file',
+        profileInfo?.file,
+        profileInfo?.file?.fileName ?? profile?.uid,
+      );
     }
 
     try {
@@ -162,8 +165,6 @@ const MyProfile = ({ navigation }) => {
     }
   };
 
-  console.log({ profileInfo, profile });
-
   return (
     <View style={styles.container}>
       <ScrollView style={styles.content}>
@@ -176,17 +177,14 @@ const MyProfile = ({ navigation }) => {
         </View>
         <View style={styles.profileContainer}>
           {profileInfo?.photoUrl ? (
-          <Image
-            style={styles.profileImage}
-            src={profileInfo?.photoUrl}
-          />
-        ) : (
-          <Ionicons
-            style={[styles.profileImage, { borderWidth: 0, marginBottom: 0 }]}
-            name="person-circle-outline"
-            size={100}
-          />
-        )}
+            <Image style={styles.profileImage} src={profileInfo?.photoUrl} />
+          ) : (
+            <Ionicons
+              style={[styles.profileImage, { borderWidth: 0, marginBottom: 0 }]}
+              name="person-circle-outline"
+              size={100}
+            />
+          )}
           <TouchableOpacity style={styles.editButton} onPress={pickImage}>
             <Text style={styles.editButtonText}>Edit Picture</Text>
           </TouchableOpacity>

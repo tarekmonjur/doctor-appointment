@@ -90,7 +90,7 @@ export const authLogin = createAsyncThunk(
         payload?.email,
         payload?.password,
       );
-      const idToken = await userCredential.user.getIdToken();
+      const idToken = await userCredential.user.getIdToken(true);
 
       if (!userCredential?.user?.emailVerified) {
         return rejectWithValue({
@@ -125,7 +125,7 @@ export const authLogin = createAsyncThunk(
               providerData: undefined,
               reloadUserInfo: undefined,
             };
-            return { ...authUser, ...response?.data?.data };
+            return { user: authUser, profile: response?.data?.data };
           }
         }
       }
@@ -194,7 +194,7 @@ export const authGoogleSignIn = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return { ...singInToken?.user, ...response?.data?.data };
+            return { user: singInToken?.user, profile: response?.data?.data };
           }
         }
       }
@@ -390,6 +390,7 @@ export const authLogout = createAsyncThunk(
           },
         });
         try {
+          await auth.signOut();
           await signOut(auth);
           await GoogleSignin.signOut();
         } catch (err) {}
@@ -716,7 +717,8 @@ export const AuthSlice = createSlice({
         state.providerLoading = false;
 
         if (action?.payload) {
-          state.user = action?.payload;
+          state.user = action?.payload?.user;
+          state.profile = action?.payload?.profile;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -739,7 +741,8 @@ export const AuthSlice = createSlice({
       .addCase(authLogin.fulfilled, (state, action) => {
         state.loading = false;
         if (action?.payload) {
-          state.user = action?.payload;
+          state.user = action?.payload?.user;
+          state.profile = action?.payload?.profile;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -778,13 +781,13 @@ export const AuthSlice = createSlice({
       })
       .addCase(authLogout.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = false;
+        state.user = null;
+        state.profile = {};
         state.error = null;
         state.isAuthenticated = false;
       })
       .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
-        state.user = null;
         state.error = action.payload;
       })
       // region PROFILE UPDATE ACTION
