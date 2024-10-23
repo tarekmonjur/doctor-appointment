@@ -27,9 +27,8 @@ const authPersistConfig = {
     'isVerifyNeeded',
     'providerLoading',
     'booking',
-    'profile',
   ],
-  whitelist: ['user', 'isAuthenticated'],
+  whitelist: ['user', 'isAuthenticated', 'profile'],
 };
 
 const rootReducer = combineReducers({

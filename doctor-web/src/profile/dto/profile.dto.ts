@@ -117,7 +117,9 @@ export class ProfileDto {
   dob?: string;
 
   @IsBoolean()
-  @Transform((value) => Boolean(value))
+  @Transform((params) => {
+    return ![false, 'false', 'False'].includes(String(params?.value));
+  })
   @IsOptional()
   @ApiPropertyOptional({ description: 'Notification settings of the profile' })
   notification_enabled?: boolean;

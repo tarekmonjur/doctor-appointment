@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,11 @@ import {
   TouchableOpacity,
   Switch,
   FlatList,
+  Linking,
+  Alert,
+  Platform,
 } from 'react-native';
+import messaging from '@react-native-firebase/messaging';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,7 +19,11 @@ import InviteFriend from './InviteFriend';
 import PreviousAppointments from './PreviousAppointments';
 import Help from './Help';
 import { menuData } from '../../utils/data/MenuData';
-import { userSelector, profileSelector, updateUserProfile } from './../../store';
+import {
+  userSelector,
+  profileSelector,
+  updateUserProfile,
+} from './../../store';
 import {
   AlertNotification,
   ALERT_DIALOG,
@@ -25,19 +33,84 @@ import {
   ALERT_SUCCESS,
 } from './../AlertNotification';
 
+function handlePermissionDenied() {
+  Alert.alert(
+    'Permission Denied',
+    'Push notifications are disabled. Please enable them in the app settings to receive notifications.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Open Settings',
+        onPress: () => openAppSettings(),
+      },
+    ],
+    { cancelable: true }
+  );
+}
+
+function handlePermissionEnabled() {
+  Alert.alert(
+    'Permission Enabled',
+    'Push notifications are enabled. Please disable them in the app settings to receive notifications.',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Open Settings',
+        onPress: () => openAppSettings(),
+      },
+    ],
+    { cancelable: true }
+  );
+}
+
+function openAppSettings() {
+  if (Platform.OS === 'ios') {
+    Linking.openURL('app-settings:'); // Opens iOS app-specific settings page
+  }
+}
+
 const Menu = ({ navigation }) => {
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
   const profile = useSelector(profileSelector);
 
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(profile?.notification_enabled ?? false);
+  const [isNotificationEnabled, setIsNotificationEnabled] = useState(false);
   const [selectedSheet, setSelectedSheet] = useState(null);
 
+  const handleNotificationPermission = async () => {
+    if (profile?.notification_enabled) {
+      setIsNotificationEnabled(profile?.notification_enabled);
+    }
+    if (!profile?.notification_enabled) {
+      try {
+        const isPermission = await messaging().hasPermission();
+        if (isPermission === messaging.AuthorizationStatus.AUTHORIZED) {
+          setIsNotificationEnabled(notificationEnabled);
+          const formData = new FormData();
+          formData.append('notification_enabled', isNotificationEnabled);
+          dispatch(updateUserProfile(formData))
+        }
+      } catch (err) {}
+    }
+  };
+
+  useEffect(() => {
+    handleNotificationPermission();
+  }, [profile]);
+
   const toggleSwitch = async () => {
-    setIsNotificationEnabled((previousState) => !previousState);
     try {
+      const notificationEnabled = !isNotificationEnabled;
+      const authStatus = await messaging().hasPermission();
+      if (notificationEnabled && authStatus === messaging.AuthorizationStatus.DENIED) {
+        handlePermissionDenied();
+      }
+      if (!notificationEnabled && authStatus === messaging.AuthorizationStatus.AUTHORIZED) {
+        handlePermissionEnabled();
+      }
       const formData = new FormData();
-      formData.append('notification_enabled', isNotificationEnabled);
+      formData.append('notification_enabled', notificationEnabled);
+      setIsNotificationEnabled(notificationEnabled);
       const response = unwrapResult(
         await dispatch(updateUserProfile(formData)),
       );
@@ -60,8 +133,7 @@ const Menu = ({ navigation }) => {
         });
       }
     }
-  }
-    
+  };
 
   const handleMenuPress = (label) => {
     if (label === 'Invite a friend') {

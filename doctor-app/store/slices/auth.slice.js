@@ -568,6 +568,7 @@ export const AuthSlice = createSlice({
   reducers: {
     logout(state, action) {
       state.user = null;
+      state.profile = {};
       state.isAuthenticated = false;
     },
     refreshAuth(state, action) {
@@ -628,9 +629,8 @@ export const AuthSlice = createSlice({
         state.loading = false;
 
         if (action?.payload?.statusCode === 200) {
-          const currentData = current(state.profile);
           state.profile = {
-            ...currentData,
+            ...state.profile,
             ...action?.payload?.data,
           };
           state.error = null;
@@ -796,11 +796,10 @@ export const AuthSlice = createSlice({
         state.error = null;
       })
       .addCase(updateUserProfile.fulfilled, (state, action) => {
-        const placeholderData = current(state.profile);
         const actionData = action?.payload?.data;
         state.loading = false;
         state.profile = {
-          ...placeholderData,
+          ...state.profile,
           ...actionData,
         };
         state.error = null;
