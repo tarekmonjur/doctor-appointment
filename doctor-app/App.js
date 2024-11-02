@@ -6,7 +6,7 @@ const __DEV__ = APP_ENV === 'development';
 import {
   ANDROID_WEB_CLIENT_ID,
   IOS_WEB_CLIENT_ID,
-  STRIPE_PUBLISHABLE_KEY,
+  // STRIPE_PUBLISHABLE_KEY,
 } from '@env';
 import React, { StrictMode, useEffect } from 'react';
 import { Platform, NativeModules } from 'react-native';

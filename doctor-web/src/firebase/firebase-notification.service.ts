@@ -6,137 +6,153 @@ import { IUnsafeObject } from '@app/common/types';
 export class FirebaseNotificationService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
-  async sendNotification(
+  async sendNotificationByTopic(
     receiverId: string,
     senderId: string,
-    content: IUnsafeObject<string> = {},
+    notificationFunc: (
+      receiver: IUnsafeObject<any>,
+      sender: IUnsafeObject<any>,
+    ) => IUnsafeObject<string>,
     context: IUnsafeObject<any> = {},
   ) {
-    // Get the owners details
-    const fireStore = this.firebaseService.getFireStore();
-    const receiver: any = (
-      await fireStore
-        .collection(this.firebaseService.collections.profiles)
-        .doc(receiverId)
-        .get()
-    ).data();
+    try {
+      // Get the owners details
+      const fireStore = this.firebaseService.getFireStore();
+      const receiver: any = (
+        await fireStore
+          .collection(this.firebaseService.collections.profiles)
+          .doc(receiverId)
+          .get()
+      ).data();
 
-    if (!receiver?.notification_enabled) {
-      return;
-    }
+      if (!receiver?.notification_enabled) {
+        return;
+      }
 
-    const sender: any = (
-      await fireStore
-        .collection(this.firebaseService.collections.profiles)
-        .doc(senderId)
-        .get()
-    ).data();
+      const sender: any = (
+        await fireStore
+          .collection(this.firebaseService.collections.profiles)
+          .doc(senderId)
+          .get()
+      ).data();
 
-    const data = {
-      // receiver: JSON.stringify(receiver),
-      // sender: JSON.stringify(sender),
-      context: JSON.stringify(context),
-    };
-
-    let notification = {};
-    if (content?.title && content?.body) {
-      notification = {
-        title: content?.title,
-        body: content?.body,
+      const content = notificationFunc(receiver, sender);
+      const data = {
+        receiver: JSON.stringify({
+          uid: receiver?.uid,
+          name: receiver?.display_name,
+          role: receiver?.role,
+        }),
+        sender: JSON.stringify({
+          uid: sender?.uid,
+          name: sender?.display_name,
+          role: sender?.role,
+        }),
+        context: JSON.stringify(context),
       };
-    }
 
-    console.log({
-      data,
-      notification,
-      token: receiver?.notification_tokens?.elements?.[0],
-    });
+      // console.log({
+      //   data,
+      //   notification,
+      //   token: receiver?.notification_tokens,
+      // });
 
-    const result = await this.firebaseService.getMessage().send({
-      token: receiver?.notification_tokens?.elements
-        ? receiver?.notification_tokens?.elements?.[0]
-        : '',
-      data,
-      notification,
-      apns: {
-        payload: {
-          aps: {
-            'content-available': true,
-            priority: 'high',
-          },
-        },
-      },
-    });
-    console.log('notification result', JSON.stringify(result));
-  }
-
-  async sendNotificationForEach(
-    receiverId: string,
-    senderId: string,
-    content: IUnsafeObject<string> = {},
-    context: IUnsafeObject<any> = {},
-  ) {
-    // Get the owners details
-    const fireStore = this.firebaseService.getFireStore();
-    const receiver: any = (
-      await fireStore
-        .collection(this.firebaseService.collections.profiles)
-        .doc(receiverId)
-        .get()
-    ).data();
-
-    if (!receiver?.notification_enabled) {
-      return;
-    }
-
-    const sender: any = (
-      await fireStore
-        .collection(this.firebaseService.collections.profiles)
-        .doc(senderId)
-        .get()
-    ).data();
-
-    const data = {
-      receiver: JSON.stringify(receiver),
-      sender: JSON.stringify(sender),
-      context: JSON.stringify(context),
-    };
-
-    let notification = null;
-    if (content?.title && content?.message) {
-      notification = {
-        title: content?.title,
-        message: content?.message,
-      };
-    }
-
-    console.log({
-      data,
-      notification,
-    });
-
-    const result = await this.firebaseService
-      .getMessage()
-      .sendEachForMulticast({
-        tokens: receiver?.notification_tokens?.elements
-          ? receiver?.notification_tokens?.elements
-          : [],
+      const result = await this.firebaseService.getMessage().send({
+        topic: 'booking',
         data,
-        notification,
+        notification: content,
         apns: {
           payload: {
             aps: {
-              // Required for background/quit data-only messages on iOS
-              // Note: iOS frequently will receive the message but decline to deliver it to your app.
-              //           This is an Apple design choice to favor user battery life over data-only delivery
-              //           reliability. It is not under app control, though you may see the behavior in device logs.
-              'content-available': true,
-              // Required for background/quit data-only messages on Android
+              contentAvailable: true,
               priority: 'high',
             },
           },
         },
+        android: {
+          priority: 'high',
+        },
       });
-    console.log('notification result', result);
+      console.log('notification result', JSON.stringify(result));
+    } catch (error) {
+      console.error('notification error', error);
+    }
+  }
+
+  async sendNotificationByToken(
+    receiverId: string,
+    senderId: string,
+    notificationFunc: (
+      receiver: IUnsafeObject<any>,
+      sender: IUnsafeObject<any>,
+    ) => IUnsafeObject<string>,
+    context: IUnsafeObject<any> = {},
+  ) {
+    try {
+      // Get the owners details
+      const fireStore = this.firebaseService.getFireStore();
+      const receiver: any = (
+        await fireStore
+          .collection(this.firebaseService.collections.profiles)
+          .doc(receiverId)
+          .get()
+      ).data();
+
+      if (!receiver?.notification_enabled) {
+        return;
+      }
+
+      const sender: any = (
+        await fireStore
+          .collection(this.firebaseService.collections.profiles)
+          .doc(senderId)
+          .get()
+      ).data();
+
+      const content = notificationFunc(receiver, sender);
+      const data = {
+        receiver: JSON.stringify({
+          uid: receiver?.uid,
+          display_name: receiver?.display_name,
+          role: receiver?.role,
+        }),
+        sender: JSON.stringify({
+          uid: sender?.uid,
+          display_name: sender?.display_name,
+          role: sender?.role,
+        }),
+        context: JSON.stringify(context),
+      };
+
+      // console.log({
+      //   data,
+      //   notification,
+      //   tokens: receiver?.notification_tokens,
+      // });
+
+      const result = await this.firebaseService
+        .getMessage()
+        .sendEachForMulticast({
+          tokens: Array.isArray(receiver?.notification_tokens)
+            ? receiver?.notification_tokens
+            : [],
+          data,
+          notification: content,
+          apns: {
+            payload: {
+              aps: {
+                contentAvailable: true,
+                priority: 'high',
+              },
+            },
+          },
+          android: {
+            priority: 'high',
+          },
+        });
+      console.log('notification result', JSON.stringify(result));
+    } catch (error) {
+      console.log('notification error', error);
+    }
   }
 }

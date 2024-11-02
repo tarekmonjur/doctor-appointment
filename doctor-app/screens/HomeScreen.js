@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, PermissionsAndroid, Platform } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import messaging from '@react-native-firebase/messaging';
 import { profileSelector, updateUserProfile } from './../store/slices';
@@ -14,14 +14,24 @@ const HomeScreen = ({ navigation }) => {
 
   const requestUserNotificationPermission = async () => {
     try {
-      const isPermission = await messaging().hasPermission();
-      if (isPermission) {
-        return;
+      let enabledPermission = false;
+      if (Platform.OS === 'ios') {
+        const isPermission = await messaging().hasPermission();
+        if (isPermission) {
+          return;
+        }
+        const permissionStatus = await messaging().requestPermission();
+
+        enabledPermission =
+        permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+        permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      } else {
+        const isPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+        if (isPermission) {
+          return;
+        }
+        enabledPermission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS) === 'granted';
       }
-      const permissionStatus = await messaging().requestPermission();
-      const enabledPermission =
-      permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-      permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
       if (enabledPermission && !profile?.notification_enabled) {
         if(!messaging().isDeviceRegisteredForRemoteMessages) {
@@ -40,25 +50,7 @@ const HomeScreen = ({ navigation }) => {
 
   useEffect(() => {
     requestUserNotificationPermission();
-
-    // Listen for foreground messages
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      console.log('A new FCM message arrived!', JSON.stringify(remoteMessage));
-    });
-
-    // Listen for background messages
-    messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-      console.log('Message handled in the background!', remoteMessage);
-
-      // You can store this background notification like in the foreground
-      // Save to AsyncStorage or other persistence method
-    });
-
-    // return () => {
-    //   // Unsubscribe when not needed
-    //   unsubscribe();
-    // };
-  }, []);
+  }, [profile]);
 
   return (
     <ScrollView contentContainerStyle={homeStyles.container}>

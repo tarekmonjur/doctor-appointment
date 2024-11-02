@@ -250,12 +250,14 @@ export class BookingService {
       .doc(bookingData?.booking_id)
       .set(updatePayload, { merge: true });
 
-    await this.firebaseNotification.sendNotification(
+    await this.firebaseNotification.sendNotificationByTopic(
       bookingData.customer_id,
       bookingData.doctor_id,
-      {
-        title: 'Booking Update',
-        body: 'Doctor reschedule your booking.',
+      (receiver: IUnsafeObject<any>, sender: IUnsafeObject<any>) => {
+        return {
+          title: 'Booking Update',
+          body: `${receiver?.display_name} your booking with ${sender?.display_name} has reschedule at ${updatePayload?.date}`,
+        };
       },
     );
 

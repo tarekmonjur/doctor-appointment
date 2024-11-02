@@ -10,6 +10,7 @@ import {
   Linking,
   Alert,
   Platform,
+  PermissionsAndroid,
   AppState,
 } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
@@ -64,7 +65,7 @@ function handlePermissionEnabled() {
   );
 }
 
-function openAppSettings () {
+function openAppSettings() {
   if (Platform.OS === 'ios') {
     Linking.openURL('app-settings:');
   } else {
@@ -77,7 +78,9 @@ const Menu = ({ navigation }) => {
   const user = useSelector(userSelector);
   const profile = useSelector(profileSelector);
 
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(profile?.notification_enabled ?? false);
+  const [isNotificationEnabled, setIsNotificationEnabled] = useState(
+    profile?.notification_enabled ?? false,
+  );
   const [selectedSheet, setSelectedSheet] = useState(null);
 
   useEffect(() => {
@@ -87,17 +90,22 @@ const Menu = ({ navigation }) => {
   const handleNotification = async (notificationEnabled, permissionStatus) => {
     try {
       let messageToken = '';
-      if (notificationEnabled && permissionStatus === messaging.AuthorizationStatus.AUTHORIZED) {
-        if(!messaging().isDeviceRegisteredForRemoteMessages) {
+      if (
+        notificationEnabled &&
+        permissionStatus === messaging.AuthorizationStatus.AUTHORIZED
+      ) {
+        if (!messaging().isDeviceRegisteredForRemoteMessages) {
           await messaging().registerDeviceForRemoteMessages();
         }
         messageToken = await messaging().getToken();
+        console.log({messageToken});
       }
 
       setIsNotificationEnabled(notificationEnabled);
       const formData = new FormData();
       formData.append('notification_tokens', messageToken);
       formData.append('notification_enabled', notificationEnabled);
+      console.log(formData);
       const response = unwrapResult(
         await dispatch(updateUserProfile(formData)),
       );
@@ -124,7 +132,12 @@ const Menu = ({ navigation }) => {
 
   const toggleSwitch = async () => {
     try {
-      const permissionStatus = await messaging().hasPermission();
+      const permissionStatus =
+        Platform.OS === 'ios'
+          ? await messaging().hasPermission()
+          : await PermissionsAndroid.check(
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+            ) ? 1 : 0;
       const notificationEnabled = !isNotificationEnabled;
       if (
         notificationEnabled &&

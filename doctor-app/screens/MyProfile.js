@@ -7,6 +7,7 @@ import {
   TextInput,
   Image,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
@@ -74,6 +75,7 @@ const MyProfile = ({ navigation }) => {
   const dispatch = useDispatch();
   const { profile, error, loading } = useSelector(authSelector);
   const [profileInfo, setProfileInfo] = useState({});
+  const [showDate, setShowDate] = useState(false);
 
   useEffect(() => {
     dispatch(fetchUserProfile());
@@ -165,6 +167,48 @@ const MyProfile = ({ navigation }) => {
     }
   };
 
+  const renderDatePicker = () => {
+    if (Platform.OS === 'ios') {
+      return (
+        <DateTimePicker
+          testID="dateTimePicker"
+          value={new Date(profileInfo?.dob || null)}
+          mode={'date'}
+          onChange={(event, date) => {
+            date = date.toISOString();
+            setProfileInfo((state) => ({ ...state, dob: date }));
+          }}
+        />
+      );
+    }
+
+    if (showDate) {
+      return (
+        <DateTimePicker
+          testID="dateTimePicker"
+          value={new Date(profileInfo?.dob || null)}
+          mode={'date'}
+          onChange={(event, date) => {
+            date = date.toISOString();
+            setProfileInfo((state) => ({ ...state, dob: date }));
+            setShowDate(false);
+          }}
+        />
+      );
+    } else {
+      return (
+        <TouchableOpacity
+          style={{ backgroundColor: '#E9ECEF', padding: 10, borderRadius: 10 }}
+          onPress={() => setShowDate(true)}
+        >
+          <Text style={{ fontSize: 16, fontWeight: 'bold' }}>
+            {new Date(profileInfo?.dob).toLocaleDateString()}
+          </Text>
+        </TouchableOpacity>
+      );
+    }
+  };
+
   return (
     <View style={styles.container}>
       <ScrollView style={styles.content}>
@@ -245,15 +289,7 @@ const MyProfile = ({ navigation }) => {
 
           <View style={styles.infoRow}>
             <Text style={styles.label}>Date of Birth</Text>
-            <DateTimePicker
-              testID="dateTimePicker"
-              value={new Date(profileInfo?.dob || null)}
-              mode={'date'}
-              onChange={(event, date) => {
-                date = date.toISOString();
-                setProfileInfo((state) => ({ ...state, dob: date }));
-              }}
-            />
+            {renderDatePicker()}
           </View>
 
           <View style={styles.infoRow}>

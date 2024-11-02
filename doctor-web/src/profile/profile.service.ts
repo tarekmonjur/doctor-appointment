@@ -155,14 +155,19 @@ export class ProfileService {
         }
       }
 
-      if (profileDto?.notification_tokens) {
-        updatedProfile.notification_tokens = FieldValue.arrayUnion(
-          profileDto?.notification_tokens,
-        );
-      }
-
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
       const updatedProfilePlain = classToPlain(updatedProfile);
+
+      if (
+        profileDto?.notification_tokens &&
+        profileDto?.notification_tokens !== ''
+      ) {
+        updatedProfilePlain.notification_tokens = FieldValue.arrayUnion(
+          updatedProfilePlain?.notification_tokens,
+        );
+      } else {
+        delete updatedProfilePlain?.notification_tokens;
+      }
 
       await this.firebaseService
         .getFirestore()

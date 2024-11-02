@@ -15,9 +15,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "plugins": [
       [
         "expo-build-properties",
@@ -47,15 +45,11 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.doctor.appointment.009911",
-      "associatedDomains": [
-        "applinks:localhost"
-      ],
+      "associatedDomains": ["applinks:localhost"],
       "infoPlist": {
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": [
-              "doctor-appointment-app"
-            ]
+            "CFBundleURLSchemes": ["doctor-appointment-app"]
           }
         ]
       },
@@ -75,18 +69,19 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
+          "category": ["BROWSABLE", "DEFAULT"],
           "data": {
             "scheme": "http",
-            "host": "localhost",
+            "host": "doctor-appointment-app",
             "pathPrefix": "/"
           }
         }
       ],
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
