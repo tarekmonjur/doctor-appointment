@@ -10,6 +10,7 @@ import {
   Linking,
   Alert,
   Platform,
+  AppState,
 } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import { useDispatch, useSelector } from 'react-redux';
@@ -44,7 +45,7 @@ function handlePermissionDenied() {
         onPress: () => openAppSettings(),
       },
     ],
-    { cancelable: true }
+    { cancelable: true },
   );
 }
 
@@ -59,13 +60,15 @@ function handlePermissionEnabled() {
         onPress: () => openAppSettings(),
       },
     ],
-    { cancelable: true }
+    { cancelable: true },
   );
 }
 
-function openAppSettings() {
+function openAppSettings () {
   if (Platform.OS === 'ios') {
-    Linking.openURL('app-settings:'); // Opens iOS app-specific settings page
+    Linking.openURL('app-settings:');
+  } else {
+    Linking.openSettings();
   }
 }
 
@@ -74,43 +77,27 @@ const Menu = ({ navigation }) => {
   const user = useSelector(userSelector);
   const profile = useSelector(profileSelector);
 
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(false);
+  const [isNotificationEnabled, setIsNotificationEnabled] = useState(profile?.notification_enabled ?? false);
   const [selectedSheet, setSelectedSheet] = useState(null);
 
-  const handleNotificationPermission = async () => {
-    if (profile?.notification_enabled) {
-      setIsNotificationEnabled(profile?.notification_enabled);
-    }
-    if (!profile?.notification_enabled) {
-      try {
-        const isPermission = await messaging().hasPermission();
-        if (isPermission === messaging.AuthorizationStatus.AUTHORIZED) {
-          setIsNotificationEnabled(notificationEnabled);
-          const formData = new FormData();
-          formData.append('notification_enabled', isNotificationEnabled);
-          dispatch(updateUserProfile(formData))
-        }
-      } catch (err) {}
-    }
-  };
-
   useEffect(() => {
-    handleNotificationPermission();
+    setIsNotificationEnabled(profile?.notification_enabled);
   }, [profile]);
 
-  const toggleSwitch = async () => {
+  const handleNotification = async (notificationEnabled, permissionStatus) => {
     try {
-      const notificationEnabled = !isNotificationEnabled;
-      const authStatus = await messaging().hasPermission();
-      if (notificationEnabled && authStatus === messaging.AuthorizationStatus.DENIED) {
-        handlePermissionDenied();
+      let messageToken = '';
+      if (notificationEnabled && permissionStatus === messaging.AuthorizationStatus.AUTHORIZED) {
+        if(!messaging().isDeviceRegisteredForRemoteMessages) {
+          await messaging().registerDeviceForRemoteMessages();
+        }
+        messageToken = await messaging().getToken();
       }
-      if (!notificationEnabled && authStatus === messaging.AuthorizationStatus.AUTHORIZED) {
-        handlePermissionEnabled();
-      }
-      const formData = new FormData();
-      formData.append('notification_enabled', notificationEnabled);
+
       setIsNotificationEnabled(notificationEnabled);
+      const formData = new FormData();
+      formData.append('notification_tokens', messageToken);
+      formData.append('notification_enabled', notificationEnabled);
       const response = unwrapResult(
         await dispatch(updateUserProfile(formData)),
       );
@@ -123,7 +110,7 @@ const Menu = ({ navigation }) => {
         });
       }
     } catch (error) {
-      console.log('profile update error', error);
+      console.error('profile update error', error);
       if (error?.statusCode) {
         AlertNotification({
           title: 'Something was wrong. Try again.',
@@ -132,6 +119,30 @@ const Menu = ({ navigation }) => {
           type: ALERT_DANGER,
         });
       }
+    }
+  };
+
+  const toggleSwitch = async () => {
+    try {
+      const permissionStatus = await messaging().hasPermission();
+      const notificationEnabled = !isNotificationEnabled;
+      if (
+        notificationEnabled &&
+        permissionStatus === messaging.AuthorizationStatus.DENIED
+      ) {
+        handlePermissionDenied(); // make enable
+        return;
+      }
+      if (
+        !notificationEnabled &&
+        permissionStatus === messaging.AuthorizationStatus.AUTHORIZED
+      ) {
+        handlePermissionEnabled(); // make disable
+        return;
+      }
+      await handleNotification(notificationEnabled, permissionStatus);
+    } catch (error) {
+      console.error('profile update error', error);
     }
   };
 

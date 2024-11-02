@@ -6,7 +6,7 @@ import Loading from './../components/Loading';
 import { useGetDoctorsQuery } from './../store/slices';
 
 const ExploreScreen = () => {
-  const [query, setQuery] = useState({ limit: 50 });
+  const [query, setQuery] = useState({ limit: 50, search: '' });
   const { data, isLoading } = useGetDoctorsQuery({ ...query });
   const handleSearch = (search) => {
     if (search?.length > 2) {

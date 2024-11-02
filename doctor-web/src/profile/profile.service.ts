@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus } from '@nestjs/common';
+import { FieldValue } from 'firebase-admin/firestore';
 import { FirebaseService } from '../firebase/firebase.service';
 import { ProfileDto } from './dto/profile.dto';
 import { IApiResponse, IUnsafeObject } from '@common/types';
@@ -152,6 +153,12 @@ export class ProfileService {
           console.error('Error parsing services:', error);
           throw new Error('Invalid services format');
         }
+      }
+
+      if (profileDto?.notification_tokens) {
+        updatedProfile.notification_tokens = FieldValue.arrayUnion(
+          profileDto?.notification_tokens,
+        );
       }
 
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..

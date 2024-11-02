@@ -49,4 +49,8 @@ export class FirebaseService {
   getStorage() {
     return this.admin.storage();
   }
+
+  getMessage() {
+    return this.admin.messaging();
+  }
 }

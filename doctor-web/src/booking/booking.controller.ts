@@ -66,9 +66,11 @@ export class BookingController {
         filters.doctor_id = req.user.uid;
       }
     }
-
     if (query?.status) {
       filters.status = query?.status;
+    }
+    if (query?.order_by) {
+      filters.order_by = query?.order_by?.toLowerCase();
     }
 
     return await this.bookingService.getBookings(filters);

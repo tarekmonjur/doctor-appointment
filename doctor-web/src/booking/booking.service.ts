@@ -12,11 +12,15 @@ import { IUnsafeObject } from '@app/common/types';
 import { IBookingStatus, IPaymentStatus } from './type';
 import { CreatePaymentDto } from './dto/payment.dto';
 import { IRole } from '@app/common/types/type';
+import { FirebaseNotificationService } from '@app/firebase/firebase-notification.service';
 
 @Injectable()
 export class BookingService {
   stripe: Stripe;
-  constructor(private readonly firebaseService: FirebaseService) {
+  constructor(
+    private readonly firebaseService: FirebaseService,
+    private readonly firebaseNotification: FirebaseNotificationService,
+  ) {
     this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
   }
 
@@ -26,6 +30,12 @@ export class BookingService {
       this.firebaseService.collections.bookings,
     );
 
+    let orderBy;
+    if (['asc', 'desc'].includes(filters?.order_by)) {
+      orderBy = filters?.order_by;
+      delete filters.order_by;
+    }
+
     if (filters) {
       for (const filter in filters) {
         bookingsRef = bookingsRef.where(filter, '==', filters[filter]);
@@ -34,7 +44,7 @@ export class BookingService {
 
     const bookingsDocs = await bookingsRef.get();
 
-    return await Promise.all(
+    const results = await Promise.all(
       bookingsDocs.docs.map(async (doc: any) => {
         const booking = doc.data();
         let doctor = null;
@@ -67,6 +77,19 @@ export class BookingService {
         };
       }),
     );
+
+    if (orderBy) {
+      return results.sort((a, b) => {
+        if (orderBy === 'asc') {
+          return new Date(a.date).getTime() - new Date(b?.date).getTime();
+        }
+        if (orderBy === 'desc') {
+          return new Date(b.date).getTime() - new Date(a?.date).getTime();
+        }
+      });
+    }
+
+    return results;
   }
 
   async createBooking(payload: BookingCreateDto, user: any) {
@@ -170,21 +193,22 @@ export class BookingService {
     user: any,
   ) {
     const fireStore = this.firebaseService.getFireStore();
-    let bookingsRef: any = fireStore
+    const bookingsDocs = await fireStore
       .collection(this.firebaseService.collections.bookings)
-      .doc(bookingId);
+      .doc(bookingId)
+      .get();
 
-    if (filters) {
-      for (const filter in filters) {
-        bookingsRef = bookingsRef.where(filter, '==', filters[filter]);
-      }
-    }
-
-    const bookingsDocs = await bookingsRef.get();
     if (!bookingsDocs?.exists) {
       throw new HttpException('No booking found', HttpStatus.BAD_REQUEST);
     }
     const bookingData = bookingsDocs.data() as BookingDto;
+
+    if (
+      (filters?.doctor_id && filters?.doctor_id !== bookingData.doctor_id) ||
+      (filters?.customer_id && filters?.customer_id !== bookingData.customer_id)
+    ) {
+      throw new HttpException('Invalid booking', HttpStatus.BAD_REQUEST);
+    }
 
     const updatePayload = {
       date: payload?.date || bookingData?.date,
@@ -225,6 +249,15 @@ export class BookingService {
       .collection(this.firebaseService.collections.bookings)
       .doc(bookingData?.booking_id)
       .set(updatePayload, { merge: true });
+
+    await this.firebaseNotification.sendNotification(
+      bookingData.customer_id,
+      bookingData.doctor_id,
+      {
+        title: 'Booking Update',
+        body: 'Doctor reschedule your booking.',
+      },
+    );
 
     return true;
   }

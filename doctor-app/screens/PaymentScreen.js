@@ -7,7 +7,8 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
-import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
+// import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
+// import expoApp from './../app.json';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../utils/Global_Styles';
@@ -19,7 +20,6 @@ import {
 } from './../store/slices';
 import ProfileImage from './../assets/images/doc1.png';
 import { formatTime } from './../utils/helpers';
-import expoApp from './../app.json';
 import {
   AlertNotification,
   ALERT_DIALOG,
@@ -32,10 +32,10 @@ import Loading from '../components/Loading';
 
 const Payment = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
-  const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const booking = useSelector(bookingSelector);
-  const [generatePayment, generatePaymentResult] =
-    useGeneratePaymentSecretMutation();
+  // const { initPaymentSheet, presentPaymentSheet } = useStripe();
+  // const [generatePayment, generatePaymentResult] =
+  //   useGeneratePaymentSecretMutation();
   const [placeBooking, placeBookingResult] = useCreateBookingMutation();
 
   const validateBooking = () => {
@@ -56,91 +56,105 @@ const Payment = ({ navigation }) => {
     return true;
   };
 
+  // useEffect(() => {
+  //   validateBooking();
+  //   return () => generatePaymentResult.reset();
+  // }, [booking, generatePaymentResult]);
+
   useEffect(() => {
     validateBooking();
-    return () => generatePaymentResult.reset();
-  }, [booking, generatePaymentResult]);
+  }, [booking]);
 
   const handleBooking = async () => {
     if (!validateBooking()) {
       return;
     }
-    const result = await generatePayment({
+
+    await placeBooking({
       doctor_id: booking?.doctor?.uid,
       service_id: booking?.service?.service_id,
+      slot_id: booking?.slot?.slot_id,
+      date: `${booking?.year}-${booking?.month}-${booking?.date}`,
+      payment: {},
     });
-    if (!result?.data) {
-      return;
-    }
+    navigation.navigate('Notifications');
 
-    setLoading(true);
-    const { error: sheetError } = await initPaymentSheet({
-      customerId: result?.data?.customer,
-      customerEphemeralKeySecret: result?.data?.ephemeralKey,
-      paymentIntentClientSecret: result?.data?.paymentIntent,
-      returnURL: `${expoApp.expo.scheme}://payment-sheet`,
-      allowsDelayedPaymentMethods: false,
-      merchantDisplayName: expoApp.expo.merchantDisplayName,
-      defaultBillingDetails: {
-        name: '',
-      },
-    });
-    if (sheetError) {
-      AlertNotification({
-        title: sheetError?.code,
-        textBody: sheetError?.message,
-        variant: ALERT_DIALOG,
-        type: ALERT_DANGER,
-      });
-      setLoading(false);
-      return;
-    }
+    // const result = await generatePayment({
+    //   doctor_id: booking?.doctor?.uid,
+    //   service_id: booking?.service?.service_id,
+    // });
+    // if (!result?.data) {
+    //   return;
+    // }
 
-    setLoading(false);
-    const { error } = await presentPaymentSheet();
-    if (error) {
-      if (error.code === PaymentSheetError.Failed) {
-        // Handle failed
-        AlertNotification({
-          title: error?.code,
-          textBody: error?.message,
-          variant: ALERT_DIALOG,
-          type: ALERT_DANGER,
-        });
-      } else if (error.code === PaymentSheetError.Canceled) {
-        // Handle canceled
-        AlertNotification({
-          title: error?.code,
-          textBody: error?.message,
-          variant: ALERT_TOAST,
-          type: ALERT_WARNING,
-        });
-      }
-    } else {
-      // Payment succeeded
-      AlertNotification({
-        title: 'Payment Success!!',
-        textBody: 'Placing your booking now.',
-        variant: ALERT_TOAST,
-        type: ALERT_SUCCESS,
-      });
-      // Placing Booking
-      await placeBooking({
-        doctor_id: booking?.doctor?.uid,
-        service_id: booking?.service?.service_id,
-        slot_id: booking?.slot?.slot_id,
-        date: `${booking?.year}-${booking?.month}-${booking?.date}`,
-        payment: {
-          ephemeralId: result?.data?.ephemeralKey,
-        },
-      });
-      navigation.navigate('Notifications');
-    }
+    // setLoading(true);
+    // const { error: sheetError } = await initPaymentSheet({
+    //   customerId: result?.data?.customer,
+    //   customerEphemeralKeySecret: result?.data?.ephemeralKey,
+    //   paymentIntentClientSecret: result?.data?.paymentIntent,
+    //   returnURL: `${expoApp.expo.scheme}://payment-sheet`,
+    //   allowsDelayedPaymentMethods: false,
+    //   merchantDisplayName: expoApp.expo.merchantDisplayName,
+    //   defaultBillingDetails: {
+    //     name: '',
+    //   },
+    // });
+    // if (sheetError) {
+    //   AlertNotification({
+    //     title: sheetError?.code,
+    //     textBody: sheetError?.message,
+    //     variant: ALERT_DIALOG,
+    //     type: ALERT_DANGER,
+    //   });
+    //   setLoading(false);
+    //   return;
+    // }
+
+    // setLoading(false);
+    // const { error } = await presentPaymentSheet();
+    // if (error) {
+    //   if (error.code === PaymentSheetError.Failed) {
+    //     // Handle failed
+    //     AlertNotification({
+    //       title: error?.code,
+    //       textBody: error?.message,
+    //       variant: ALERT_DIALOG,
+    //       type: ALERT_DANGER,
+    //     });
+    //   } else if (error.code === PaymentSheetError.Canceled) {
+    //     // Handle canceled
+    //     AlertNotification({
+    //       title: error?.code,
+    //       textBody: error?.message,
+    //       variant: ALERT_TOAST,
+    //       type: ALERT_WARNING,
+    //     });
+    //   }
+    // } else {
+    //   // Payment succeeded
+    //   AlertNotification({
+    //     title: 'Payment Success!!',
+    //     textBody: 'Placing your booking now.',
+    //     variant: ALERT_TOAST,
+    //     type: ALERT_SUCCESS,
+    //   });
+    //   // Placing Booking
+    //   await placeBooking({
+    //     doctor_id: booking?.doctor?.uid,
+    //     service_id: booking?.service?.service_id,
+    //     slot_id: booking?.slot?.slot_id,
+    //     date: `${booking?.year}-${booking?.month}-${booking?.date}`,
+    //     payment: {
+    //       ephemeralId: result?.data?.ephemeralKey,
+    //     },
+    //   });
+    //   navigation.navigate('Notifications');
+    // }
   };
 
   return (
     <View style={styles.container}>
-      {(generatePaymentResult?.isLoading || placeBookingResult?.isLoading) && (
+      {(placeBookingResult?.isLoading) && (
         <Loading />
       )}
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
@@ -215,7 +229,6 @@ const Payment = ({ navigation }) => {
       <PaymentButton
         disabled={
           loading ||
-          generatePaymentResult?.isLoading ||
           placeBookingResult?.isLoading
         }
         title="Payment & Book"

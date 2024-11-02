@@ -124,6 +124,11 @@ export class ProfileDto {
   @ApiPropertyOptional({ description: 'Notification settings of the profile' })
   notification_enabled?: boolean;
 
+  @IsString()
+  @IsOptional()
+  @ApiPropertyOptional({ description: 'Notification settings of the profile' })
+  notification_tokens?: any;
+
   @IsOptional()
   @IsString()
   @ApiPropertyOptional({ description: 'CreatedAt timestamp' })

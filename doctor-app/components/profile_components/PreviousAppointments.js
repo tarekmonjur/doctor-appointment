@@ -15,7 +15,9 @@ import ProfileImage from './../../assets/images/doc1.png';
 import Loading from '../Loading';
 
 const PreviousAppointments = ({ onClose }) => {
-  const { data, isLoading } = useGetBookingsQuery({});
+  const { data, isLoading } = useGetBookingsQuery({
+    order_by: 'desc'
+  });
   const renderItem = ({ item }) => (
     <View style={styles.item}>
       <View style={styles.imageContainer}>
@@ -36,7 +38,7 @@ const PreviousAppointments = ({ onClose }) => {
       <View style={styles.textContainer}>
         <Text style={styles.name}>{item?.doctor?.display_name}</Text>
         <Text style={styles.designation}>{item?.doctor?.title || item?.doctor?.expertiseList?.join(', ')}</Text>
-        <Text style={styles.designation}>Date: {item?.date}</Text>
+        <Text style={styles.designation}>Date: {item?.date} ({item?.status})</Text>
       </View>
     </View>
   );

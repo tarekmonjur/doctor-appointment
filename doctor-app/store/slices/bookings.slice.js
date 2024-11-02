@@ -19,6 +19,7 @@ export const BookingsSlice = createApi({
     return {
       getBookings: build.query({
         query: (query) => {
+          console.log('bookings', query);
           return {
             url: `/bookings`,
             method: 'get',
@@ -43,7 +44,9 @@ export const BookingsSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          console.log(currentArg);
+          // return currentArg !== previousArg;
+          return true;
         },
         providesTags: ['Bookings'],
       }),
