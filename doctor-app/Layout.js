@@ -1,7 +1,5 @@
 import React, { useEffect, useCallback } from 'react';
 import messaging from '@react-native-firebase/messaging';
-// import { Linking } from 'react-native';
-// import { useStripe } from '@stripe/stripe-react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import Navigation from './navigation/Navigation';
 import AuthNavigator from './navigation/AuthNavigator';
@@ -11,23 +9,43 @@ import {
   isAccessTokenExpiredSelector,
   logout,
   refreshAuth,
+  addNotifications,
+  resetNotifications,
 } from './store/slices';
+import {
+  AppDispatch
+} from './store';
 import SplashScreen from './screens/SplashScreen';
+import { navigate } from './navigation/navigation-ref';
 
 messaging().getInitialNotification().then((remoteMessage) => {
-  console.log('getInitialNotification', JSON.stringify(remoteMessage));
+  console.log('getInitialNotification---out', JSON.stringify(remoteMessage));
+  if (!remoteMessage) {
+    return;
+  }
+  AppDispatch(addNotifications(remoteMessage));
+  navigate('Notifications');
 });
 
 messaging().onNotificationOpenedApp(async (remoteMessage) => {
-  console.log('onNotificationOpenedApp', JSON.stringify(remoteMessage));
+  console.log('onNotificationOpenedApp---out', JSON.stringify(remoteMessage));
+  if (!remoteMessage) {
+    return;
+  }
+  AppDispatch(addNotifications(remoteMessage));
+  navigate('Notifications');
 });
 
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-  console.log('setBackgroundMessageHandler', remoteMessage);
+  console.log('setBackgroundMessageHandler----out', remoteMessage);
+  if (!remoteMessage) {
+    return;
+  }
+  AppDispatch(addNotifications(remoteMessage));
+  navigate('Notifications');
 });
 
 export default function Layout() {
-  // const { handleURLCallback } = useStripe();
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
@@ -63,52 +81,20 @@ export default function Layout() {
 
   useEffect(() => {
     // Listen for foreground messages
-    // messaging().subscribeToTopic('booking').then(() => console.log('booking subscribe'));
+    messaging().subscribeToTopic('booking').then(() => console.log('booking subscribe'));
+    // dispatch(resetNotifications());
 
     // Listen for foreground messages
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
       console.log('onMessage', JSON.stringify(remoteMessage));
+      if (!remoteMessage) {
+        return;
+      }
+      dispatch(addNotifications(remoteMessage));
     });
 
-    return () => {
-      unsubscribe();
-    };
+    return unsubscribe;
   }, []);
-
-
-  // const handleDeepLink = useCallback(
-  //   async (url) => {
-  //     if (url) {
-  //       const stripeHandled = await handleURLCallback(url);
-  //       if (stripeHandled) {
-  //         // This was a Stripe URL - you can return or add extra handling here as you see fit
-  //         console.log({ stripeHandled, url });
-  //       } else {
-  //         // This was NOT a Stripe URL – handle as you normally would
-  //         console.log({ url });
-  //       }
-  //     }
-  //   },
-  //   [handleURLCallback]
-  // );
-
-  // useEffect(() => {
-  //   const getUrlAsync = async () => {
-  //     const initialUrl = await Linking.getInitialURL();
-  //     handleDeepLink(initialUrl);
-  //   };
-
-  //   getUrlAsync();
-
-  //   const deepLinkListener = Linking.addEventListener(
-  //     'url',
-  //     (event) => {
-  //       handleDeepLink(event?.url);
-  //     }
-  //   );
-
-  //   return () => deepLinkListener.remove();
-  // }, [handleDeepLink]);
 
   if (!isAuthenticated) {
     return (

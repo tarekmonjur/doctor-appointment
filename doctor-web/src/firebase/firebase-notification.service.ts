@@ -12,8 +12,7 @@ export class FirebaseNotificationService {
     notificationFunc: (
       receiver: IUnsafeObject<any>,
       sender: IUnsafeObject<any>,
-    ) => IUnsafeObject<string>,
-    context: IUnsafeObject<any> = {},
+    ) => IUnsafeObject<any>,
   ) {
     try {
       // Get the owners details
@@ -36,7 +35,7 @@ export class FirebaseNotificationService {
           .get()
       ).data();
 
-      const content = notificationFunc(receiver, sender);
+      const { notification, context } = notificationFunc(receiver, sender);
       const data = {
         receiver: JSON.stringify({
           uid: receiver?.uid,
@@ -60,7 +59,7 @@ export class FirebaseNotificationService {
       const result = await this.firebaseService.getMessage().send({
         topic: 'booking',
         data,
-        notification: content,
+        notification,
         apns: {
           payload: {
             aps: {
@@ -85,8 +84,7 @@ export class FirebaseNotificationService {
     notificationFunc: (
       receiver: IUnsafeObject<any>,
       sender: IUnsafeObject<any>,
-    ) => IUnsafeObject<string>,
-    context: IUnsafeObject<any> = {},
+    ) => IUnsafeObject<any>,
   ) {
     try {
       // Get the owners details
@@ -109,7 +107,7 @@ export class FirebaseNotificationService {
           .get()
       ).data();
 
-      const content = notificationFunc(receiver, sender);
+      const { notification, context } = notificationFunc(receiver, sender);
       const data = {
         receiver: JSON.stringify({
           uid: receiver?.uid,
@@ -137,7 +135,7 @@ export class FirebaseNotificationService {
             ? receiver?.notification_tokens
             : [],
           data,
-          notification: content,
+          notification,
           apns: {
             payload: {
               aps: {

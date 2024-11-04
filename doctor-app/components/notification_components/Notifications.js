@@ -7,12 +7,18 @@ import {
   Image,
   TouchableOpacity,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import Ratings from './Ratings';
 import Reschedule from './Reschedule';
-import { notificationsData } from '../../utils/data/NotificationsData';
+// import { notificationsData } from '../../utils/data/NotificationsData';
+import BlueIcon from '../../assets/icons/calendar-blue.png';
+import OrangeIcon from '../../assets/icons/calendar-orange.png';
+import Icon from '../../assets/icons/calendar-blue.png';
 import Global_Styles from '../../utils/Global_Styles';
+import { notificationsSelector } from './../../store';
 
 const Notifications = () => {
+  const notificationsData = useSelector(notificationsSelector);
   const [isModalVisible, setModalVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(null);
   const [selectedReschedule, setSelectedReschedule] = useState(null);
@@ -39,43 +45,54 @@ const Notifications = () => {
     console.log(`Cancel appointment for: ${doctor.message}`);
   };
 
-  const renderNotificationItem = ({ item }) => (
-    <View style={styles.notificationContainer}>
-      <Image source={item.icon} style={styles.icon} />
-      <View style={styles.textContainer}>
-        <Text style={styles.message}>
-          {item.message}{' '}
-          {item.link && (
-            <TouchableOpacity onPress={() => openRatingModal(item)}>
-              <Text style={styles.link}>{item.link}</Text>
-            </TouchableOpacity>
+  const renderNotificationItem = ({ item }) => {
+    const actions = item?.data?.context?.actions ?? [];
+    const isRate = actions.includes('rate');
+    const isSchedule = actions.includes('reschedule');
+    const isCancel = actions.includes('cancel');
+
+    return (
+      <View style={styles.notificationContainer}>
+        <Image source={!isRate ? BlueIcon : OrangeIcon} style={styles.icon} />
+        <View style={styles.textContainer}>
+          <Text style={styles.message}>
+            {item.notification?.body}{' '}
+            {isRate && (
+              <TouchableOpacity onPress={() => openRatingModal(item)}>
+                <Text style={styles.link}>Rate Us</Text>
+              </TouchableOpacity>
+            )}
+          </Text>
+          {(isSchedule || isCancel) && (
+            <View style={styles.actionButtonsContainer}>
+              {isSchedule && (
+                <TouchableOpacity
+                  style={styles.actionButton}
+                  onPress={() => handleReschedule(item)}
+                >
+                  <Text style={styles.actionButtonText}>Reschedule</Text>
+                </TouchableOpacity>
+              )}
+              {isCancel && (
+                <TouchableOpacity onPress={() => handleCancel(item)}>
+                  <Text style={styles.cancelLink}>Cancel</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           )}
-        </Text>
-        {item.upcoming && (
-          <View style={styles.actionButtonsContainer}>
-            <TouchableOpacity
-              style={styles.actionButton}
-              onPress={() => handleReschedule(item)}
-            >
-              <Text style={styles.actionButtonText}>Reschedule</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleCancel(item)}>
-              <Text style={styles.cancelLink}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        <Text style={styles.time}>{item.time}</Text>
+          <Text style={styles.time}>{item.time}</Text>
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
 
   const renderSection = ({ item }) => (
     <View style={styles.sectionContainer}>
-      <Text style={styles.date}>{item.date}</Text>
+      <Text style={styles.date}>{item.display_date}</Text>
       <FlatList
         data={item.notifications}
         renderItem={renderNotificationItem}
-        keyExtractor={(notification) => notification.id}
+        keyExtractor={(notification) => notification.messageId}
       />
     </View>
   );
@@ -88,7 +105,7 @@ const Notifications = () => {
       <FlatList
         data={notificationsData}
         renderItem={renderSection}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.group_id}
       />
       {selectedRating && (
         <Ratings

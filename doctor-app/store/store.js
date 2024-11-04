@@ -5,6 +5,7 @@ import { persistReducer, persistStore } from 'redux-persist';
 import authReducer from './slices';
 import {
   AuthSlice,
+  NotificationsSlice,
   AvailabilitySlice,
   BookingsSlice,
   ServiceSlice,
@@ -15,7 +16,7 @@ const rootPersistConfig = {
   key: 'root',
   storage: AsyncStorage,
   blacklist: [AuthSlice.name],
-  whiteList: [],
+  whiteList: [NotificationsSlice.name],
 };
 
 const authPersistConfig = {
@@ -33,6 +34,7 @@ const authPersistConfig = {
 
 const rootReducer = combineReducers({
   [AuthSlice.name]: persistReducer(authPersistConfig, authReducer),
+  [NotificationsSlice.name]: NotificationsSlice.reducer,
   [AvailabilitySlice.reducerPath]: AvailabilitySlice.reducer,
   [BookingsSlice.reducerPath]: BookingsSlice.reducer,
   [ServiceSlice.reducerPath]: ServiceSlice.reducer,

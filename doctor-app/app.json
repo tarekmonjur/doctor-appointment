@@ -71,9 +71,16 @@
           "autoVerify": true,
           "category": ["BROWSABLE", "DEFAULT"],
           "data": {
+            "scheme": "doctor-appointment-app"
+          }
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": {
             "scheme": "http",
-            "host": "doctor-appointment-app",
-            "pathPrefix": "/"
+            "host": "doctor-appointment-app.com"
           }
         }
       ],

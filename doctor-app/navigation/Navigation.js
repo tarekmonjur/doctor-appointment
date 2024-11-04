@@ -26,21 +26,30 @@ import Menu_Selected from '../assets/icons/Menu_Selected';
 import Notification_Icon from '../assets/icons/Notification_Icon';
 import Notification_Selected from '../assets/icons/Notification_Selected';
 import expoApp from './../app.json';
+import { navigationRef } from './navigation-ref';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 function buildDeepLinkFromNotificationData(data) {
-  return `${expoApp.expo.scheme}://notifications`;
+  if (data) {
+    return `${expoApp.expo.scheme}://notifications`;
+  }
+  return null;
 }
 
 const linking = {
   prefixes: [`${expoApp.expo.scheme}://`],
   config: {
-    initialRouteName: 'Home',
+    initialRouteName: 'home',
     screens: {
-      Home: 'home',
-      Notifications: 'notifications'
+      Main: {
+        screens: {
+          Home: 'home',
+          Notifications: 'notifications'
+        }
+      },
+      MyProfile: 'profile'
     }
   },
   async getInitialURL() {
@@ -56,8 +65,7 @@ const linking = {
     }
   },
   subscribe(listener) {
-    const onReceiveURL = ({url}) => listener(url);
-
+    const onReceiveURL = ({url}) => listener(url ?? '');
     // Listen to incoming links from deep linking
     const linkingSubscription = Linking.addEventListener('url', onReceiveURL);
 
@@ -151,7 +159,7 @@ const TabNavigator = () => {
 
 const Navigation = () => {
   return (
-    <NavigationContainer linking={linking} style={Styles.container}>
+    <NavigationContainer ref={navigationRef} linking={linking} style={Styles.container}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={TabNavigator} />
         <Stack.Screen name="DoctorProfile" component={DoctorProfile} />

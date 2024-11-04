@@ -183,6 +183,20 @@ export class BookingService {
       .doc(createPayload.booking_id)
       .create(createPayload);
 
+    // send booking notification
+    await this.firebaseNotification.sendNotificationByTopic(
+      createPayload.customer_id,
+      createPayload.doctor_id,
+      (receiver: IUnsafeObject<any>, sender: IUnsafeObject<any>) => {
+        return this.prepareBookingNotification(
+          receiver,
+          sender,
+          createPayload,
+          {},
+        );
+      },
+    );
+
     return true;
   }
 
@@ -250,18 +264,77 @@ export class BookingService {
       .doc(bookingData?.booking_id)
       .set(updatePayload, { merge: true });
 
+    // send booking notification
     await this.firebaseNotification.sendNotificationByTopic(
       bookingData.customer_id,
       bookingData.doctor_id,
       (receiver: IUnsafeObject<any>, sender: IUnsafeObject<any>) => {
-        return {
-          title: 'Booking Update',
-          body: `${receiver?.display_name} your booking with ${sender?.display_name} has reschedule at ${updatePayload?.date}`,
-        };
+        return this.prepareBookingNotification(
+          receiver,
+          sender,
+          updatePayload,
+          bookingData,
+        );
       },
     );
 
     return true;
+  }
+
+  prepareBookingNotification(
+    receiver: IUnsafeObject<any>,
+    sender: IUnsafeObject<any>,
+    currentData: IUnsafeObject<any> = {},
+    oldData: IUnsafeObject<any> = {},
+  ) {
+    currentData = {
+      ...oldData,
+      ...currentData,
+    };
+    let actions = [];
+    if (
+      [IBookingStatus.PENDING, IBookingStatus.CONFIRMED].includes(
+        currentData?.status,
+      )
+    ) {
+      actions = ['reschedule', 'cancel'];
+    }
+    if ([IBookingStatus.CANCELED].includes(currentData?.status)) {
+      actions = ['reschedule'];
+    }
+    if ([IBookingStatus.COMPLETED].includes(currentData?.status)) {
+      actions = ['rate'];
+    }
+
+    const action_type = oldData?.booking_id ? 'Updated' : 'Created';
+    let title = `Booking ${action_type}`;
+    let body = `${receiver?.display_name} your booking with ${sender?.display_name} has been ${action_type.toLocaleLowerCase()}`;
+
+    if (
+      oldData?.date !== currentData.date ||
+      oldData?.slot_id !== currentData.slot_id
+    ) {
+      title = `Booking Schedule ${action_type}`;
+      body = `${receiver?.display_name} your booking with ${sender?.display_name} has been rescheduled to ${currentData?.date}`;
+    }
+    if (oldData?.status !== currentData.status) {
+      title = `Booking Status ${action_type}`;
+      body =
+        currentData.status === IBookingStatus.COMPLETED
+          ? `${receiver?.display_name} your booking with ${sender?.display_name} has been ${currentData?.status}. Please let us know how the check-up went.`
+          : `${receiver?.display_name} your booking with ${sender?.display_name} on ${currentData?.date} has been ${currentData?.status}.`;
+    }
+    return {
+      notification: {
+        title,
+        body,
+      },
+      context: {
+        booking_id: currentData?.booking_id,
+        type: `booking_${action_type.toLocaleLowerCase()}`,
+        actions,
+      },
+    };
   }
 
   async createBookingPayment(payload: CreatePaymentDto) {
