@@ -11,6 +11,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { ProfileDto } from '@app/profile/dto/profile.dto';
+import { PaymentDto } from './payment.dto';
 
 export class ServiceDto {
   @ApiProperty({ description: 'The ID of the service', example: 'serv123' })
@@ -33,29 +34,6 @@ export class ServiceDto {
 
   @ApiProperty({ description: 'The price of the service', example: 100 })
   price_amount: number | string;
-}
-
-export class PaymentDto {
-  @ApiProperty({
-    description: 'The transaction ID for the payment',
-    example: 'txn789',
-  })
-  @IsString()
-  @IsOptional()
-  transaction_id: string;
-
-  @ApiProperty({ description: 'The amount of the payment', example: 150 })
-  @IsDecimal()
-  @IsOptional()
-  amount: number | string;
-
-  @ApiProperty({
-    description: 'The status of the payment',
-    enum: IPaymentStatus,
-  })
-  @IsEnum(IPaymentStatus)
-  @IsOptional()
-  status: IPaymentStatus;
 }
 
 export class ReviewDto {
@@ -180,9 +158,9 @@ export class BookingCreateDto {
   @IsNotEmpty()
   date: string;
 
-  // @ApiPropertyOptional({ type: PaymentDto })
-  // @IsOptional()
-  // payment: PaymentDto;
+  @ApiPropertyOptional({ type: PaymentDto })
+  @IsOptional()
+  payment: PaymentDto;
 
   @ApiPropertyOptional({
     description: 'The creation date of the booking',

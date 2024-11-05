@@ -1,4 +1,5 @@
 import { Injectable, HttpStatus } from '@nestjs/common';
+import { FieldValue } from 'firebase-admin/firestore';
 import { FirebaseService } from '../firebase/firebase.service';
 import { ProfileDto } from './dto/profile.dto';
 import { IApiResponse, IUnsafeObject } from '@common/types';
@@ -156,6 +157,17 @@ export class ProfileService {
 
       // Converted JavaScript Object to Plain Object for Firebase Firestore capable..
       const updatedProfilePlain = classToPlain(updatedProfile);
+
+      if (
+        profileDto?.notification_tokens &&
+        profileDto?.notification_tokens !== ''
+      ) {
+        updatedProfilePlain.notification_tokens = FieldValue.arrayUnion(
+          updatedProfilePlain?.notification_tokens,
+        );
+      } else {
+        delete updatedProfilePlain?.notification_tokens;
+      }
 
       await this.firebaseService
         .getFirestore()

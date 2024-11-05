@@ -35,4 +35,11 @@ export class BookingFilterDto {
   @IsString()
   @IsOptional()
   date?: string;
+
+  @ApiPropertyOptional({
+    description: 'order by booking',
+  })
+  @IsString()
+  @IsOptional()
+  order_by?: 'asc' | 'desc';
 }

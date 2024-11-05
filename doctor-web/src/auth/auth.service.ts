@@ -389,11 +389,10 @@ export class AuthService {
         message: 'User logged in successfully',
         statusCode: HttpStatus.OK,
         data: {
+          ...userProfile,
           userId: userRecord.uid,
           email: userRecord.email,
-          name: userRecord.displayName,
           emailVerified: userRecord.emailVerified,
-          photoUrl: userRecord.photoURL,
           idToken,
         },
       };

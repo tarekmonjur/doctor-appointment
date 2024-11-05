@@ -12,6 +12,65 @@ import { IDay } from './type';
 export class DoctorService {
   constructor(private readonly firebaseService: FirebaseService) {}
 
+  isFindFilterDoctor(data, filters) {
+    // filter by availability
+    if (filters?.availability && !data?.availability?.length) {
+      return false;
+    }
+
+    // filter by name
+    if (
+      filters?.name &&
+      !(data?.display_name?.toLocaleLowerCase() || '').includes(
+        filters?.name?.trim()?.toLocaleLowerCase(),
+      )
+    ) {
+      return false;
+    }
+
+    // filter by skills
+    if (filters?.expertise && Array.isArray(data?.expertiseList)) {
+      const hasExpertise = data?.expertiseList?.some((ex: string) =>
+        (ex?.trim()?.toLocaleLowerCase() || '').includes(
+          filters?.expertise?.trim()?.toLocaleLowerCase(),
+        ),
+      );
+      if (!hasExpertise) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  isFindSearchDoctor(data, filters) {
+    if (!filters?.search) {
+      return true;
+    }
+
+    // filter by name
+    if (
+      filters?.search &&
+      (data?.display_name?.toLocaleLowerCase() || '').includes(
+        filters?.search?.trim()?.toLocaleLowerCase(),
+      )
+    ) {
+      return true;
+    }
+
+    // filter by skills
+    if (filters?.search && Array.isArray(data?.expertiseList)) {
+      const hasExpertise = data?.expertiseList?.some((ex: string) =>
+        (ex?.trim()?.toLocaleLowerCase() || '').includes(
+          filters?.search?.trim()?.toLocaleLowerCase(),
+        ),
+      );
+      if (hasExpertise) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   async getDoctors(filters?: DoctorFilterDto) {
     const fireStore = this.firebaseService.getFireStore();
 
@@ -47,31 +106,12 @@ export class DoctorService {
     doctorSnapshot.docs.forEach((doc: any) => {
       const data = doc.data() as DoctorDto;
 
-      // filter by availability
-      if (filters?.availability && !data?.availability?.length) {
+      if (!this.isFindFilterDoctor(data, filters)) {
         return;
       }
 
-      // filter by name
-      if (
-        filters?.name &&
-        !(data?.display_name?.toLocaleLowerCase() || '').includes(
-          filters?.name?.trim()?.toLocaleLowerCase(),
-        )
-      ) {
+      if (!this.isFindSearchDoctor(data, filters)) {
         return;
-      }
-
-      // filter by skills
-      if (filters?.expertise && Array.isArray(data?.expertiseList)) {
-        const hasExpertise = data?.expertiseList?.some((ex: string) =>
-          (ex?.trim()?.toLocaleLowerCase() || '').includes(
-            filters?.expertise?.trim()?.toLocaleLowerCase(),
-          ),
-        );
-        if (!hasExpertise) {
-          return;
-        }
       }
 
       // get availability
@@ -99,7 +139,9 @@ export class DoctorService {
           String(total_ratings / data?.ratings?.length),
         ).toFixed(2);
         data.star_rating = data.star_rating > 5 ? 5 : data.star_rating;
-      } else {
+      }
+
+      if (!data.star_rating) {
         data.star_rating = Math.floor(Math.random() * 4);
         data.ratings = [data.star_rating];
       }

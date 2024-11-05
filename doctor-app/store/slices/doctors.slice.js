@@ -39,6 +39,7 @@ export const DoctorsSlice = createApi({
           // return currentArg !== previousArg;
           return true;
         },
+        // keepUnusedDataFor: 60,
         providesTags: ['Doctors'],
       }),
       getDoctorDetails: build.query({

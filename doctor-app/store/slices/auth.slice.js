@@ -90,7 +90,7 @@ export const authLogin = createAsyncThunk(
         payload?.email,
         payload?.password,
       );
-      const idToken = await userCredential.user.getIdToken();
+      const idToken = await userCredential.user.getIdToken(true);
 
       if (!userCredential?.user?.emailVerified) {
         return rejectWithValue({
@@ -118,7 +118,14 @@ export const authLogin = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return { ...singInToken?.user, ...response?.data?.data };
+            const authUser = {
+              ...singInToken?.user,
+              auth: undefined,
+              metadata: undefined,
+              providerData: undefined,
+              reloadUserInfo: undefined,
+            };
+            return { user: authUser, profile: response?.data?.data };
           }
         }
       }
@@ -187,7 +194,7 @@ export const authGoogleSignIn = createAsyncThunk(
             response?.data?.data?.idToken,
           );
           if (singInToken?.user) {
-            return { ...singInToken?.user, ...response?.data?.data };
+            return { user: singInToken?.user, profile: response?.data?.data };
           }
         }
       }
@@ -383,6 +390,7 @@ export const authLogout = createAsyncThunk(
           },
         });
         try {
+          await auth.signOut();
           await signOut(auth);
           await GoogleSignin.signOut();
         } catch (err) {}
@@ -546,6 +554,7 @@ const initialState = {
   loading: false,
   providerLoading: false,
   user: null,
+  profile: {},
   error: null,
   isVerifyNeeded: false,
   isAuthenticated: false,
@@ -559,6 +568,7 @@ export const AuthSlice = createSlice({
   reducers: {
     logout(state, action) {
       state.user = null;
+      state.profile = {};
       state.isAuthenticated = false;
     },
     refreshAuth(state, action) {
@@ -572,7 +582,6 @@ export const AuthSlice = createSlice({
       state.error = null;
     },
     setBooking(state, action) {
-      console.log(action);
       if (action?.payload?.reset) {
         state.booking = {};
       } else {
@@ -620,9 +629,8 @@ export const AuthSlice = createSlice({
         state.loading = false;
 
         if (action?.payload?.statusCode === 200) {
-          const currentData = current(state.user);
-          state.user = {
-            ...currentData,
+          state.profile = {
+            ...state.profile,
             ...action?.payload?.data,
           };
           state.error = null;
@@ -709,7 +717,8 @@ export const AuthSlice = createSlice({
         state.providerLoading = false;
 
         if (action?.payload) {
-          state.user = action?.payload;
+          state.user = action?.payload?.user;
+          state.profile = action?.payload?.profile;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -732,7 +741,8 @@ export const AuthSlice = createSlice({
       .addCase(authLogin.fulfilled, (state, action) => {
         state.loading = false;
         if (action?.payload) {
-          state.user = action?.payload;
+          state.user = action?.payload?.user;
+          state.profile = action?.payload?.profile;
           state.isAuthenticated = true;
           state.error = null;
         }
@@ -771,13 +781,13 @@ export const AuthSlice = createSlice({
       })
       .addCase(authLogout.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = false;
+        state.user = null;
+        state.profile = {};
         state.error = null;
         state.isAuthenticated = false;
       })
       .addCase(authLogout.rejected, (state, action) => {
         state.loading = false;
-        state.user = null;
         state.error = action.payload;
       })
       // region PROFILE UPDATE ACTION
@@ -786,13 +796,11 @@ export const AuthSlice = createSlice({
         state.error = null;
       })
       .addCase(updateUserProfile.fulfilled, (state, action) => {
-        const placeholderData = current(state.user);
         const actionData = action?.payload?.data;
         state.loading = false;
-        state.user = {
-          ...placeholderData,
+        state.profile = {
+          ...state.profile,
           ...actionData,
-          services: [...placeholderData?.services],
         };
         state.error = null;
       })
@@ -873,6 +881,10 @@ export const AuthSlice = createSlice({
 const authState = (state) => state.authSlice;
 export const authSelector = createSelector(authState, (auth) => ({ ...auth }));
 export const userSelector = createSelector(authState, (auth) => auth.user);
+export const profileSelector = createSelector(
+  authState,
+  (auth) => auth.profile,
+);
 export const isAuthenticatedSelector = createSelector(authState, (auth) => {
   const hasAccessToken = !!(
     auth?.user?.accessToken || auth?.user?.stsTokenManager?.accessToken

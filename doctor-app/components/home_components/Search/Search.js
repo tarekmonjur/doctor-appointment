@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,16 +8,28 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-const Search = () => {
+const Search = ({ onSearch }) => {
+  const [search, setSearch] = useState('');
   return (
     <View style={homeStyles.search_container}>
       <Ionicons name="search" size={24} color="#979797" />
       <TextInput
-        placeholder="    Search"
+        placeholder="Search by name or specialties"
         placeholderTextColor="#979797"
         style={{ flex: 1, marginHorizontal: 5 }}
+        name="search"
+        value={search}
+        onChangeText={(value) => {
+          setSearch(value);
+        }}
+        // onKeyPress={(event) => {
+        //   console.log(event?.nativeEvent?.key);
+        // }}
       />
-      <TouchableOpacity style={homeStyles.filter_container}>
+      <TouchableOpacity
+        style={homeStyles.filter_container}
+        onPress={() => onSearch(search)}
+      >
         <Ionicons name="filter" size={24} color="white" />
       </TouchableOpacity>
     </View>

@@ -1,6 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { axiosBaseQuery } from '../api/baseQuery';
-import { AlertNotification } from './../../components/AlertNotification';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../../components/AlertNotification';
 
 export const BookingsSlice = createApi({
   reducerPath: 'bookingsSlice',
@@ -12,6 +19,7 @@ export const BookingsSlice = createApi({
     return {
       getBookings: build.query({
         query: (query) => {
+          console.log('bookings', query);
           return {
             url: `/bookings`,
             method: 'get',
@@ -30,15 +38,82 @@ export const BookingsSlice = createApi({
           AlertNotification({
             title: response.message,
             textBody: error?.message || error,
-            variant: 'toast',
-            type: 'danger',
+            variant: ALERT_TOAST,
+            type: ALERT_DANGER,
           });
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          console.log(currentArg);
+          // return currentArg !== previousArg;
+          return true;
         },
         providesTags: ['Bookings'],
+      }),
+      generatePaymentSecret: build.mutation({
+        query: (payload) => {
+          return {
+            url: `/bookings/payment`,
+            method: 'post',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            data: payload,
+          };
+        },
+        transformResponse: async (response) => {
+          AlertNotification({
+            title: 'Booking is ready',
+            textBody: 'Complete payment to book your appointment',
+            variant: ALERT_TOAST,
+            type: ALERT_SUCCESS,
+          });
+          return response?.data;
+        },
+        transformErrorResponse: (response) => {
+          const error = response?.error;
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || 'Please try again.',
+            variant: ALERT_TOAST,
+            type: ALERT_DANGER,
+          });
+          return response;
+        },
+      }),
+      createBooking: build.mutation({
+        query: (payload) => {
+          return {
+            url: `/bookings`,
+            method: 'post',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            data: payload,
+          };
+        },
+        transformResponse: async (response) => {
+          AlertNotification({
+            title: 'Booking Success',
+            textBody: 'Your booking successfully placed',
+            variant: ALERT_DIALOG,
+            type: ALERT_SUCCESS,
+          });
+          return response?.data;
+        },
+        transformErrorResponse: (response) => {
+          const error = response?.error;
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: ALERT_DIALOG,
+            type: ALERT_DANGER,
+          });
+          return response;
+        },
+        invalidatesTags: ['Bookings'],
       }),
       updateBooking: build.mutation({
         query: (payload) => {
@@ -56,8 +131,8 @@ export const BookingsSlice = createApi({
           AlertNotification({
             title: 'Update Success',
             textBody: 'Your booking successfully updated',
-            variant: 'toast',
-            type: 'success',
+            variant: ALERT_DIALOG,
+            type: ALERT_SUCCESS,
           });
           return response?.data;
         },
@@ -66,13 +141,10 @@ export const BookingsSlice = createApi({
           AlertNotification({
             title: response.message,
             textBody: error?.message || error,
-            variant: 'toast',
-            type: 'danger',
+            variant: ALERT_DIALOG,
+            type: ALERT_DANGER,
           });
           return response;
-        },
-        forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
         },
         invalidatesTags: ['Bookings'],
       }),
@@ -80,4 +152,9 @@ export const BookingsSlice = createApi({
   },
 });
 
-export const { useGetBookingsQuery, useUpdateBookingMutation } = BookingsSlice;
+export const {
+  useGetBookingsQuery,
+  useCreateBookingMutation,
+  useUpdateBookingMutation,
+  useGeneratePaymentSecretMutation,
+} = BookingsSlice;

@@ -11,9 +11,10 @@ import {
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Global_Styles from '../../utils/Global_Styles';
-import { DoctorsData } from '../../utils/data/DoctorsData';
+import ProfileImage from './../../assets/images/doc1.png';
+import { availabilityFormat } from './../../utils/helpers';
 
-const SpecialistsRenderExplore = () => {
+const SpecialistsRenderExplore = ({ doctorsData }) => {
   const navigation = useNavigation();
 
   const renderItem = ({ item }) => (
@@ -24,14 +25,22 @@ const SpecialistsRenderExplore = () => {
       contentContainerStyle
     >
       <View style={styles.imageContainer}>
-        <Image source={item.image} style={styles.image} />
+        {item.photoUrl ? (
+          <Image style={styles.image} src={item?.photoUrl} />
+        ) : (
+          <Image style={styles.image} source={ProfileImage} />
+        )}
       </View>
       <View style={styles.textContainer}>
-        <Text style={styles.name}>{item.name}</Text>
-        <Text style={styles.designation}>{item.designation}</Text>
+        <Text style={styles.name}>{item?.display_name}</Text>
+        <Text style={styles.designation}>
+          {item?.expertiseList?.join(', ') || item?.title}
+        </Text>
         <View style={styles.bottomContainer}>
           <View style={styles.timingContainer}>
-            <Text style={styles.timing}>11:00 am - 12:00 pm</Text>
+            <Text style={styles.timing}>
+              {availabilityFormat(item?.availability)}
+            </Text>
           </View>
           <TouchableOpacity
             style={styles.plusIconContainer}
@@ -52,9 +61,9 @@ const SpecialistsRenderExplore = () => {
       <Text style={styles.title}>Specialists</Text>
 
       <FlatList
-        data={DoctorsData}
+        data={doctorsData}
         renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={(item) => item.uid}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}
         showsVerticalScrollIndicator={false}
@@ -88,8 +97,8 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   image: {
-    width: 60,
-    height: 60,
+    width: '100%',
+    height: '100%',
     borderRadius: 20,
     resizeMode: 'contain',
   },
@@ -129,9 +138,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   bottomContainer: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 10,
+    justifyContent: 'space-between',
   },
   timingContainer: {
     backgroundColor: '#E1F6FF',
@@ -147,7 +158,6 @@ const styles = StyleSheet.create({
     backgroundColor: Global_Styles.PrimaryColour,
     borderRadius: 10,
     padding: 8,
-    marginLeft: '35%',
   },
 });
 

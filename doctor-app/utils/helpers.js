@@ -34,6 +34,9 @@ export function handleFirebaseError(error) {
   } else if (code === 'auth/network-request-failed') {
     message = 'Network request failed.';
     errorMessage = 'Please check your internet connection.';
+  } else if (code === 'auth/user-token-expired') {
+    message = 'Token expired.';
+    errorMessage = 'Please login again.';
   }
 
   return { code, message, errorMessage };
@@ -63,6 +66,7 @@ export function getNextDayOfWeek(dayName, referenceDate = new Date()) {
   const nextDate = new Date(referenceDate);
   nextDate.setDate(referenceDate.getDate() + daysUntilNextDay);
   return {
+    year: nextDate.getFullYear(),
     month: nextDate.getMonth() + 1,
     month_name: nextDate.toLocaleString('en-US', { month: 'long' }),
     date: nextDate.getDate(),
@@ -79,4 +83,21 @@ export const formatTime = (time) => {
   const ampm = hours < 12 ? 'AM' : 'PM';
   hours = hours % 12 || 12;
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+};
+
+export const capitalize = (value) => {
+  if (value) {
+    value = value[0].toUpperCase() + value.slice(1, value.length);
+  }
+  return value;
+};
+
+export const availabilityFormat = (availability) => {
+  return availability?.reduce(
+    (value, current) =>
+      (value = value
+        ? value + ', ' + capitalize(current)
+        : capitalize(current)),
+    '',
+  );
 };

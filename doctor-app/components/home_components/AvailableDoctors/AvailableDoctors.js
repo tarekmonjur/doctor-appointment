@@ -12,6 +12,7 @@ import Global_Styles from '../../../utils/Global_Styles';
 import { useNavigation } from '@react-navigation/native';
 import ProfileImage from './../../../assets/images/doc1.png';
 import { useGetDoctorsQuery } from './../../../store/slices';
+import { availabilityFormat } from './../../../utils/helpers';
 
 const AvailableDoctors = () => {
   const navigation = useNavigation();
@@ -35,9 +36,9 @@ const AvailableDoctors = () => {
       <View style={styles.bottomContainer}>
         <View style={styles.bottomLeftContainer}>
           <Text style={styles.name}>{item?.display_name}</Text>
-          <Text
-            style={styles.details}
-          >{`${item?.availability?.join(', ')}`}</Text>
+          <Text style={styles.details}>
+            {availabilityFormat(item?.availability)}
+          </Text>
           <Text
             style={styles.details}
           >{`Star Rating: ${item?.star_rating}`}</Text>
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
     // backgroundColor:"red"
   },
   name: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '400',
     color: 'white',
     paddingTop: 5,

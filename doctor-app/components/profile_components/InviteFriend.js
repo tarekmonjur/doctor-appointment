@@ -8,13 +8,18 @@ import {
   Clipboard,
   Alert,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
+import {
+  profileSelector,
+} from './../../store/slices';
 
 const InviteFriend = ({ onClose }) => {
-  const inviteText = 'Join this amazing app using my invite code: XYZ123';
+  const profile = useSelector(profileSelector);
+  const inviteText = 'Join this amazing app using my invite code: ';
 
   const copyToClipboard = () => {
-    Clipboard.setString(inviteText);
+    Clipboard.setString(profile?.user_name);
   };
 
   return (
@@ -34,7 +39,7 @@ const InviteFriend = ({ onClose }) => {
             style={styles.inviteContainer}
             onPress={copyToClipboard}
           >
-            <Text style={styles.inviteText}>{inviteText}</Text>
+            <Text style={styles.inviteText}>{inviteText} {profile?.user_name}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -60,8 +65,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#009EFF',
-    padding: 20,
-    paddingTop: 40,
+    height: 80,
+    paddingTop: 20,
+    paddingBottom: 20,
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderBottomLeftRadius: 40,

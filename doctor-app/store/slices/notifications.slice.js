@@ -1,0 +1,126 @@
+import {
+  createSlice,
+  createAsyncThunk,
+  createSelector,
+} from '@reduxjs/toolkit';
+
+// Initial state
+const initialState = {
+  loading: false,
+  error: null,
+  notifications: [],
+};
+
+const isNotificationExist = (notifications, newMessageId) => {
+  return notifications.some((i) => i?.messageId === newMessageId);
+};
+
+// region Crate Slice
+export const NotificationsSlice = createSlice({
+  name: 'notificationsSlice',
+  initialState,
+  reducers: {
+    addNotifications(state, action) {
+      if (
+        (action?.payload?.notification || action?.payload?.data) &&
+        !isNotificationExist(
+          state.notifications,
+          action?.payload?.messageId,
+        )
+      ) {
+        const notification = action?.payload;
+        let toDate = '';
+        if (notification.sendTime) {
+          toDate = new Date(notification.sendTime);
+        } else {
+          toDate = new Date();
+        }
+        if (notification.data?.context) {
+          try {
+            notification.data.context = JSON.parse(notification.data.context);
+          } catch(err) {}
+        }
+        notification.group_id = toDate.toISOString().split('T')?.[0];
+        notification.date = toDate;
+        notification.display_date = toDate.toDateString();
+        state.notifications.push(action?.payload);
+      }
+    },
+    resetNotifications(state, action) {
+      state.error = null;
+      state.loading = false;
+      state.notifications = [];
+    },
+  },
+  extraReducers: (builder) => {},
+});
+
+const notificationsSlice = (state) => state.notificationsSlice;
+export const notificationSelector = createSelector(
+  notificationsSlice,
+  (notifications) => ({ ...notifications }),
+);
+
+
+function formatTimeAgo(date) {
+  const now = new Date();
+  const past = new Date(date);
+  const diffInSeconds = Math.floor((now - past) / 1000);
+
+  const seconds = diffInSeconds;
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const weeks = Math.floor(days / 7);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  if (seconds < 60) {
+    return `${seconds} ${seconds === 1 ? 'second' : 'seconds'} ago`;
+  } else if (minutes < 60) {
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  } else if (hours < 24) {
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  } else if (days < 7) {
+    return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  } else if (weeks < 4) {
+    return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
+  } else if (months < 12) {
+    return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+  } else {
+    return `${years} ${years === 1 ? 'year' : 'years'} ago`;
+  }
+}
+
+function groupNotificationsByDate(notifications) {
+  notifications = [...notifications];
+  notifications = notifications.sort((a, b) => b.sentTime - a.sentTime);
+  const grouped = notifications.reduce((acc, notification) => {
+    const { group_id } = notification;
+    
+    // Find if a date group already exists
+    let dateGroup = acc.find(group => group.group_id === group_id);
+    
+    // If no group for this date exists, create one
+    if (!dateGroup) {
+      dateGroup = { group_id, display_date: notification.display_date, notifications: [] };
+      acc.push(dateGroup);
+    }
+    
+    // Add the notification to the date group
+    notification.time = formatTimeAgo(notification.date);
+    dateGroup.notifications.push(notification);
+    
+    return acc;
+  }, []);
+
+  return grouped;
+}
+
+export const notificationsSelector = createSelector(
+  notificationsSlice,
+  (notification) => groupNotificationsByDate(notification.notifications),
+);
+
+export const { addNotifications, resetNotifications } =
+  NotificationsSlice.actions;

@@ -1,11 +1,57 @@
-import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { ScrollView, StyleSheet, PermissionsAndroid, Platform } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import messaging from '@react-native-firebase/messaging';
+import { profileSelector, updateUserProfile } from './../store/slices';
 import TopBar from '../components/home_components/TopBar/TopBar';
 import AvailableDoctors from '../components/home_components/AvailableDoctors/AvailableDoctors';
 import RenderFacts from '../components/home_components/Facts/RenderFacts';
 import SpecialistsRender from '../components/home_components/Specialists/SpecialistsRender';
 
 const HomeScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
+  const profile = useSelector(profileSelector);
+
+  const requestUserNotificationPermission = async () => {
+    try {
+      let enabledPermission = false;
+      if (Platform.OS === 'ios') {
+        const isPermission = await messaging().hasPermission();
+        if (isPermission) {
+          return;
+        }
+        const permissionStatus = await messaging().requestPermission();
+
+        enabledPermission =
+        permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+        permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      } else {
+        const isPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+        if (isPermission) {
+          return;
+        }
+        enabledPermission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS) === 'granted';
+      }
+
+      if (enabledPermission && !profile?.notification_enabled) {
+        if(!messaging().isDeviceRegisteredForRemoteMessages) {
+          await messaging().registerDeviceForRemoteMessages();
+        }
+        const messageToken = await messaging().getToken();
+        const formData = new FormData();
+        formData.append('notification_enabled', true);
+        formData.append('notification_tokens', messageToken);
+        dispatch(updateUserProfile(formData));
+      }
+    } catch (err) {
+      console.warn('notification permission error', err);
+    }
+  };
+
+  useEffect(() => {
+    requestUserNotificationPermission();
+  }, [profile]);
+
   return (
     <ScrollView contentContainerStyle={homeStyles.container}>
       <TopBar navigation={navigation} />

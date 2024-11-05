@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
+import messaging from '@react-native-firebase/messaging';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -12,7 +13,7 @@ import DoctorProfile from '../screens/DoctorProfile';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import ChatScreen from '../screens/ChatScreen';
 import Payment from '../screens/PaymentScreen';
-import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
+// import DoctorAppointment from '../components/explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 import MyProfile from '../screens/MyProfile';
 
 import Stethoscope_Selected from '../assets/icons/Stethoscope_Selected';
@@ -24,9 +25,64 @@ import Home_Selected_Icon from '../assets/icons/Home_Selected_Icon';
 import Menu_Selected from '../assets/icons/Menu_Selected';
 import Notification_Icon from '../assets/icons/Notification_Icon';
 import Notification_Selected from '../assets/icons/Notification_Selected';
+import expoApp from './../app.json';
+import { navigationRef } from './navigation-ref';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+function buildDeepLinkFromNotificationData(data) {
+  if (data) {
+    return `${expoApp.expo.scheme}://notifications`;
+  }
+  return null;
+}
+
+const linking = {
+  prefixes: [`${expoApp.expo.scheme}://`],
+  config: {
+    initialRouteName: 'home',
+    screens: {
+      Main: {
+        screens: {
+          Home: 'home',
+          Notifications: 'notifications'
+        }
+      },
+      MyProfile: 'profile'
+    }
+  },
+  async getInitialURL() {
+    const url = await Linking.getInitialURL();
+    if (typeof url === 'string') {
+      return url;
+    }
+    //getInitialNotification: When the application is opened from a quit state.
+    const message = await messaging().getInitialNotification();
+    const deeplinkURL = buildDeepLinkFromNotificationData(message?.data);
+    if (typeof deeplinkURL === 'string') {
+      return deeplinkURL;
+    }
+  },
+  subscribe(listener) {
+    const onReceiveURL = ({url}) => listener(url ?? '');
+    // Listen to incoming links from deep linking
+    const linkingSubscription = Linking.addEventListener('url', onReceiveURL);
+
+    //onNotificationOpenedApp: When the application is running, but in the background.
+    const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
+      const url = buildDeepLinkFromNotificationData(remoteMessage.data)
+      if (typeof url === 'string') {
+        listener(url)
+      }
+    });
+
+    return () => {
+      linkingSubscription.remove();
+      unsubscribe();
+    };
+  },
+}
 
 const TabNavigator = () => {
   return (
@@ -103,12 +159,12 @@ const TabNavigator = () => {
 
 const Navigation = () => {
   return (
-    <NavigationContainer style={Styles.container}>
+    <NavigationContainer ref={navigationRef} linking={linking} style={Styles.container}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={TabNavigator} />
         <Stack.Screen name="DoctorProfile" component={DoctorProfile} />
         <Stack.Screen name="ChatScreen" component={ChatScreen} />
-        <Stack.Screen name="DoctorAppointment" component={DoctorAppointment} />
+        {/* <Stack.Screen name="DoctorAppointment" component={DoctorAppointment} /> */}
         <Stack.Screen name="Payment" component={Payment} />
         <Stack.Screen name="MyProfile" component={MyProfile} />
       </Stack.Navigator>
