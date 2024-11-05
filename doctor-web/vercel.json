@@ -2,15 +2,15 @@
   "version": 2,
   "builds": [
     {
-      "src": "doctor-web/src/main.ts",
+      "src": "./src/main.ts",
       "use": "@vercel/node"
     }
   ],
-  "outputDirectory": "doctor-web/dist",
+  "outputDirectory": "./dist",
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "doctor-web/src/main.ts",
+      "dest": "./src/main.ts",
       "methods": [
         "GET",
         "POST",
