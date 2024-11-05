@@ -13,8 +13,8 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001'],
-    // origin: '*',
+    // origin: ['http://localhost:3000', 'http://localhost:3001'],
+    origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     preflightContinue: false,
     optionsSuccessStatus: 204,
@@ -38,7 +38,7 @@ async function bootstrap() {
   let swaggerApiServer = `http://localhost:${process.env.PUBLISH_PORT || process.env.PORT}`;
 
   if (process.env.NODE_ENV === 'production') {
-    swaggerApiServer = `http://dev.doctorappointment.com`;
+    swaggerApiServer = `http://142.93.179.32:3030`;
   }
 
   const swaggerConfig = new DocumentBuilder()
