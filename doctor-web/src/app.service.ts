@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FirebaseService } from '@app/firebase/firebase.service';
-import HealthTipsData from './../data/FactsModel.data';
+import HealthTipsData from './data/FactsModel.data';
 import { v7 as uuidv7 } from 'uuid';
 
 @Injectable()
