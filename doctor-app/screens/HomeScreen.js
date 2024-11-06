@@ -8,31 +8,35 @@ import AvailableDoctors from '../components/home_components/AvailableDoctors/Ava
 import RenderFacts from '../components/home_components/Facts/RenderFacts';
 import SpecialistsRender from '../components/home_components/Specialists/SpecialistsRender';
 
+const hasNotificationPermission = async () => {
+  let enabledPermission = false;
+  if (Platform.OS === 'ios') {
+    const isPermission = await messaging().hasPermission();
+    if (isPermission) {
+      return true;
+    }
+    const permissionStatus = await messaging().requestPermission();
+
+    enabledPermission =
+    permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+    permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
+  } else {
+    const isPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    if (isPermission) {
+      return true;
+    }
+    enabledPermission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS) === 'granted';
+  }
+  return enabledPermission;
+}
+
 const HomeScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const profile = useSelector(profileSelector);
 
   const requestUserNotificationPermission = async () => {
     try {
-      let enabledPermission = false;
-      if (Platform.OS === 'ios') {
-        const isPermission = await messaging().hasPermission();
-        if (isPermission) {
-          return;
-        }
-        const permissionStatus = await messaging().requestPermission();
-
-        enabledPermission =
-        permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-        permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
-      } else {
-        const isPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-        if (isPermission) {
-          return;
-        }
-        enabledPermission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS) === 'granted';
-      }
-
+      const enabledPermission = await hasNotificationPermission();
       if (enabledPermission && !profile?.notification_enabled) {
         if(!messaging().isDeviceRegisteredForRemoteMessages) {
           await messaging().registerDeviceForRemoteMessages();

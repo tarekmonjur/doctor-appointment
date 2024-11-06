@@ -98,14 +98,12 @@ const Menu = ({ navigation }) => {
           await messaging().registerDeviceForRemoteMessages();
         }
         messageToken = await messaging().getToken();
-        console.log({messageToken});
       }
 
       setIsNotificationEnabled(notificationEnabled);
       const formData = new FormData();
       formData.append('notification_tokens', messageToken);
       formData.append('notification_enabled', notificationEnabled);
-      console.log(formData);
       const response = unwrapResult(
         await dispatch(updateUserProfile(formData)),
       );

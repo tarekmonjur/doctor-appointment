@@ -6,7 +6,6 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -57,18 +56,18 @@ const SpecialistsRenderExplore = ({ doctorsData }) => {
   );
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Specialists</Text>
-
-      <FlatList
-        data={doctorsData}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.uid}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.flatListContent}
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
+      <View style={styles.container}>
+        <Text style={styles.title}>Specialists</Text>
+        <FlatList
+          vertical
+          data={doctorsData}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.uid}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.flatListContent}
+          showsVerticalScrollIndicator={true}
+        />
+      </View>
   );
 };
 
@@ -77,6 +76,7 @@ const styles = StyleSheet.create({
     marginVertical: 20,
     marginHorizontal: 10,
     marginBottom: 1,
+    flex: 1,
   },
   title: {
     fontSize: 20,
