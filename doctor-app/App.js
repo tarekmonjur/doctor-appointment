@@ -1,13 +1,14 @@
 /**
  * @format
  */
-import { APP_ENV } from '@env';
-const __DEV__ = APP_ENV === 'development';
 import {
+  APP_ENV,
   ANDROID_WEB_CLIENT_ID,
   IOS_WEB_CLIENT_ID,
   // STRIPE_PUBLISHABLE_KEY,
 } from '@env';
+console.log({APP_ENV});
+const __DEV__ = APP_ENV === 'development';
 import React, { StrictMode, useEffect } from 'react';
 import { Platform, NativeModules } from 'react-native';
 globalThis.expo = {
@@ -21,13 +22,11 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 // import { StripeProvider } from '@stripe/stripe-react-native';
-// import expoApp from './app.json';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import Layout from './Layout';
 import SplashScreen from './screens/SplashScreen';
 import { persistedStore, store } from './store';
 import Global_Styles from './utils/Global_Styles';
-
 
 const WEB_CLIENT_ID =
   Platform.OS === 'android' ? ANDROID_WEB_CLIENT_ID : IOS_WEB_CLIENT_ID;

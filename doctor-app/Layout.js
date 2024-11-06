@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect, useCallback, useState } from 'react';
 import messaging from '@react-native-firebase/messaging';
 import { useSelector, useDispatch } from 'react-redux';
 import Navigation from './navigation/Navigation';
@@ -18,13 +18,18 @@ import {
 import SplashScreen from './screens/SplashScreen';
 import { navigate } from './navigation/navigation-ref';
 
-messaging().getInitialNotification().then((remoteMessage) => {
+// const sampleMessage = {"notification":{"android":{},"body":"Tarek Development your booking with Tarek Ahammed has been rescheduled to 2024-11-08","title":"Booking Schedule Updated"},"originalPriority":1,"priority":1,"sentTime":1730875059639,"data":{"receiver":"{\"uid\":\"2GROMwHBmqYSJl137jvkmoj0kF13\",\"display_name\":\"Tarek Development\",\"role\":\"customer\"}","context":"{\"booking_id\":\"0192ab19-900f-7114-9aa8-cd72a47e17fe\",\"type\":\"booking_updated\",\"actions\":[\"reschedule\",\"cancel\"]}","sender":"{\"uid\":\"UcdN5WY2JQdSzVK6cOXtIcAlA2n1\",\"display_name\":\"Tarek Ahammed\",\"role\":\"doctor\"}"},"from":"982069634557","messageId":"0:1730875059651592%c0cc0f90c0cc0f90","ttl":2419200,"collapseKey":"com.doctor.appointment.app"};
+
+messaging().getInitialNotification().then(async (remoteMessage) => {
   console.log('getInitialNotification---out', JSON.stringify(remoteMessage));
   if (!remoteMessage) {
     return;
   }
   AppDispatch(addNotifications(remoteMessage));
-  navigate('Notifications');
+  const timeoutId = setTimeout(() => {
+    clearTimeout(timeoutId);
+    navigate('Notifications');
+  }, 500);
 });
 
 messaging().onNotificationOpenedApp(async (remoteMessage) => {
@@ -33,7 +38,10 @@ messaging().onNotificationOpenedApp(async (remoteMessage) => {
     return;
   }
   AppDispatch(addNotifications(remoteMessage));
-  navigate('Notifications');
+  const timeoutId = setTimeout(() => {
+    clearTimeout(timeoutId);
+    navigate('Notifications');
+  }, 500);
 });
 
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {
@@ -42,10 +50,14 @@ messaging().setBackgroundMessageHandler(async (remoteMessage) => {
     return;
   }
   AppDispatch(addNotifications(remoteMessage));
-  navigate('Notifications');
+  const timeoutId = setTimeout(() => {
+    clearTimeout(timeoutId);
+    navigate('Notifications');
+  }, 500);
 });
 
 export default function Layout() {
+  // const [test, setTest] = useState(sampleMessage);
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(isAuthenticatedSelector);
   const isAccessTokenExpired = useSelector(isAccessTokenExpiredSelector);
@@ -83,7 +95,6 @@ export default function Layout() {
     // Listen for foreground messages
     messaging().subscribeToTopic('booking').then(() => console.log('booking subscribe'));
     // dispatch(resetNotifications());
-
     // Listen for foreground messages
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
       console.log('onMessage', JSON.stringify(remoteMessage));
@@ -92,6 +103,12 @@ export default function Layout() {
       }
       dispatch(addNotifications(remoteMessage));
     });
+
+    // if (test) {
+    //   console.log('test', test);
+    //   dispatch(addNotifications(sampleMessage));
+    //   setTest('');
+    // }
 
     return unsubscribe;
   }, []);

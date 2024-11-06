@@ -10,10 +10,8 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import Ratings from './Ratings';
 import Reschedule from './Reschedule';
-// import { notificationsData } from '../../utils/data/NotificationsData';
 import BlueIcon from '../../assets/icons/calendar-blue.png';
 import OrangeIcon from '../../assets/icons/calendar-orange.png';
-import Icon from '../../assets/icons/calendar-blue.png';
 import Global_Styles from '../../utils/Global_Styles';
 import { notificationsSelector } from './../../store';
 
@@ -102,11 +100,17 @@ const Notifications = () => {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Notifications</Text>
       </View>
-      <FlatList
-        data={notificationsData}
-        renderItem={renderSection}
-        keyExtractor={(item) => item.group_id}
-      />
+      {notificationsData?.length > 0 ? (
+        <FlatList
+          data={notificationsData}
+          renderItem={renderSection}
+          keyExtractor={(item) => item.group_id}
+        />
+      ) : (
+        <View style={styles.header}>
+          <Text>Notifications is Empty</Text>
+        </View>
+      )}
       {selectedRating && (
         <Ratings
           isVisible={isModalVisible}

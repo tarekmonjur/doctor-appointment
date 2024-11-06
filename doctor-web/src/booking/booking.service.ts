@@ -265,7 +265,7 @@ export class BookingService {
       .set(updatePayload, { merge: true });
 
     // send booking notification
-    await this.firebaseNotification.sendNotificationByTopic(
+    await this.firebaseNotification.sendNotificationByToken(
       bookingData.customer_id,
       bookingData.doctor_id,
       (receiver: IUnsafeObject<any>, sender: IUnsafeObject<any>) => {

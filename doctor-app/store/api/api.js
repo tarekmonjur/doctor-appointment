@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
-import { APP_ENV, API_URL, API_BASE_URL } from '@env';
 import axios from 'axios';
+import Constants from 'expo-constants';
+const { APP_ENV, API_URL, API_BASE_URL } = Constants.expoConfig.extra;
 
 export const APP_URL =
   APP_ENV === 'development' ? `http://localhost:3000` : API_URL;
@@ -12,8 +13,6 @@ export const BASE_URL =
       ? // ? 'http://127.0.0.1:8000/api'
         'http://192.168.1.104:3000/api'
       : 'http://192.168.1.104:3000/api';
-
-console.log({ APP_ENV, BASE_URL });      
 
 const DEFAULT_TIMEOUT = 30_000;
 

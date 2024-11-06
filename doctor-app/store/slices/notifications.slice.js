@@ -12,6 +12,9 @@ const initialState = {
 };
 
 const isNotificationExist = (notifications, newMessageId) => {
+  if (notifications?.length <= 0) {
+    return false;
+  }
   return notifications.some((i) => i?.messageId === newMessageId);
 };
 
@@ -21,14 +24,16 @@ export const NotificationsSlice = createSlice({
   initialState,
   reducers: {
     addNotifications(state, action) {
+      const results = [];
+      const stateNotifications = state.notifications && Array.isArray(state.notifications) ? state.notifications : [];
       if (
         (action?.payload?.notification || action?.payload?.data) &&
         !isNotificationExist(
-          state.notifications,
+          stateNotifications,
           action?.payload?.messageId,
         )
       ) {
-        const notification = action?.payload;
+        const notification = {...action?.payload};
         let toDate = '';
         if (notification.sendTime) {
           toDate = new Date(notification.sendTime);
@@ -43,8 +48,13 @@ export const NotificationsSlice = createSlice({
         notification.group_id = toDate.toISOString().split('T')?.[0];
         notification.date = toDate;
         notification.display_date = toDate.toDateString();
-        state.notifications.push(action?.payload);
+        results.push(notification);
       }
+
+      state.notifications = [
+        ...stateNotifications,
+        ...results,
+      ];
     },
     resetNotifications(state, action) {
       state.error = null;

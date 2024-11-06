@@ -12,15 +12,16 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "plugins": [
       [
         "expo-build-properties",
         {
           "ios": {
             "useFrameworks": "static"
+          },
+          "android": {
+            "usesCleartextTraffic": true
           }
         }
       ],
@@ -44,15 +45,14 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.doctor.appointment.009911",
-      "associatedDomains": [
-        "applinks:localhost"
-      ],
+      "associatedDomains": ["applinks:localhost"],
       "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": [
-              "doctor-appointment-app"
-            ]
+            "CFBundleURLSchemes": ["doctor-appointment-app"]
           }
         ]
       },
@@ -72,10 +72,7 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
+          "category": ["BROWSABLE", "DEFAULT"],
           "data": {
             "scheme": "doctor-appointment-app"
           }
@@ -83,10 +80,7 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ],
+          "category": ["BROWSABLE", "DEFAULT"],
           "data": {
             "scheme": "http",
             "host": "doctor-appointment-app.com"
@@ -107,12 +101,6 @@
       "eas": {
         "projectId": "bbb51bed-8c23-4aa2-b9ed-16a09559b7b4"
       }
-    },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/bbb51bed-8c23-4aa2-b9ed-16a09559b7b4"
     }
   }
 }
