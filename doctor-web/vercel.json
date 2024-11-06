@@ -2,15 +2,15 @@
   "version": 2,
   "builds": [
     {
-      "src": "./src/main.ts",
+      "src": "src/main.ts",
       "use": "@vercel/node"
     }
   ],
-  "outputDirectory": "./dist",
+  "outputDirectory": "dist",
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "./dist/main.js",
+      "dest": "dist/main.js",
       "methods": [
         "GET",
         "POST",
