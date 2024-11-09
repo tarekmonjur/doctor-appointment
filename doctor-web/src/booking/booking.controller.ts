@@ -76,6 +76,32 @@ export class BookingController {
     return await this.bookingService.getBookings(filters);
   }
 
+  @Get('/:booking_id')
+  @Roles(IRole.CUSTOMER, IRole.DOCTOR, IRole.ADMIN)
+  @ApiOperation({ summary: 'Get Booking' })
+  @ApiResponse({
+    status: 200,
+    description: 'get user booking success response.',
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'get user booking error response.',
+  })
+  async getBooking(@Param('booking_id') bookingId: string, @Req() req: any) {
+    const filters = {} as BookingFilterDto;
+    if (req.user.role !== IRole.ADMIN) {
+      if (req.user?.role === IRole.CUSTOMER) {
+        filters.customer_id = req.user.uid;
+      }
+      if (req.user?.role === IRole.DOCTOR) {
+        filters.doctor_id = req.user.uid;
+      }
+    }
+
+    return await this.bookingService.getSingleBooking(bookingId, filters);
+  }
+
   @Post('/payment')
   @Roles(IRole.CUSTOMER, IRole.ADMIN)
   @ApiOperation({ summary: 'Create Payment' })

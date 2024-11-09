@@ -7,7 +7,6 @@ import {
   IOS_WEB_CLIENT_ID,
   // STRIPE_PUBLISHABLE_KEY,
 } from '@env';
-console.log({APP_ENV});
 const __DEV__ = APP_ENV === 'development';
 import React, { StrictMode, useEffect } from 'react';
 import { Platform, NativeModules } from 'react-native';

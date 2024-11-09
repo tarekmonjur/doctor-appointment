@@ -1,10 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { FirebaseService } from './firebase.service';
 import { IUnsafeObject } from '@app/common/types';
 
 @Injectable()
 export class FirebaseNotificationService {
-  constructor(private readonly firebaseService: FirebaseService) {}
+  logger: Logger;
+  constructor(private readonly firebaseService: FirebaseService) {
+    this.logger = new Logger(this.constructor.name);
+  }
 
   async sendNotificationByTopic(
     receiverId: string,
@@ -72,9 +75,9 @@ export class FirebaseNotificationService {
           priority: 'high',
         },
       });
-      console.log('notification result', JSON.stringify(result));
+      this.logger.log(JSON.stringify(result), 'Notification Send');
     } catch (error) {
-      console.error('notification error', error);
+      this.logger.error(error, 'notification error');
     }
   }
 
@@ -148,9 +151,9 @@ export class FirebaseNotificationService {
             priority: 'high',
           },
         });
-      console.log('notification result', JSON.stringify(result));
+      this.logger.log(JSON.stringify(result), 'Notification Send');
     } catch (error) {
-      console.log('notification error', error);
+      this.logger.error(error, 'notification error');
     }
   }
 }

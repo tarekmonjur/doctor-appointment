@@ -1,19 +1,21 @@
-import React, { useEffect, useState, memo } from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   Image,
-  ScrollView,
+  Modal,
 } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
-import Modal from 'react-native-modal';
 import DoctorAppointment from './../explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 import Global_Styles from '../../utils/Global_Styles';
 import { Ionicons } from '@expo/vector-icons';
-import { setBooking, useGetDoctorDetailsQuery } from './../../store/slices';
+import {
+  setBooking,
+  useGetDoctorDetailsQuery,
+  useGetBookingQuery,
+} from './../../store/slices';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import {
   AlertNotification,
@@ -24,21 +26,28 @@ import {
   ALERT_SUCCESS,
 } from './../AlertNotification';
 
-const Reschedule = ({ isVisible, onClose, item }) => {
+const RescheduleBooking = ({ item, onClose }) => {
   const dispatch = useDispatch();
 
-  const { data, isLoading } = useGetDoctorDetailsQuery({
-    id: item?.doctor_id || 'UcdN5WY2JQdSzVK6cOXtIcAlA2n1',
+  const { data: doctor, isLoading: doctorLoading } = useGetDoctorDetailsQuery({
+    id: item?.doctor_id,
     params: {},
   });
+  const { data: booking, isLoading: bookingLoading } = useGetBookingQuery(
+    item?.booking_id,
+  );
 
   useEffect(() => {
-    dispatch(
-      setBooking({
-        service: { service_id: 2424234 },
-      }),
-    );
-  }, []);
+    if (booking?.booking_id) {
+      console.log('booking', booking?.date, booking?.slot);
+      dispatch(
+        setBooking({
+          ...booking,
+          date: new Date(booking?.date).getDate(),
+        }),
+      );
+    }
+  }, [booking]);
 
   const handleReschedule = (bookingPayload) => {
     console.log(bookingPayload);
@@ -52,64 +61,77 @@ const Reschedule = ({ isVisible, onClose, item }) => {
   };
 
   return (
-    <>
-      <Modal
-        isVisible={isVisible}
-        onBackdropPress={onClose}
-        style={styles.bottomModal}
+    <View style={{...styles.modalContent, height: doctorLoading || bookingLoading ? '20%' : '90%'}}>
+      <AlertNotificationRoot
+        colors={[
+          {
+            card: 'white',
+            label: 'black',
+            warning: Global_Styles.PrimaryColour,
+          },
+        ]}
       >
-        <View
-          style={{
-            ...styles.modalContent,
-            ...{ height: isLoading ? '20%' : '90%' },
-          }}
-        >
-          <AlertNotificationRoot
-            colors={[
-              {
-                card: 'white',
-                label: 'black',
-                warning: Global_Styles.PrimaryColour,
-              },
-            ]}
-          >
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-              <Ionicons
-                name="close-outline"
-                size={28}
-                color={'white'}
-              ></Ionicons>
-            </TouchableOpacity>
-            <View style={styles.doctorInfoContainer}>
-              {/* <Image source={doctorImage} style={styles.doctorImage} /> */}
-              <Text style={styles.doctorName}>Doctor name1</Text>
-            </View>
-            <DoctorAppointment
-            isLoading={isLoading}
-            doctor={{ ...(item?.doctor || {}), ...data }}
-            onReschedule={handleReschedule}
-          />
-          </AlertNotificationRoot>
+        <View style={styles.modalHeader}>
+          <View style={styles.doctorInfoContainer}>
+            <Text style={styles.doctorName}>{doctor?.display_name}</Text>
+            <Text style={styles.designation}>
+              {doctor?.expertiseList?.join(', ') || doctor?.title}
+            </Text>
+          </View>
+          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Ionicons name="close-outline" size={28} color={'white'}></Ionicons>
+          </TouchableOpacity>
         </View>
-      </Modal>
-    </>
+
+        <DoctorAppointment
+          isLoading={doctorLoading || bookingLoading}
+          doctor={{ ...(item?.doctor || {}), ...doctor }}
+          onReschedule={handleReschedule}
+        />
+      </AlertNotificationRoot>
+    </View>
+  );
+};
+
+const Reschedule = ({ onClose, item }) => {
+  return (
+    <Modal transparent={true} animationType="slide">
+      <View style={styles.modalContainer}>
+        <RescheduleBooking item={item} onClose={onClose} />
+      </View>
+    </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  bottomModal: {
+  modalContainer: {
     flex: 1,
     justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     margin: 0,
   },
   modalContent: {
-    flexDirection: 'row',
-    height: '20%',
-    backgroundColor: 'white',
+    backgroundColor: '#fff',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
+    elevation: 10,
+    flexDirection: 'row',
+    height: '20%',
     alignItems: 'center',
-    paddingTop: 10,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Global_Styles.PrimaryColour,
+    paddingTop: 20,
+    paddingBottom: 20,
+    marginBottom: 15,
+    height: 90,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
   },
   closeButton: {
     position: 'absolute',
@@ -117,70 +139,25 @@ const styles = StyleSheet.create({
     right: 15,
     zIndex: 1,
   },
-  closeButtonText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: 'black',
-    color: 'white',
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 20,
-  },
   doctorInfoContainer: {
     backgroundColor: Global_Styles.PrimaryColour, // Example background color
-    paddingTop: 30,
-    width: '100%',
-    borderRadius: 10,
+    paddingTop: 20,
+    width: 'auto',
     alignItems: 'center',
-    marginBottom: 20,
-    borderBottomEndRadius: 40,
-    borderBottomLeftRadius: 40,
-    bottom: 10,
-  },
-  doctorImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 30,
-    marginBottom: 20,
-    backgroundColor: 'white',
-    padding: 40,
   },
   doctorName: {
     fontSize: 18,
     fontWeight: 'bold',
+    marginBottom: 5,
+    color: 'white',
+  },
+  designation: {
+    fontSize: 14,
+    color: 'white',
+    textAlign: 'center',
+    alignSelf: 'center',
     marginBottom: 10,
-    color: 'white',
-  },
-  ratingContainer: {
-    flex: 1,
-    // position: 'relative',
-    // width: '100%',
-    // alignItems: 'center',
-    // paddingHorizontal: 20,
-  },
-  reviewInput: {
-    height: 50,
-    borderColor: 'gray',
-    borderWidth: 1,
-    borderRadius: 20,
-    width: '100%',
-    marginTop: 20,
-    paddingHorizontal: 20,
-  },
-  submitButton: {
-    backgroundColor: Global_Styles.PrimaryColour,
-    padding: 10,
-    paddingHorizontal: 20,
-    borderRadius: 5,
-    marginTop: 20,
-    marginBottom: 30,
-  },
-  submitButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
   },
 });
 
-export default memo(Reschedule);
+export default Reschedule;

@@ -35,8 +35,7 @@ const Notifications = () => {
   };
 
   const handleReschedule = (item) => {
-    setSelectedReschedule(item);
-    toggleModal();
+    setSelectedReschedule(item?.data?.context);
   };
 
   const handleCancel = (doctor) => {
@@ -78,7 +77,7 @@ const Notifications = () => {
               )}
             </View>
           )}
-          <Text style={styles.time}>{item.time}</Text>
+          <Text style={styles.time}>{item?.time}</Text>
         </View>
       </View>
     );
@@ -86,11 +85,11 @@ const Notifications = () => {
 
   const renderSection = ({ item }) => (
     <View style={styles.sectionContainer}>
-      <Text style={styles.date}>{item.display_date}</Text>
+      <Text style={styles.date}>{item?.display_date}</Text>
       <FlatList
-        data={item.notifications}
+        data={item?.results}
         renderItem={renderNotificationItem}
-        keyExtractor={(notification) => notification.messageId}
+        keyExtractor={(singleItem) => singleItem?.messageId}
       />
     </View>
   );
@@ -104,7 +103,7 @@ const Notifications = () => {
         <FlatList
           data={notificationsData}
           renderItem={renderSection}
-          keyExtractor={(item) => item.group_id}
+          keyExtractor={(item) => item?.group_id}
         />
       ) : (
         <View style={styles.header}>
@@ -115,18 +114,17 @@ const Notifications = () => {
         <Ratings
           isVisible={isModalVisible}
           onClose={() => {
-            toggleModal();
             setSelectedRating(null);
+            toggleModal();
           }}
           onSubmit={handleRatingSubmit}
           doctorImage={require('../../assets/images/doc1.png')}
         />
       )}
-      {selectedReschedule && (
+      {(selectedReschedule && selectedReschedule?.doctor_id && selectedReschedule?.booking_id) && (
         <Reschedule
           isVisible={isModalVisible}
           onClose={() => {
-            toggleModal();
             setSelectedReschedule(null);
           }}
           item={selectedReschedule}

@@ -1,5 +1,5 @@
 import { FirebaseService } from '@app/firebase/firebase.service';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import Stripe from 'stripe';
 import { BookingFilterDto } from '@app/booking/dto/filters.dto';
@@ -17,11 +17,13 @@ import { FirebaseNotificationService } from '@app/firebase/firebase-notification
 @Injectable()
 export class BookingService {
   stripe: Stripe;
+  logger: Logger;
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly firebaseNotification: FirebaseNotificationService,
   ) {
     this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
+    this.logger = new Logger(this.constructor.name);
   }
 
   async getBookings(filters: BookingFilterDto) {
@@ -90,6 +92,56 @@ export class BookingService {
     }
 
     return results;
+  }
+
+  async getSingleBooking(bookingId: string, filters: BookingFilterDto = {}) {
+    const fireStore = this.firebaseService.getFireStore();
+    const bookingsDocs: any = await fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .doc(bookingId)
+      .get();
+
+    if (!bookingsDocs?.exists) {
+      throw new HttpException('No booking found', HttpStatus.BAD_REQUEST);
+    }
+
+    const booking = bookingsDocs.data();
+
+    if (
+      (filters.customer_id && booking?.customer_id !== filters.customer_id) ||
+      (filters.doctor_id && booking?.doctor_id !== filters.doctor_id)
+    ) {
+      throw new HttpException('Invalid booking', HttpStatus.BAD_REQUEST);
+    }
+
+    let doctor = null;
+    if (booking?.doctor) {
+      const doctorSnap = await booking.doctor.get();
+      doctor = doctorSnap.data();
+    }
+    let customer = null;
+    if (booking?.customer) {
+      const customerSnap = await booking.customer.get();
+      customer = customerSnap.data();
+    }
+    let service = null;
+    if (booking?.service) {
+      const serviceSnap = await booking.service.get();
+      service = serviceSnap.data();
+    }
+    let slot = null;
+    if (booking?.slot) {
+      const slotSnap = await booking.slot.get();
+      slot = slotSnap.data();
+    }
+
+    return {
+      ...booking,
+      doctor,
+      customer,
+      service,
+      slot,
+    };
   }
 
   async createBooking(payload: BookingCreateDto, user: any) {
@@ -183,6 +235,8 @@ export class BookingService {
       .doc(createPayload.booking_id)
       .create(createPayload);
 
+    this.logger.log(createPayload, 'Booking Created');
+
     // send booking notification
     await this.firebaseNotification.sendNotificationByTopic(
       createPayload.customer_id,
@@ -264,6 +318,8 @@ export class BookingService {
       .doc(bookingData?.booking_id)
       .set(updatePayload, { merge: true });
 
+    this.logger.log(updatePayload, 'Booking Updated');
+
     // send booking notification
     await this.firebaseNotification.sendNotificationByToken(
       bookingData.customer_id,
@@ -331,6 +387,8 @@ export class BookingService {
       },
       context: {
         booking_id: currentData?.booking_id,
+        doctor_id: currentData?.doctor_id,
+        customer_id: currentData?.customer_id,
         type: `booking_${action_type.toLocaleLowerCase()}`,
         actions,
       },
