@@ -74,7 +74,7 @@ const Payment = ({ navigation }) => {
       doctor_id: booking?.doctor?.uid,
       service_id: booking?.service?.service_id,
       slot_id: booking?.slot?.slot_id,
-      date: `${booking?.year}-${booking?.month}-${booking?.date}`,
+      date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
       payment: {},
     });
     navigation.navigate('Notifications');

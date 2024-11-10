@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, memo } from 'react';
 import {
   View,
   Text,
@@ -7,28 +7,27 @@ import {
   Image,
   Modal,
 } from 'react-native';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import DoctorAppointment from './../explore_components/doctorprofile_components/doctorappointmentbottom/DoctorApppointment';
 import Global_Styles from '../../utils/Global_Styles';
 import { Ionicons } from '@expo/vector-icons';
+import { AlertNotificationRoot } from 'react-native-alert-notification';
 import {
   setBooking,
   useGetDoctorDetailsQuery,
   useGetBookingQuery,
+  useUpdateBookingMutation,
 } from './../../store/slices';
-import { AlertNotificationRoot } from 'react-native-alert-notification';
 import {
   AlertNotification,
   ALERT_DIALOG,
   ALERT_WARNING,
-  ALERT_DANGER,
-  ALERT_TOAST,
   ALERT_SUCCESS,
 } from './../AlertNotification';
 
 const RescheduleBooking = ({ item, onClose }) => {
   const dispatch = useDispatch();
-
+  const [updateBooking, updateBookingResult] = useUpdateBookingMutation();
   const { data: doctor, isLoading: doctorLoading } = useGetDoctorDetailsQuery({
     id: item?.doctor_id,
     params: {},
@@ -39,29 +38,91 @@ const RescheduleBooking = ({ item, onClose }) => {
 
   useEffect(() => {
     if (booking?.booking_id) {
-      console.log('booking', booking?.date, booking?.slot);
+      if (booking?.status == 'completed') {
+        AlertNotification({
+          title: 'This booking is completed',
+          textBody: "Its already completed. So you can't reschedule it",
+          variant: ALERT_DIALOG,
+          type: ALERT_WARNING,
+          button: 'Close',
+          autoClose: false,
+          onHide: () => {
+            onClose();
+          }
+        });
+      }
+
+      const bookingDate = new Date(booking?.date);
       dispatch(
         setBooking({
           ...booking,
-          date: new Date(booking?.date).getDate(),
+          year: bookingDate.getFullYear(),
+          month: bookingDate.getMonth(),
+          date: bookingDate.getDate(),
+          day_name: booking?.slot?.day?.toLowerCase(),
         }),
       );
     }
+
+    return () => dispatch(setBooking({reset: true}))
   }, [booking]);
 
-  const handleReschedule = (bookingPayload) => {
-    console.log(bookingPayload);
-    AlertNotification({
-      title: 'test.',
-      textBody: 'Please select a service.',
-      variant: ALERT_DIALOG,
-      type: ALERT_WARNING,
-      button: 'Close',
-    });
+  const handleReschedule = async (bookingPayload) => {
+    const payload = {
+      doctor_id: bookingPayload?.doctor?.uid,
+      service_id: bookingPayload?.service?.service_id,
+      slot_id: bookingPayload?.slot?.slot_id,
+      date: `${bookingPayload?.year}-${String(bookingPayload?.month).padStart(2, '0')}-${bookingPayload?.date}`,
+    };
+
+    if (bookingPayload?.status !== 'completed') {
+      const result = await updateBooking({
+        id: bookingPayload?.booking_id,
+        data: payload
+      });
+
+      if (result.data?.success && result.data?.statusCode === 200) {
+        AlertNotification({
+          title: 'Booking Reschedule Success',
+          textBody: 'Your booking successfully reschedule',
+          variant: ALERT_DIALOG,
+          type: ALERT_SUCCESS,
+          button: 'Close',
+          autoClose: false,
+          onHide: () => {
+            onClose();
+          }
+        });
+      }
+    }
   };
 
   return (
-    <View style={{...styles.modalContent, height: doctorLoading || bookingLoading ? '20%' : '90%'}}>
+    <View style={{...styles.modalContent, height: doctorLoading || bookingLoading || updateBookingResult.isLoading ? '30%' : '90%'}}>
+      <View style={styles.modalHeader}>
+        <View style={styles.doctorInfoContainer}>
+          <Text style={styles.doctorName}>{doctor?.display_name}</Text>
+          <Text style={styles.designation}>
+            {doctor?.expertiseList?.join(', ') || doctor?.title}
+          </Text>
+        </View>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <Ionicons name="close-outline" size={28} color={'white'}></Ionicons>
+        </TouchableOpacity>
+      </View>
+
+      <DoctorAppointment
+        isLoading={doctorLoading || bookingLoading || updateBookingResult.isLoading}
+        doctor={{ ...(item?.doctor || {}), ...doctor }}
+        onReschedule={handleReschedule}
+      />
+    </View>
+  );
+};
+
+const Reschedule = ({ onClose, item }) => {
+  return (
+    <Modal transparent={true} animationType="slide">
       <AlertNotificationRoot
         colors={[
           {
@@ -71,34 +132,10 @@ const RescheduleBooking = ({ item, onClose }) => {
           },
         ]}
       >
-        <View style={styles.modalHeader}>
-          <View style={styles.doctorInfoContainer}>
-            <Text style={styles.doctorName}>{doctor?.display_name}</Text>
-            <Text style={styles.designation}>
-              {doctor?.expertiseList?.join(', ') || doctor?.title}
-            </Text>
-          </View>
-          <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Ionicons name="close-outline" size={28} color={'white'}></Ionicons>
-          </TouchableOpacity>
-        </View>
-
-        <DoctorAppointment
-          isLoading={doctorLoading || bookingLoading}
-          doctor={{ ...(item?.doctor || {}), ...doctor }}
-          onReschedule={handleReschedule}
-        />
-      </AlertNotificationRoot>
-    </View>
-  );
-};
-
-const Reschedule = ({ onClose, item }) => {
-  return (
-    <Modal transparent={true} animationType="slide">
       <View style={styles.modalContainer}>
         <RescheduleBooking item={item} onClose={onClose} />
       </View>
+      </AlertNotificationRoot>
     </Modal>
   );
 };
@@ -114,13 +151,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
-    elevation: 10,
-    flexDirection: 'row',
-    height: '20%',
+    height: '30%',
     alignItems: 'center',
   },
   modalHeader: {
-    flexDirection: 'row',
+    width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Global_Styles.PrimaryColour,
@@ -140,7 +175,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   doctorInfoContainer: {
-    backgroundColor: Global_Styles.PrimaryColour, // Example background color
     paddingTop: 20,
     width: 'auto',
     alignItems: 'center',
@@ -160,4 +194,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Reschedule;
+export default memo(Reschedule);

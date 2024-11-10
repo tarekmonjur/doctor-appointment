@@ -16,10 +16,10 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function Loading({ size, bgColor = 'black' }) {
+export default function Loading({ size, color = 'white', bgColor = 'black', style = {} }) {
   return (
-    <View style={[styles.loading, { backgroundColor: bgColor }]}>
-      <ActivityIndicator size={size ?? 'large'} color={'white'} />
+    <View style={[styles.loading, { backgroundColor: bgColor }, style]}>
+      <ActivityIndicator size={size ?? 'large'} color={color} />
     </View>
   );
 }

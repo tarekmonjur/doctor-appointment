@@ -43,7 +43,7 @@ export const NotificationsSlice = createSlice({
         if (notification.data?.context) {
           try {
             notification.data.context = JSON.parse(notification.data.context);
-          } catch (err) {}
+          } catch (err) {console.log(err);}
         }
         notification.group_id = toDate.toISOString().split('T')?.[0];
         notification.date = toDate;

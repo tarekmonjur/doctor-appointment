@@ -41,7 +41,7 @@ const DoctorInfoTop = ({ doctor }) => {
           <TouchableOpacity style={styles.iconItem1}>
             <Ionicons name="heart" size={30} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.captionText}>10</Text>
+          <Text style={styles.captionText}>{doctor?.ratings?.length}</Text>
           <Text style={styles.captionText1}>Patients</Text>
         </View>
         <View style={styles.iconWrapper}>

@@ -71,7 +71,7 @@ export const DoctorsSlice = createApi({
           // return currentArg !== previousArg;
           return true;
         },
-        providesTags: ['DoctorDetails'],
+        // providesTags: ['DoctorDetails'],
       }),
     };
   },

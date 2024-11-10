@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     alignItems: 'center',
-    marginVertical: 20,
+    margin: 15,
   },
   doctorName: {
     fontSize: 20,

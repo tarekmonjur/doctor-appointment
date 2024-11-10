@@ -42,7 +42,8 @@ export class DoctorController {
   })
   async getDoctors(@Req() req: any, @Query() query: DoctorFilterDto) {
     const filters = { ...query } as any;
-    return await this.doctorService.getDoctors(filters);
+    const userRole = req?.user?.role;
+    return await this.doctorService.getDoctors(filters, userRole);
   }
 
   @Get('/:doctor_id')
@@ -64,6 +65,7 @@ export class DoctorController {
     if (!doctorId) {
       throw new HttpException('Doctor id is required', HttpStatus.BAD_REQUEST);
     }
-    return await this.doctorService.getDoctorDetails(doctorId);
+    const userRole = req?.user?.role;
+    return await this.doctorService.getDoctorDetails(doctorId, userRole);
   }
 }

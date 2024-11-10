@@ -15,7 +15,6 @@ const BookingCard = ({ booking }) => {
     open: false,
     action: '',
   });
-  let buttonAction = null;
 
   const handleBooking = (status) => {
     const payload = {
@@ -28,123 +27,157 @@ const BookingCard = ({ booking }) => {
     setConfirmModal((state) => ({ ...state, open: false }));
   };
 
-  switch (booking?.status) {
-    case 'pending':
-      if (isExpireDate(booking?.date)) {
-        buttonAction = () => (
+  const RenderActions = () => {
+    let buttonAction = null;
+    switch (booking?.status) {
+      case 'pending':
+        if (isExpireDate(booking?.date)) {
+          buttonAction = (
+            <Button
+              variant="primary"
+              className="ms-2"
+              size="sm"
+              onClick={() =>
+                setConfirmModal({
+                  open: true,
+                  title: 'Reschedule Booking',
+                  children: 'Are you sure want to reschedule this booking?',
+                  confirmButton: 'Yes, Reschedule',
+                  onConfirm: () =>
+                    setConfirmModal({ open: false, action: 'reschedule' }),
+                })
+              }
+            >
+              <Loading
+                loading={
+                  updateBookingResult?.isLoading &&
+                  setConfirmModal?.action === 'reschedule'
+                }
+              >
+                Reschedule
+              </Loading>
+            </Button>
+          );
+        } else {
+          buttonAction = (
+            <Button
+              variant="primary"
+              className="ms-2"
+              size="sm"
+              onClick={() =>
+                setConfirmModal({
+                  open: true,
+                  title: 'Confirm Booking',
+                  body: 'Are you sure want to confirm this booking?',
+                  confirmButton: 'Yes, Confirm',
+                  onConfirm: () => handleBooking('confirmed'),
+                  action: 'confirmed',
+                })
+              }
+            >
+              <Loading
+                loading={
+                  updateBookingResult?.isLoading &&
+                  confirmModal?.action === 'confirmed'
+                }
+              >
+                Confirm
+              </Loading>
+            </Button>
+          );
+        }
+        break;
+      case 'confirmed':
+        const isDatePassed = isExpireDate(booking?.date);
+        buttonAction = (
+          <>
+            <Button
+              variant="primary"
+              className={isDatePassed ? `ms-2 mb-2`: 'ms-2'}
+              size="sm"
+              onClick={() =>
+                setConfirmModal({
+                  open: true,
+                  title: 'Reschedule Booking',
+                  confirmButton: 'Yes, Reschedule',
+                  children: 'Are you sure want to reschedule this booking?',
+                  onConfirm: () =>
+                    setConfirmModal({ open: false, action: 'reschedule' }),
+                })
+              }
+            >
+              <Loading
+                loading={
+                  updateBookingResult?.isLoading &&
+                  confirmModal?.action === 'reschedule'
+                }
+              >
+                Reschedule
+              </Loading>
+            </Button>
+            {isDatePassed && <Button
+              variant="primary"
+              className="ms-2 mb-2"
+              size="sm"
+              onClick={() =>
+                setConfirmModal({
+                  open: true,
+                  title: 'Completed Booking',
+                  confirmButton: 'Yes, Completed',
+                  children: 'Are you sure want to completed this booking?',
+                  onConfirm: () => handleBooking('completed'),
+                  action: 'completed',
+                })
+              }
+            >
+              <Loading
+                loading={
+                  updateBookingResult?.isLoading &&
+                  confirmModal?.action === 'completed'
+                }
+              >
+                Completed
+              </Loading>
+            </Button>}
+          </>
+        );
+        break;
+      case 'canceled':
+        buttonAction = (
           <Button
             variant="primary"
-            className="mx-2"
+            className="ms-2"
             size="sm"
             onClick={() =>
               setConfirmModal({
                 open: true,
-                title: 'Reschedule Booking',
-                children: 'Are you sure want to reschedule this booking?',
-                confirmButton: 'Yes, Reschedule',
-                onConfirm: () =>
-                  setConfirmModal({ open: false, action: 'reschedule' }),
+                title: 'Resume Booking',
+                body: 'Are you sure want to resume this booking?',
+                confirmButton: 'Yes, Resume',
+                onConfirm: () => handleBooking('pending'),
+                action: 'pending',
               })
             }
           >
             <Loading
               loading={
                 updateBookingResult?.isLoading &&
-                setConfirmModal?.action === 'reschedule'
+                confirmModal?.action === 'pending'
               }
             >
-              Reschedule
+              Resume
             </Loading>
           </Button>
         );
-      } else {
-        buttonAction = () => (
-          <Button
-            variant="primary"
-            className="mx-2"
-            size="sm"
-            onClick={() =>
-              setConfirmModal({
-                open: true,
-                title: 'Confirm Booking',
-                body: 'Are you sure want to confirm this booking?',
-                confirmButton: 'Yes, Confirm',
-                onConfirm: () => handleBooking('confirmed'),
-                action: 'confirmed',
-              })
-            }
-          >
-            <Loading
-              loading={
-                updateBookingResult?.isLoading &&
-                confirmModal?.action === 'confirmed'
-              }
-            >
-              Confirm
-            </Loading>
-          </Button>
-        );
-      }
-      break;
-    case 'confirmed':
-      buttonAction = () => (
-        <Button
-          variant="primary"
-          className="mx-2"
-          size="sm"
-          onClick={() =>
-            setConfirmModal({
-              open: true,
-              title: 'Reschedule Booking',
-              confirmButton: 'Yes, Reschedule',
-              children: 'Are you sure want to reschedule this booking?',
-              onConfirm: () =>
-                setConfirmModal({ open: false, action: 'reschedule' }),
-            })
-          }
-        >
-          <Loading
-            loading={
-              updateBookingResult?.isLoading &&
-              confirmModal?.action === 'reschedule'
-            }
-          >
-            Reschedule
-          </Loading>
-        </Button>
-      );
-      break;
-    case 'canceled':
-      buttonAction = () => (
-        <Button
-          variant="primary"
-          className="mx-2"
-          size="sm"
-          onClick={() =>
-            setConfirmModal({
-              open: true,
-              title: 'Resume Booking',
-              body: 'Are you sure want to resume this booking?',
-              confirmButton: 'Yes, Resume',
-              onConfirm: () => handleBooking('pending'),
-              action: 'pending',
-            })
-          }
-        >
-          <Loading
-            loading={
-              updateBookingResult?.isLoading &&
-              confirmModal?.action === 'pending'
-            }
-          >
-            Resume
-          </Loading>
-        </Button>
-      );
-      break;
-    default:
-      buttonAction = null;
-  }
+        break;
+      default:
+        buttonAction = null;
+    }
+    if (buttonAction) {
+      return buttonAction;
+    }
+    return <></>;
+  };
 
   return (
     <Card className="mb-3" style={{ width: '100%' }}>
@@ -179,10 +212,11 @@ const BookingCard = ({ booking }) => {
             </Card.Text>
           </Col>
           <Col xs={4} className="text-right">
-            {buttonAction && buttonAction()}
+            <RenderActions />
             {['pending', 'confirmed'].includes(booking?.status) && (
               <Button
                 variant="danger"
+                className="ms-2"
                 size="sm"
                 onClick={() => {
                   setConfirmModal({

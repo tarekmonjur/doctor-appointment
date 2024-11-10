@@ -10,36 +10,54 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import Ratings from './Ratings';
 import Reschedule from './Reschedule';
+import Loading from './../Loading';
 import BlueIcon from '../../assets/icons/calendar-blue.png';
 import OrangeIcon from '../../assets/icons/calendar-orange.png';
 import Global_Styles from '../../utils/Global_Styles';
-import { notificationsSelector } from './../../store';
+import { notificationsSelector, useUpdateBookingMutation } from './../../store';
+import { AlertNotificationRoot } from 'react-native-alert-notification';
+import {
+  AlertNotification,
+  ALERT_DIALOG,
+  ALERT_WARNING,
+  ALERT_DANGER,
+  ALERT_TOAST,
+  ALERT_SUCCESS,
+} from './../AlertNotification';
+import DeleteActionModal from './../ConfirmDialog';
 
 const Notifications = () => {
+  const [updateBooking, updateBookingResult] = useUpdateBookingMutation();
   const notificationsData = useSelector(notificationsSelector);
-  const [isModalVisible, setModalVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(null);
   const [selectedReschedule, setSelectedReschedule] = useState(null);
+  const [cancelBooking, setCancelBooking] = useState(null);
 
-  const toggleModal = () => {
-    setModalVisible(!isModalVisible);
-  };
-
-  const handleRatingSubmit = (rating, review) => {
-    console.log(`Rating: ${rating}, Review: ${review}`);
-  };
-
-  const openRatingModal = (item) => {
-    setSelectedRating(item);
-    toggleModal();
+  const handleRating = (item) => {
+    setSelectedRating(item?.data?.context);
   };
 
   const handleReschedule = (item) => {
     setSelectedReschedule(item?.data?.context);
   };
 
-  const handleCancel = (doctor) => {
-    console.log(`Cancel appointment for: ${doctor.message}`);
+  const handleCancel = async () => {
+    const result = await updateBooking({
+      id: cancelBooking?.booking_id,
+      data: {
+        status: 'canceled',
+      },
+    });
+
+    if (result.data?.success && result.data?.statusCode === 200) {
+      AlertNotification({
+        title: 'Booking Canceled Success',
+        textBody: 'Your booking successfully canceled',
+        variant: ALERT_DIALOG,
+        type: ALERT_SUCCESS,
+        button: 'Close',
+      });
+    }
   };
 
   const renderNotificationItem = ({ item }) => {
@@ -52,14 +70,14 @@ const Notifications = () => {
       <View style={styles.notificationContainer}>
         <Image source={!isRate ? BlueIcon : OrangeIcon} style={styles.icon} />
         <View style={styles.textContainer}>
-          <Text style={styles.message}>
-            {item.notification?.body}{' '}
+          <View style={styles.message}>
+            <Text style={{position: 'relative'}}>{item.notification?.body}{' '}</Text>
             {isRate && (
-              <TouchableOpacity onPress={() => openRatingModal(item)}>
+              <TouchableOpacity style={{position: 'absolute', bottom: -0.5, paddingLeft: 28}} onPress={() => handleRating(item)}>
                 <Text style={styles.link}>Rate Us</Text>
               </TouchableOpacity>
             )}
-          </Text>
+          </View>
           {(isSchedule || isCancel) && (
             <View style={styles.actionButtonsContainer}>
               {isSchedule && (
@@ -71,7 +89,9 @@ const Notifications = () => {
                 </TouchableOpacity>
               )}
               {isCancel && (
-                <TouchableOpacity onPress={() => handleCancel(item)}>
+                <TouchableOpacity
+                  onPress={() => setCancelBooking(item?.data?.context)}
+                >
                   <Text style={styles.cancelLink}>Cancel</Text>
                 </TouchableOpacity>
               )}
@@ -95,42 +115,61 @@ const Notifications = () => {
   );
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Notifications</Text>
-      </View>
-      {notificationsData?.length > 0 ? (
-        <FlatList
-          data={notificationsData}
-          renderItem={renderSection}
-          keyExtractor={(item) => item?.group_id}
-        />
-      ) : (
+    <AlertNotificationRoot
+      colors={[
+        {
+          card: 'white',
+          label: 'black',
+          warning: Global_Styles.PrimaryColour,
+        },
+      ]}
+    >
+      <View style={styles.container}>
+        {updateBookingResult.isLoading && <Loading />}
         <View style={styles.header}>
-          <Text>Notifications is Empty</Text>
+          <Text style={styles.headerTitle}>Notifications</Text>
         </View>
-      )}
-      {selectedRating && (
-        <Ratings
-          isVisible={isModalVisible}
-          onClose={() => {
-            setSelectedRating(null);
-            toggleModal();
-          }}
-          onSubmit={handleRatingSubmit}
-          doctorImage={require('../../assets/images/doc1.png')}
-        />
-      )}
-      {(selectedReschedule && selectedReschedule?.doctor_id && selectedReschedule?.booking_id) && (
-        <Reschedule
-          isVisible={isModalVisible}
-          onClose={() => {
-            setSelectedReschedule(null);
-          }}
-          item={selectedReschedule}
-        />
-      )}
-    </View>
+        {notificationsData?.length > 0 ? (
+          <FlatList
+            data={notificationsData}
+            renderItem={renderSection}
+            keyExtractor={(item) => item?.group_id}
+          />
+        ) : (
+          <View style={styles.header}>
+            <Text>Notifications is Empty</Text>
+          </View>
+        )}
+        {selectedRating &&
+          selectedRating?.doctor_id &&
+          selectedRating?.booking_id && (
+            <Ratings
+              onClose={() => {
+                setSelectedRating(null);
+              }}
+              item={selectedRating}
+            />
+          )}
+        {selectedReschedule &&
+          selectedReschedule?.doctor_id &&
+          selectedReschedule?.booking_id && (
+            <Reschedule
+              onClose={() => {
+                setSelectedReschedule(null);
+              }}
+              item={selectedReschedule}
+            />
+          )}
+        {cancelBooking && (
+          <DeleteActionModal
+            show={cancelBooking? true : false}
+            button="Yes, Cancel"
+            onClose={() => setCancelBooking(null)}
+            onSubmit={handleCancel}
+          />
+        )}
+      </View>
+    </AlertNotificationRoot>
   );
 };
 
@@ -182,6 +221,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   message: {
+    position: 'relative',
     fontSize: 14,
     color: '#333333',
     alignItems: 'center',
@@ -190,6 +230,7 @@ const styles = StyleSheet.create({
   },
   link: {
     color: '#007BFF',
+    fontWeight: '600'
   },
   time: {
     fontSize: 12,
