@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 
 const Search = ({ onSearch }) => {
   const [search, setSearch] = useState('');
@@ -40,13 +41,13 @@ export default Search;
 
 const homeStyles = StyleSheet.create({
   search_container: {
-    marginTop: 80,
+    marginTop: Constants.statusBarHeight,
     marginHorizontal: 20,
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: 50,
-    paddingHorizontal: 10,
+    paddingLeft: 10,
     borderRadius: 10,
     backgroundColor: 'white',
   },

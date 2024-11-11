@@ -7,6 +7,7 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import Constants from 'expo-constants';
 // import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
 // import expoApp from './../app.json';
 import { useSelector, useDispatch } from 'react-redux';
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 50,
+    marginTop: Constants.statusBarHeight,
   },
   headerTitle: {
     fontSize: 20,

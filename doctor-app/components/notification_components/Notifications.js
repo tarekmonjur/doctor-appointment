@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
 } from 'react-native';
+import Constants from 'expo-constants';
 import { useDispatch, useSelector } from 'react-redux';
 import Ratings from './Ratings';
 import Reschedule from './Reschedule';
@@ -71,12 +72,13 @@ const Notifications = () => {
         <Image source={!isRate ? BlueIcon : OrangeIcon} style={styles.icon} />
         <View style={styles.textContainer}>
           <View style={styles.message}>
-            <Text style={{position: 'relative'}}>{item.notification?.body}{' '}</Text>
+            <Text>{item.notification?.body}{' '}
             {isRate && (
-              <TouchableOpacity style={{position: 'absolute', bottom: -0.5, paddingLeft: 28}} onPress={() => handleRating(item)}>
+              <Text onPress={() => handleRating(item)}>
                 <Text style={styles.link}>Rate Us</Text>
-              </TouchableOpacity>
+              </Text>
             )}
+            </Text>
           </View>
           {(isSchedule || isCancel) && (
             <View style={styles.actionButtonsContainer}>
@@ -181,7 +183,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 50,
+    paddingTop: Constants.statusBarHeight,
     paddingBottom: 10,
     paddingHorizontal: 20,
     backgroundColor: '#ffffff',
@@ -221,7 +223,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   message: {
-    position: 'relative',
     fontSize: 14,
     color: '#333333',
     alignItems: 'center',
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
   },
   link: {
     color: '#007BFF',
-    fontWeight: '600'
+    fontWeight: '600',
   },
   time: {
     fontSize: 12,

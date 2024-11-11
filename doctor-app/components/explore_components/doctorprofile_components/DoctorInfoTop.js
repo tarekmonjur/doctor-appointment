@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../../../utils/Global_Styles';
@@ -70,7 +71,7 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
-    top: 40,
+    top: Constants.statusBarHeight,
     left: 20,
   },
   imageContainer: {
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: Global_Styles.BorderRadius,
     padding: 10,
-    marginTop: 50,
+    marginTop: Constants.statusBarHeight,
   },
   image: {
     width: 100,

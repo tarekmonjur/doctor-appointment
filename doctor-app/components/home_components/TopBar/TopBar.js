@@ -1,6 +1,7 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image} from 'react-native';
+import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { authLogout, userSelector, profileSelector } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
@@ -49,7 +50,7 @@ const homeStyles = StyleSheet.create({
   welcome_container: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 50,
+    marginTop: Constants.statusBarHeight,
     marginHorizontal: Global_Styles.MarginHorizontal,
   },
   logoContainer: {
