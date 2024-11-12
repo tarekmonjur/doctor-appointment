@@ -68,7 +68,7 @@ export const ServiceSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return true;
+          return currentArg !== previousArg;
         },
         providesTags: ['Facts'],
       }),

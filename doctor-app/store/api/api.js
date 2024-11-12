@@ -1,14 +1,12 @@
 import { Platform } from 'react-native';
 import axios from 'axios';
-import { APP_ENV, API_URL, API_BASE_URL } from '@env';
-// import Constants from 'expo-constants';
-// const { APP_ENV, API_URL, API_BASE_URL } = Constants.expoConfig.extra;
+// import { APP_ENV, API_URL, API_BASE_URL } from '@env';
+import Constants from 'expo-constants';
+const { APP_ENV, API_URL, API_BASE_URL } = Constants.expoConfig.extra;
 
 const AppEnv = process.env.APP_ENV || APP_ENV;
-
 export const APP_URL =
   AppEnv === 'development' ? `http://localhost:3000` : API_URL;
-
 export const BASE_URL =
   AppEnv === 'production'
     ? API_BASE_URL
@@ -16,7 +14,6 @@ export const BASE_URL =
       ? // ? 'http://127.0.0.1:8000/api'
         'http://192.168.1.104:3000/api'
       : 'http://192.168.1.104:3000/api';
-
 const DEFAULT_TIMEOUT = 30_000;
 
 const apiClient = axios.create({

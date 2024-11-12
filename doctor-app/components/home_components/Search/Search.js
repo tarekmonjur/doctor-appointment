@@ -23,9 +23,9 @@ const Search = ({ onSearch }) => {
         onChangeText={(value) => {
           setSearch(value);
         }}
-        // onKeyPress={(event) => {
-        //   console.log(event?.nativeEvent?.key);
-        // }}
+        onSubmitEditing={() => {
+          onSearch(search)
+        }}
       />
       <TouchableOpacity
         style={homeStyles.filter_container}
@@ -53,6 +53,7 @@ const homeStyles = StyleSheet.create({
   },
   filter_container: {
     padding: '3%',
+    height: 50,
     borderRadius: 10,
     backgroundColor: '#18A0FB',
   },

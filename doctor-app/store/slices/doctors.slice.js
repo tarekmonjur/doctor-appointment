@@ -68,10 +68,10 @@ export const DoctorsSlice = createApi({
         },
         // keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          // return currentArg !== previousArg;
-          return true;
+          return currentArg !== previousArg;
+          // return true;
         },
-        // providesTags: ['DoctorDetails'],
+        providesTags: ['DoctorDetails'],
       }),
     };
   },
