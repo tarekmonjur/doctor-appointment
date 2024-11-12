@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Book My Doctor",
-    "scheme": "BookMyDoctorAppointment",
+    "scheme": "book-my-doctor-appointment",
     "slug": "book-my-doctor-appointment",
     "version": "1.0.0",
     "orientation": "portrait",

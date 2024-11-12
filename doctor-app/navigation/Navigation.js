@@ -4,6 +4,7 @@ import messaging from '@react-native-firebase/messaging';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import Constants from 'expo-constants';
 
 // Import your screens here
 import HomeScreen from '../screens/HomeScreen';
@@ -33,13 +34,13 @@ const Stack = createNativeStackNavigator();
 
 function buildDeepLinkFromNotificationData(data) {
   if (data) {
-    return `${expoApp.expo.scheme}://notifications`;
+    return `${Constants.expoConfig.scheme}://notifications`;
   }
   return null;
 }
 
 const linking = {
-  prefixes: [`${expoApp.expo.scheme}://`],
+  prefixes: [`${Constants.expoConfig.scheme}://`],
   config: {
     initialRouteName: 'home',
     screens: {

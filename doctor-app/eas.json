@@ -18,6 +18,12 @@
         "gradleCommand": ":app:assembleRelease"
       }
     },
+    "bundle": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "app-bundle"
+      }
+    },
     "production": {
       "autoIncrement": true
     }

@@ -7,6 +7,8 @@
     "prebuild": "expo prebuild --clean",
     "eas:update": "eas update --clear-cache",
     "build": "eas build -p all --clear-cache",
+    "build:bundle": "eas build -p android --profile bundle --clear-cache",
+    "build:bundle:local": "eas build -p android --profile bundle --local --clear-cache",
     "build:ios": "eas build -p ios --profile production --clear-cache",
     "build:android": "eas build -p android --profile preview --clear-cache",
     "build:android:local": "eas build -p android --profile preview --local --clear-cache",
