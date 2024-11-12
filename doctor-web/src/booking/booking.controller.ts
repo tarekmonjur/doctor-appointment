@@ -31,6 +31,7 @@ import {
 } from './dto/booking.dto';
 import { BookingFilterDto } from './dto/filters.dto';
 import { CreatePaymentDto } from './dto/payment.dto';
+import { ReviewDto } from './dto/review.dto';
 
 @Controller('bookings')
 @ApiBearerAuth()
@@ -73,7 +74,37 @@ export class BookingController {
       filters.order_by = query?.order_by?.toLowerCase();
     }
 
-    return await this.bookingService.getBookings(filters);
+    return await this.bookingService.getBookings(filters, req.user.role);
+  }
+
+  @Get('/:booking_id')
+  @Roles(IRole.CUSTOMER, IRole.DOCTOR, IRole.ADMIN)
+  @ApiOperation({ summary: 'Get Booking' })
+  @ApiResponse({
+    status: 200,
+    description: 'get user booking success response.',
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'get user booking error response.',
+  })
+  async getBooking(@Param('booking_id') bookingId: string, @Req() req: any) {
+    const filters = {} as BookingFilterDto;
+    if (req.user.role !== IRole.ADMIN) {
+      if (req.user?.role === IRole.CUSTOMER) {
+        filters.customer_id = req.user.uid;
+      }
+      if (req.user?.role === IRole.DOCTOR) {
+        filters.doctor_id = req.user.uid;
+      }
+    }
+
+    return await this.bookingService.getSingleBooking(
+      bookingId,
+      filters,
+      req.user.role,
+    );
   }
 
   @Post('/payment')
@@ -167,6 +198,47 @@ export class BookingController {
     }
 
     return await this.bookingService.updateBooking(
+      bookingId,
+      filters,
+      body,
+      req.user,
+    );
+  }
+
+  @Post('/:booking_id/review')
+  @Roles(IRole.CUSTOMER, IRole.ADMIN)
+  @ApiOperation({ summary: 'Add Booking Review' })
+  @ApiParam({
+    name: 'booking_id',
+    type: 'string',
+    description: 'Booking Id',
+  })
+  @ApiBody({
+    type: ReviewDto,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Add booking success review response.',
+    type: BookingDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Add booking review error response.',
+  })
+  async addBookingReview(
+    @Param('booking_id') bookingId: string,
+    @Req() req: any,
+    @Body() body: ReviewDto,
+  ) {
+    if (!bookingId) {
+      throw new HttpException('Booking Id is required', HttpStatus.BAD_REQUEST);
+    }
+    const filters = {} as BookingFilterDto;
+    if (req.user?.role === IRole.CUSTOMER) {
+      filters.customer_id = req.user.uid;
+    }
+
+    return await this.bookingService.addBookingReview(
       bookingId,
       filters,
       body,

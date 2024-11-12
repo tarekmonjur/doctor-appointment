@@ -71,7 +71,7 @@ export class DoctorService {
     return false;
   }
 
-  async getDoctors(filters?: DoctorFilterDto) {
+  async getDoctors(filters?: DoctorFilterDto, userRole: IRole = IRole.ADMIN) {
     const fireStore = this.firebaseService.getFireStore();
 
     // get services
@@ -153,6 +153,11 @@ export class DoctorService {
         );
       }
 
+      if (userRole !== IRole.ADMIN) {
+        delete data?.email;
+        delete data?.phone;
+        delete data?.notification_tokens;
+      }
       doctorResults.push(data);
     });
 
@@ -179,7 +184,7 @@ export class DoctorService {
     return doctorResults;
   }
 
-  async getDoctorDetails(doctorId: string) {
+  async getDoctorDetails(doctorId: string, userRole: IRole = IRole.ADMIN) {
     const fireStore = this.firebaseService.getFireStore();
 
     // get doctors
@@ -238,11 +243,18 @@ export class DoctorService {
       doctorData.ratings = [doctorData.star_rating];
     }
 
+    if (userRole !== IRole.ADMIN) {
+      delete doctorData?.email;
+      delete doctorData?.phone;
+      delete doctorData?.notification_tokens;
+    }
+
     // get bookings
     const bookingsSnapshot = await fireStore
       .collection(this.firebaseService.collections.bookings)
       .where('doctor_id', '==', doctorId)
       .where('status', '==', 'completed')
+      .limit(100)
       .get();
     const bookings = [];
     for (const bookingDoc of bookingsSnapshot.docs) {

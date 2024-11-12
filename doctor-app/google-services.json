@@ -7,18 +7,18 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:982069634557:android:f58c8043e1ccdb35352594",
+        "mobilesdk_app_id": "1:982069634557:android:07070ac35ca2bdb9352594",
         "android_client_info": {
-          "package_name": "com.doctor.appointment.app"
+          "package_name": "com.app.BookMyDoctorAppointment"
         }
       },
       "oauth_client": [
         {
-          "client_id": "982069634557-0ariralr0tnpvrbd5gknhqogq3irv334.apps.googleusercontent.com",
+          "client_id": "982069634557-dlm7v0k1jm61jvdhclr403v1rs9k0900.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.doctor.appointment.app",
-            "certificate_hash": "96062989df7ffddb5b4b3421fdb10aa77a65503b"
+            "package_name": "com.app.BookMyDoctorAppointment",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
           }
         },
         {

@@ -13,6 +13,7 @@ import {
   PermissionsAndroid,
   AppState,
 } from 'react-native';
+import Constants from 'expo-constants';
 import messaging from '@react-native-firebase/messaging';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 50,
+    paddingTop: Constants.statusBarHeight,
     paddingBottom: 100,
     paddingHorizontal: 20,
     backgroundColor: '#009EFF',
@@ -283,7 +284,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: '40%',
+    marginLeft: '35%',
   },
   profileContainer: {
     alignItems: 'center',

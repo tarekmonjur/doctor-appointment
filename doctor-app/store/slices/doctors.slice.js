@@ -36,10 +36,9 @@ export const DoctorsSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          // return currentArg !== previousArg;
-          return true;
+          return currentArg !== previousArg;
         },
-        // keepUnusedDataFor: 60,
+        keepUnusedDataFor: 60,
         providesTags: ['Doctors'],
       }),
       getDoctorDetails: build.query({
@@ -67,9 +66,10 @@ export const DoctorsSlice = createApi({
           });
           return response;
         },
+        // keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          // return currentArg !== previousArg;
-          return true;
+          return currentArg !== previousArg;
+          // return true;
         },
         providesTags: ['DoctorDetails'],
       }),

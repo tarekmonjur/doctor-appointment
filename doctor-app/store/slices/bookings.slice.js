@@ -14,12 +14,11 @@ export const BookingsSlice = createApi({
   baseQuery: axiosBaseQuery({
     baseUrl: '',
   }),
-  tagTypes: ['Bookings'],
+  tagTypes: ['Bookings', 'Booking'],
   endpoints(build) {
     return {
       getBookings: build.query({
         query: (query) => {
-          console.log('bookings', query);
           return {
             url: `/bookings`,
             method: 'get',
@@ -39,16 +38,46 @@ export const BookingsSlice = createApi({
             title: response.message,
             textBody: error?.message || error,
             variant: ALERT_TOAST,
-            type: ALERT_DANGER,
+            type: response?.statusCode == 400 ? ALERT_WARNING : ALERT_DANGER,
           });
           return response;
         },
+        keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          console.log(currentArg);
+          return currentArg !== previousArg;
+        },
+        providesTags: ['Bookings'],
+      }),
+      getBooking: build.query({
+        query: (bookingId) => {
+          return {
+            url: `/bookings/${bookingId}`,
+            method: 'get',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          };
+        },
+        transformResponse: async (response) => {
+          return response?.data;
+        },
+        transformErrorResponse: (response) => {
+          const error = response?.error;
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message || error,
+            variant: ALERT_TOAST,
+            type: response?.statusCode == 400 ? ALERT_WARNING : ALERT_DANGER,
+          });
+          return response;
+        },
+        // keepUnusedDataFor: 60,
+        forceRefetch({ currentArg, previousArg }) {
           // return currentArg !== previousArg;
           return true;
         },
-        providesTags: ['Bookings'],
+        providesTags: ['Booking'],
       }),
       generatePaymentSecret: build.mutation({
         query: (payload) => {
@@ -109,11 +138,11 @@ export const BookingsSlice = createApi({
             title: response.message,
             textBody: error?.message || error,
             variant: ALERT_DIALOG,
-            type: ALERT_DANGER,
+            type: response?.statusCode == 400 ? ALERT_WARNING : ALERT_DANGER,
           });
           return response;
         },
-        invalidatesTags: ['Bookings'],
+        invalidatesTags: ['Bookings', 'Booking'],
       }),
       updateBooking: build.mutation({
         query: (payload) => {
@@ -128,13 +157,7 @@ export const BookingsSlice = createApi({
           };
         },
         transformResponse: async (response) => {
-          AlertNotification({
-            title: 'Update Success',
-            textBody: 'Your booking successfully updated',
-            variant: ALERT_DIALOG,
-            type: ALERT_SUCCESS,
-          });
-          return response?.data;
+          return response;
         },
         transformErrorResponse: (response) => {
           const error = response?.error;
@@ -142,11 +165,38 @@ export const BookingsSlice = createApi({
             title: response.message,
             textBody: error?.message || error,
             variant: ALERT_DIALOG,
-            type: ALERT_DANGER,
+            type: response?.statusCode == 400 ? ALERT_WARNING : ALERT_DANGER,
           });
           return response;
         },
-        invalidatesTags: ['Bookings'],
+        invalidatesTags: ['Bookings', 'Booking'],
+      }),
+      reviewBooking: build.mutation({
+        query: (payload) => {
+          return {
+            url: `/bookings/${payload?.id}/review`,
+            method: 'post',
+            headers: {
+              accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+            data: payload?.data,
+          };
+        },
+        transformResponse: async (response) => {
+          return response;
+        },
+        transformErrorResponse: (response) => {
+          const error = response?.error;
+          AlertNotification({
+            title: response.message,
+            textBody: error?.message ? Array.isArray(error?.message) ? error?.message?.join(', ') : error?.message : error,
+            variant: ALERT_DIALOG,
+            type: response?.statusCode >= 400 && response?.statusCode < 500 ? ALERT_WARNING : ALERT_DANGER,
+          });
+          return response;
+        },
+        invalidatesTags: ['Bookings', 'Booking'],
       }),
     };
   },
@@ -154,7 +204,9 @@ export const BookingsSlice = createApi({
 
 export const {
   useGetBookingsQuery,
+  useGetBookingQuery,
   useCreateBookingMutation,
   useUpdateBookingMutation,
+  useReviewBookingMutation,
   useGeneratePaymentSecretMutation,
 } = BookingsSlice;

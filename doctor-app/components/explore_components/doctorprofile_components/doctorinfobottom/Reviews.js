@@ -3,7 +3,6 @@ import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 
 const Reviews = ({ bookings }) => {
-  console.log(bookings);
   return (
     <View style={styles.reviewsContainer}>
       <Text style={styles.reviewsTitle}>Recent Reviews</Text>
@@ -26,7 +25,7 @@ const Reviews = ({ bookings }) => {
                 ),
               )}
             </View>
-            <Text style={styles.reviewTime}>{booking?.review?.datetime}</Text>
+            <Text style={styles.reviewTime}>{new Date(booking?.review?.datetime).toLocaleDateString()}</Text>
           </View>
           <Text style={styles.reviewText}>{booking?.review?.comment}</Text>
         </View>

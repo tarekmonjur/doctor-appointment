@@ -7,6 +7,7 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
+import Constants from 'expo-constants';
 // import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
 // import expoApp from './../app.json';
 import { useSelector, useDispatch } from 'react-redux';
@@ -74,7 +75,7 @@ const Payment = ({ navigation }) => {
       doctor_id: booking?.doctor?.uid,
       service_id: booking?.service?.service_id,
       slot_id: booking?.slot?.slot_id,
-      date: `${booking?.year}-${booking?.month}-${booking?.date}`,
+      date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
       payment: {},
     });
     navigation.navigate('Notifications');
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 50,
+    marginTop: Constants.statusBarHeight,
   },
   headerTitle: {
     fontSize: 20,

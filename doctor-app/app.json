@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Doctor App",
-    "scheme": "doctor-appointment-app",
-    "slug": "doctor_app",
+    "name": "Book My Doctor",
+    "scheme": "BookMyDoctorAppointment",
+    "slug": "book-my-doctor-appointment",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -33,26 +33,18 @@
         {
           "photosPermission": "The app accesses your photos to let you share them with your friends."
         }
-      ],
-      [
-        "@stripe/stripe-react-native",
-        {
-          "merchantIdentifier": "merchant.com.doctor.appointment.009911",
-          "enableGooglePay": false
-        }
       ]
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.doctor.appointment.009911",
-      "associatedDomains": ["applinks:localhost"],
+      "bundleIdentifier": "com.app.BookMyDoctorAppointment",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
         },
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": ["doctor-appointment-app"]
+            "CFBundleURLSchemes": ["BookMyDoctorAppointment"]
           }
         ]
       },
@@ -66,7 +58,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.doctor.appointment.app",
+      "package": "com.app.BookMyDoctorAppointment",
       "versionCode": 1,
       "intentFilters": [
         {
@@ -74,16 +66,7 @@
           "autoVerify": true,
           "category": ["BROWSABLE", "DEFAULT"],
           "data": {
-            "scheme": "doctor-appointment-app"
-          }
-        },
-        {
-          "action": "VIEW",
-          "autoVerify": true,
-          "category": ["BROWSABLE", "DEFAULT"],
-          "data": {
-            "scheme": "http",
-            "host": "doctor-appointment-app.com"
+            "scheme": "BookMyDoctorAppointment"
           }
         }
       ],
@@ -99,8 +82,12 @@
     },
     "extra": {
       "eas": {
-        "projectId": "bbb51bed-8c23-4aa2-b9ed-16a09559b7b4"
+        "projectId": "38acae9a-a1b0-47d6-bbf2-8d18d63872fa"
       }
+    },
+    "notification": {
+      "icon": "./assets/favicon.png",
+      "color": "#18A0FB"
     }
   }
 }

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Constants from 'expo-constants';
 
 const Search = ({ onSearch }) => {
   const [search, setSearch] = useState('');
@@ -22,9 +23,9 @@ const Search = ({ onSearch }) => {
         onChangeText={(value) => {
           setSearch(value);
         }}
-        // onKeyPress={(event) => {
-        //   console.log(event?.nativeEvent?.key);
-        // }}
+        onSubmitEditing={() => {
+          onSearch(search)
+        }}
       />
       <TouchableOpacity
         style={homeStyles.filter_container}
@@ -40,18 +41,19 @@ export default Search;
 
 const homeStyles = StyleSheet.create({
   search_container: {
-    marginTop: 80,
+    marginTop: Constants.statusBarHeight,
     marginHorizontal: 20,
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
     height: 50,
-    paddingHorizontal: 10,
+    paddingLeft: 10,
     borderRadius: 10,
     backgroundColor: 'white',
   },
   filter_container: {
     padding: '3%',
+    height: 50,
     borderRadius: 10,
     backgroundColor: '#18A0FB',
   },

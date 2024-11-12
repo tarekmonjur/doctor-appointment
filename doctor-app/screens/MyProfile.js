@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import Constants from 'expo-constants';
 import { useDispatch, useSelector } from 'react-redux';
 import { unwrapResult } from '@reduxjs/toolkit';
 import SelectDropdown from 'react-native-select-dropdown';
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: 50,
+    paddingTop: Constants.statusBarHeight,
     paddingBottom: 100,
     paddingHorizontal: 20,
     backgroundColor: '#009EFF',
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: '40%',
+    marginLeft: '31%',
   },
   profileContainer: {
     alignItems: 'center',

@@ -1,9 +1,8 @@
-import { IBookingStatus, IPaymentStatus } from '../type';
+import { IBookingStatus } from '../type';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AvailabilitySlot } from '@app/availability/dto/availability.dto';
 import {
   IsDateString,
-  IsDecimal,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -12,6 +11,7 @@ import {
 } from 'class-validator';
 import { ProfileDto } from '@app/profile/dto/profile.dto';
 import { PaymentDto } from './payment.dto';
+import { ReviewDto } from './review.dto';
 
 export class ServiceDto {
   @ApiProperty({ description: 'The ID of the service', example: 'serv123' })
@@ -34,25 +34,6 @@ export class ServiceDto {
 
   @ApiProperty({ description: 'The price of the service', example: 100 })
   price_amount: number | string;
-}
-
-export class ReviewDto {
-  @ApiProperty({
-    description: 'The comment of the review',
-  })
-  @IsString()
-  comment: string;
-
-  @ApiProperty({ description: 'The rating of the review' })
-  @IsDecimal()
-  rating: number | string;
-
-  @ApiProperty({
-    description: 'The date time of the review',
-    enum: IPaymentStatus,
-  })
-  @IsString()
-  datetime: string;
 }
 
 export class BookingDto {
@@ -115,6 +96,9 @@ export class BookingDto {
 
   @ApiPropertyOptional({ description: 'The review of the booking' })
   review: ReviewDto;
+
+  @ApiPropertyOptional({ description: 'The history of the booking' })
+  history: Record<string, any>;
 
   @ApiProperty({
     description: 'The creation date of the booking',

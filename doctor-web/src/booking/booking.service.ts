@@ -1,5 +1,5 @@
 import { FirebaseService } from '@app/firebase/firebase.service';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import Stripe from 'stripe';
 import { BookingFilterDto } from '@app/booking/dto/filters.dto';
@@ -13,18 +13,21 @@ import { IBookingStatus, IPaymentStatus } from './type';
 import { CreatePaymentDto } from './dto/payment.dto';
 import { IRole } from '@app/common/types/type';
 import { FirebaseNotificationService } from '@app/firebase/firebase-notification.service';
+import { ReviewDto } from './dto/review.dto';
 
 @Injectable()
 export class BookingService {
   stripe: Stripe;
+  logger: Logger;
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly firebaseNotification: FirebaseNotificationService,
   ) {
     this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
+    this.logger = new Logger(this.constructor.name);
   }
 
-  async getBookings(filters: BookingFilterDto) {
+  async getBookings(filters: BookingFilterDto, userRole: IRole = IRole.ADMIN) {
     const fireStore = this.firebaseService.getFireStore();
     let bookingsRef: any = fireStore.collection(
       this.firebaseService.collections.bookings,
@@ -48,12 +51,17 @@ export class BookingService {
       bookingsDocs.docs.map(async (doc: any) => {
         const booking = doc.data();
         let doctor = null;
-        if (booking?.doctor) {
+        if (booking?.doctor && userRole == IRole.CUSTOMER) {
           const doctorSnap = await booking.doctor.get();
           doctor = doctorSnap.data();
+          if (userRole == IRole.CUSTOMER) {
+            delete doctor?.email;
+            delete doctor?.phone;
+            delete doctor?.notification_tokens;
+          }
         }
         let customer = null;
-        if (booking?.customer) {
+        if (booking?.customer && userRole == IRole.DOCTOR) {
           const customerSnap = await booking.customer.get();
           customer = customerSnap.data();
         }
@@ -90,6 +98,65 @@ export class BookingService {
     }
 
     return results;
+  }
+
+  async getSingleBooking(
+    bookingId: string,
+    filters: BookingFilterDto = {},
+    userRole: IRole = IRole.ADMIN,
+  ) {
+    const fireStore = this.firebaseService.getFireStore();
+    const bookingsDocs: any = await fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .doc(bookingId)
+      .get();
+
+    if (!bookingsDocs?.exists) {
+      throw new HttpException('No booking found', HttpStatus.BAD_REQUEST);
+    }
+
+    const booking = bookingsDocs.data();
+
+    if (
+      (filters.customer_id && booking?.customer_id !== filters.customer_id) ||
+      (filters.doctor_id && booking?.doctor_id !== filters.doctor_id)
+    ) {
+      throw new HttpException('Invalid booking', HttpStatus.BAD_REQUEST);
+    }
+
+    let doctor = null;
+    if (booking?.doctor && userRole == IRole.CUSTOMER) {
+      const doctorSnap = await booking.doctor.get();
+      doctor = doctorSnap.data();
+      if (userRole == IRole.CUSTOMER) {
+        delete doctor?.email;
+        delete doctor?.phone;
+        delete doctor?.notification_tokens;
+      }
+    }
+    let customer = null;
+    if (booking?.customer && userRole == IRole.DOCTOR) {
+      const customerSnap = await booking.customer.get();
+      customer = customerSnap.data();
+    }
+    let service = null;
+    if (booking?.service) {
+      const serviceSnap = await booking.service.get();
+      service = serviceSnap.data();
+    }
+    let slot = null;
+    if (booking?.slot) {
+      const slotSnap = await booking.slot.get();
+      slot = slotSnap.data();
+    }
+
+    return {
+      ...booking,
+      doctor,
+      customer,
+      service,
+      slot,
+    };
   }
 
   async createBooking(payload: BookingCreateDto, user: any) {
@@ -150,6 +217,24 @@ export class BookingService {
             ? payload?.payment?.status
             : IPaymentStatus.PENDING,
       },
+      history: {
+        created_at: new Date().toISOString(),
+        created_by: user?.uid,
+        created_by_role: user?.role,
+        created_by_name: user?.name,
+        confirmed_at: '',
+        confirmed_by: '',
+        confirmed_by_role: '',
+        confirmed_by_name: '',
+        canceled_at: '',
+        canceled_by: '',
+        canceled_by_role: '',
+        canceled_by_name: '',
+        completed_at: '',
+        completed_by: '',
+        completed_by_role: '',
+        completed_by_name: '',
+      },
     } as IUnsafeObject<any>;
 
     if (createPayload?.doctor_id) {
@@ -176,12 +261,14 @@ export class BookingService {
       );
     }
 
-    createPayload.updated_at = new Date().toISOString();
+    createPayload.created_at = new Date().toISOString();
 
     await fireStore
       .collection(this.firebaseService.collections.bookings)
       .doc(createPayload.booking_id)
       .create(createPayload);
+
+    this.logger.log(createPayload, 'Booking Created');
 
     // send booking notification
     await this.firebaseNotification.sendNotificationByTopic(
@@ -224,12 +311,36 @@ export class BookingService {
       throw new HttpException('Invalid booking', HttpStatus.BAD_REQUEST);
     }
 
+    if (
+      bookingData?.status == IBookingStatus.COMPLETED &&
+      [IRole.CUSTOMER, IRole.DOCTOR].includes(user?.role)
+    ) {
+      throw new HttpException(
+        `Its already ${IBookingStatus.COMPLETED}. So you can not updated it.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (
+      user?.role === IRole.CUSTOMER &&
+      payload.status == IBookingStatus.CANCELED &&
+      bookingData?.status == IBookingStatus.CANCELED
+    ) {
+      throw new HttpException(
+        `Its already ${IBookingStatus.CANCELED}. So you can not ${IBookingStatus.CANCELED} it again.`,
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
     const updatePayload = {
       date: payload?.date || bookingData?.date,
       service_id: payload?.service_id || bookingData?.service_id,
       slot_id: payload?.slot_id || bookingData?.slot_id,
       status: payload?.status || bookingData?.status,
-      payment: {
+    } as IUnsafeObject;
+
+    if (payload?.payment) {
+      updatePayload.payment = {
         transaction_id:
           user?.role === IRole.ADMIN && payload?.payment?.transaction_id
             ? payload?.payment?.transaction_id
@@ -242,8 +353,37 @@ export class BookingService {
           user?.role === IRole.ADMIN && payload?.payment?.status
             ? payload?.payment?.status
             : bookingData?.payment?.status || IPaymentStatus.PENDING,
-      },
-    } as IUnsafeObject;
+      };
+    }
+
+    const history = bookingData?.history || {};
+    if (payload?.status && payload?.status == IBookingStatus.CONFIRMED) {
+      updatePayload.history = {
+        ...history,
+        confirmed_at: new Date().toISOString(),
+        confirmed_by: user?.uid,
+        confirmed_by_role: user?.role,
+        confirmed_by_name: user?.name,
+      };
+    }
+    if (payload?.status && payload?.status == IBookingStatus.CANCELED) {
+      updatePayload.history = {
+        ...history,
+        canceled_at: new Date().toISOString(),
+        canceled_by: user?.uid,
+        canceled_by_role: user?.role,
+        canceled_by_name: user?.name,
+      };
+    }
+    if (payload?.status && payload?.status == IBookingStatus.COMPLETED) {
+      updatePayload.history = {
+        ...history,
+        completed_at: new Date().toISOString(),
+        completed_by: user?.uid,
+        completed_by_role: user?.role,
+        completed_by_name: user?.name,
+      };
+    }
 
     if (payload?.slot_id) {
       updatePayload.slot = fireStore.doc(
@@ -264,6 +404,8 @@ export class BookingService {
       .doc(bookingData?.booking_id)
       .set(updatePayload, { merge: true });
 
+    this.logger.log(updatePayload, 'Booking Updated');
+
     // send booking notification
     await this.firebaseNotification.sendNotificationByToken(
       bookingData.customer_id,
@@ -278,6 +420,85 @@ export class BookingService {
       },
     );
 
+    return true;
+  }
+
+  async addBookingReview(
+    bookingId: string,
+    filters: BookingFilterDto,
+    payload: ReviewDto,
+    user: any,
+  ) {
+    const fireStore = this.firebaseService.getFireStore();
+    const bookingsDocs = await fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .doc(bookingId)
+      .get();
+
+    if (!bookingsDocs?.exists) {
+      throw new HttpException('No booking found', HttpStatus.NOT_FOUND);
+    }
+    const bookingData = bookingsDocs.data() as BookingDto;
+
+    if (
+      (filters?.doctor_id && filters?.doctor_id !== bookingData.doctor_id) ||
+      (filters?.customer_id && filters?.customer_id !== bookingData.customer_id)
+    ) {
+      throw new HttpException('Invalid booking', HttpStatus.BAD_REQUEST);
+    }
+
+    if (bookingData?.status !== IBookingStatus.COMPLETED) {
+      throw new HttpException(
+        `Its not ${IBookingStatus.COMPLETED}. So you can not review it.`,
+        HttpStatus.MISDIRECTED,
+      );
+    }
+
+    if (bookingData?.review?.datetime && user?.role === IRole.CUSTOMER) {
+      throw new HttpException(
+        `Your already rated it. So you can not rate again.`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+
+    if (!payload?.comment && !payload?.rating) {
+      throw new HttpException(
+        'Review or Ratting is required.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const updatePayload = {
+      review: {
+        comment: payload?.comment,
+        rating: payload?.rating,
+        datetime: new Date().toISOString(),
+      },
+    } as IUnsafeObject;
+
+    await fireStore
+      .collection(this.firebaseService.collections.bookings)
+      .doc(bookingData?.booking_id)
+      .set(updatePayload, { merge: true });
+
+    const doctorDocs = await fireStore
+      .collection(this.firebaseService.collections.profiles)
+      .doc(bookingData.doctor_id)
+      .get();
+
+    if (doctorDocs?.exists) {
+      const doctorProfile = doctorDocs.data();
+      const ratingsData = Array.isArray(doctorProfile?.ratings)
+        ? doctorProfile?.ratings
+        : [];
+      ratingsData.push(payload?.rating);
+      await fireStore
+        .collection(this.firebaseService.collections.profiles)
+        .doc(bookingData.doctor_id)
+        .set({ ratings: ratingsData }, { merge: true });
+    }
+
+    this.logger.log('Booking Rated', updatePayload);
     return true;
   }
 
@@ -331,6 +552,8 @@ export class BookingService {
       },
       context: {
         booking_id: currentData?.booking_id,
+        doctor_id: currentData?.doctor_id,
+        customer_id: currentData?.customer_id,
         type: `booking_${action_type.toLocaleLowerCase()}`,
         actions,
       },

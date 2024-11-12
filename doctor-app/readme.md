@@ -24,3 +24,7 @@ npx react-native build-android --mode=release
 ```
 cd android && ./gradlew assembleRelease
 ```
+
+```
+cd android && ./gradlew signingReport
+```
