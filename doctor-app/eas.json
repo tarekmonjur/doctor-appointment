@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 12.5.1",
-    "appVersionSource": "inferred"
+    "appVersionSource": "local"
   },
   "build": {
     "development": {

@@ -9,18 +9,17 @@ import {
 } from '@env';
 const __DEV__ = APP_ENV === 'development';
 import React, { StrictMode, useEffect } from 'react';
-import { Platform, NativeModules } from 'react-native';
-globalThis.expo = {
-  ...globalThis?.expo,
-  NativeModules,
-};
+import { Platform, NativeModules, StatusBar } from 'react-native';
+// globalThis.expo = {
+//   ...globalThis?.expo,
+//   NativeModules,
+// };
 import 'react-native-devsettings';
 import 'react-native-devsettings/withAsyncStorage';
 import 'react-native-gesture-handler';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-// import { StripeProvider } from '@stripe/stripe-react-native';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import Layout from './Layout';
 import SplashScreen from './screens/SplashScreen';
@@ -52,14 +51,14 @@ export default function APP() {
                 },
               ]}
             >
-              <Layout />
-              {/* <StripeProvider
-                publishableKey={STRIPE_PUBLISHABLE_KEY}
-                merchantIdentifier={expoApp.expo.merchantIdentifier}
-                urlScheme={expoApp.expo.scheme}
-                >
-                <Layout />
-              </StripeProvider> */}
+              <>
+              <StatusBar
+                animated={true}
+                barStyle='default'
+                backgroundColor={Global_Styles.PrimaryColour}
+              />
+               <Layout />
+              </>
             </AlertNotificationRoot>
           </PersistGate>
         </Provider>

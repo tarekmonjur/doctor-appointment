@@ -151,6 +151,7 @@ const DoctorAppointment = ({
     }));
     dispatch(
       setBooking({
+        ...booking,
         ...slotDate,
         day_name: slotDate?.day_name?.toLowerCase(),
         doctor,
@@ -159,10 +160,10 @@ const DoctorAppointment = ({
   };
 
   const handleBooking = () => {
-    if (!booking?.slot?.slot_id) {
+    if (!booking?.slot?.slot_id || !booking?.day_name) {
       AlertNotification({
-        title: 'Slot is required.',
-        textBody: 'Please select a slot from day.',
+        title: 'Slot date is required.',
+        textBody: 'Please select a slot day/date.',
         variant: ALERT_DIALOG,
         type: ALERT_WARNING,
         button: 'Close',

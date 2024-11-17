@@ -57,7 +57,7 @@ const RescheduleBooking = ({ item, onClose }) => {
         setBooking({
           ...booking,
           year: bookingDate.getFullYear(),
-          month: bookingDate.getMonth(),
+          month: +bookingDate.getMonth()+1,
           date: bookingDate.getDate(),
           day_name: booking?.slot?.day?.toLowerCase(),
         }),
