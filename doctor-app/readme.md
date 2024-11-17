@@ -28,3 +28,11 @@ cd android && ./gradlew assembleRelease
 ```
 cd android && ./gradlew signingReport
 ```
+
+### App version Code
+
+```
+"appVersionSource": "local"
+"appVersionSource": "remote"
+"appVersionSource": "inferred"
+```

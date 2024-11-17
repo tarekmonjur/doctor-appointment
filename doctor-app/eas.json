@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 12.5.1",
-    "appVersionSource": "remote"
+    "appVersionSource": "inferred"
   },
   "build": {
     "development": {
@@ -16,6 +16,12 @@
       "android": {
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease"
+      }
+    },
+    "bundle": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "app-bundle"
       }
     },
     "production": {
