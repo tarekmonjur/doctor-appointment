@@ -1,7 +1,8 @@
 import { FirebaseService } from '@app/firebase/firebase.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
-import Stripe from 'stripe';
+import Razorpay from 'razorpay';
+// import Stripe from 'stripe';
 import { BookingFilterDto } from '@app/booking/dto/filters.dto';
 import {
   BookingCreateDto,
@@ -17,13 +18,13 @@ import { ReviewDto } from './dto/review.dto';
 
 @Injectable()
 export class BookingService {
-  stripe: Stripe;
+  // stripe: Stripe;
   logger: Logger;
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly firebaseNotification: FirebaseNotificationService,
   ) {
-    this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
+    // this.stripe = new Stripe(String(process.env.STRIPE_SECRET_KEY));
     this.logger = new Logger(this.constructor.name);
   }
 
@@ -195,7 +196,7 @@ export class BookingService {
     }
 
     const payloadDate = new Date(payload?.date);
-    const bookingDate = `${payloadDate.getFullYear()}-${payloadDate.getMonth()}-${payloadDate.getDate()}`;
+    const bookingDate = `${payloadDate.getFullYear()}-${+payloadDate.getMonth() + 1}-${payloadDate.getDate()}`;
 
     const createPayload = {
       booking_id: uuidv7(),
@@ -560,6 +561,83 @@ export class BookingService {
     };
   }
 
+  // async createBookingPayment2(payload: CreatePaymentDto) {
+  //   const fireStore = this.firebaseService.getFireStore();
+  //   const profile = (
+  //     await fireStore
+  //       .collection(this.firebaseService.collections.profiles)
+  //       .doc(payload?.customer_id)
+  //       .get()
+  //   ).data();
+
+  //   if (!profile) {
+  //     throw new HttpException('Customer not found', HttpStatus.BAD_REQUEST);
+  //   }
+
+  //   const service = (
+  //     await fireStore
+  //       .collection(this.firebaseService.collections.services)
+  //       .doc(payload?.service_id)
+  //       .get()
+  //   ).data();
+  //   if (!service) {
+  //     throw new HttpException('Service not found', HttpStatus.BAD_REQUEST);
+  //   }
+
+  //   let stripeCustomerId = profile?.stripe_id;
+  //   if (!stripeCustomerId) {
+  //     try {
+  //       const customer = await this.stripe.customers.create({
+  //         name: profile?.display_name,
+  //         email: profile?.email,
+  //         metadata: {
+  //           uid: profile?.uid,
+  //           user_name: profile?.user_name,
+  //         },
+  //       });
+  //       stripeCustomerId = customer?.id;
+  //       await fireStore
+  //         .collection(this.firebaseService.collections.profiles)
+  //         .doc(payload?.customer_id)
+  //         .set({ stripe_id: stripeCustomerId }, { merge: true });
+  //     } catch (error) {
+  //       console.log(error);
+  //       throw new HttpException(
+  //         'create payment customer failed',
+  //         HttpStatus.INTERNAL_SERVER_ERROR,
+  //       );
+  //     }
+  //   }
+
+  //   const ephemeralKey = await this.stripe.ephemeralKeys.create(
+  //     {
+  //       customer: stripeCustomerId,
+  //     },
+  //     { apiVersion: '2024-09-30.acacia' },
+  //   );
+
+  //   const paymentIntent = await this.stripe.paymentIntents.create({
+  //     amount: +service?.price_amount * 100,
+  //     currency: 'usd',
+  //     customer: stripeCustomerId,
+  //     automatic_payment_methods: {
+  //       enabled: true,
+  //     },
+  //     metadata: {
+  //       customerId: profile.uid,
+  //       doctorId: payload?.doctor_id,
+  //       ephemeralId: ephemeralKey?.id,
+  //     },
+  //   });
+
+  //   return {
+  //     ephemeralId: ephemeralKey?.id,
+  //     ephemeralKey: ephemeralKey?.secret,
+  //     paymentIntent: paymentIntent.client_secret,
+  //     customer: stripeCustomerId,
+  //   };
+  // }
+
   async createBookingPayment(payload: CreatePaymentDto) {
     const fireStore = this.firebaseService.getFireStore();
     const profile = (
@@ -583,57 +661,52 @@ export class BookingService {
       throw new HttpException('Service not found', HttpStatus.BAD_REQUEST);
     }
 
-    let stripeCustomerId = profile?.stripe_id;
-    if (!stripeCustomerId) {
-      try {
-        const customer = await this.stripe.customers.create({
-          name: profile?.display_name,
-          email: profile?.email,
-          metadata: {
-            uid: profile?.uid,
-            user_name: profile?.user_name,
-          },
-        });
-        stripeCustomerId = customer?.id;
-        await fireStore
-          .collection(this.firebaseService.collections.profiles)
-          .doc(payload?.customer_id)
-          .set({ stripe_id: stripeCustomerId }, { merge: true });
-      } catch (error) {
-        console.log(error);
-        throw new HttpException(
-          'create payment customer failed',
-          HttpStatus.INTERNAL_SERVER_ERROR,
-        );
-      }
-    }
-
-    const ephemeralKey = await this.stripe.ephemeralKeys.create(
-      {
-        customer: stripeCustomerId,
-      },
-      { apiVersion: '2024-09-30.acacia' },
-    );
-
-    const paymentIntent = await this.stripe.paymentIntents.create({
+    const paymentInstance = new Razorpay({
+      key_id: process.env.RAZORPAY_API_KEY,
+      key_secret: process.env.RAZORPAY_API_SECRET,
+    });
+    const result: any = await paymentInstance.orders.create({
       amount: +service?.price_amount * 100,
-      currency: 'usd',
-      customer: stripeCustomerId,
-      automatic_payment_methods: {
-        enabled: true,
-      },
-      metadata: {
+      currency: 'INR',
+      receipt: profile.uid,
+      partial_payment: false,
+      notes: {
+        serviceId: service?.service_id,
         customerId: profile.uid,
         doctorId: payload?.doctor_id,
-        ephemeralId: ephemeralKey?.id,
       },
     });
 
+    if (!result?.id) {
+      this.logger.log(result, 'Payment order error');
+      throw new HttpException(
+        'Failed to generate order',
+        HttpStatus.PAYMENT_REQUIRED,
+      );
+    }
+    this.logger.log(result, 'Payment order result');
+
     return {
-      ephemeralId: ephemeralKey?.id,
-      ephemeralKey: ephemeralKey?.secret,
-      paymentIntent: paymentIntent.client_secret,
-      customer: stripeCustomerId,
+      key: process.env.RAZORPAY_API_KEY,
+      order_id: result?.id,
+      name: process.env.APP_NAME,
+      amount: result?.amount,
+      currency: result?.currency,
+      description: service?.name,
+      prefill: {
+        email: profile?.email,
+        contact: profile?.phone,
+        name: profile?.display_name,
+      },
+      theme: {
+        color: '#18A0FB',
+      },
+      notes: {
+        orderId: result?.id,
+        serviceId: service?.service_id,
+        customerId: profile.uid,
+        doctorId: payload?.doctor_id,
+      },
     };
   }
 }

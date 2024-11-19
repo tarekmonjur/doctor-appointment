@@ -3,7 +3,7 @@
     "name": "Book My Doctor",
     "scheme": "book-my-doctor-appointment",
     "slug": "book-my-doctor-appointment",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -60,7 +60,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.app.BookMyDoctorAppointment",
-      "versionCode": 2,
+      "versionCode": 3,
       "intentFilters": [
         {
           "action": "VIEW",

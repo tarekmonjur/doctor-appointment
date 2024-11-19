@@ -8,9 +8,8 @@ import {
   ScrollView,
 } from 'react-native';
 import Constants from 'expo-constants';
-// import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
-// import expoApp from './../app.json';
 import { useSelector, useDispatch } from 'react-redux';
+import RazorpayCheckout from 'react-native-razorpay';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../utils/Global_Styles';
 import PaymentButton from '../components/payment_component/PaymentButton';
@@ -30,13 +29,14 @@ import {
   ALERT_SUCCESS,
 } from './../components/AlertNotification';
 import Loading from '../components/Loading';
+import { API_URL } from '@env';
 
 const Payment = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
   const booking = useSelector(bookingSelector);
   // const { initPaymentSheet, presentPaymentSheet } = useStripe();
-  // const [generatePayment, generatePaymentResult] =
-  //   useGeneratePaymentSecretMutation();
+  const [generatePayment, generatePaymentResult] =
+    useGeneratePaymentSecretMutation();
   const [placeBooking, placeBookingResult] = useCreateBookingMutation();
 
   const validateBooking = () => {
@@ -57,10 +57,10 @@ const Payment = ({ navigation }) => {
     return true;
   };
 
-  // useEffect(() => {
-  //   validateBooking();
-  //   return () => generatePaymentResult.reset();
-  // }, [booking, generatePaymentResult]);
+  useEffect(() => {
+    validateBooking();
+    return () => generatePaymentResult.reset();
+  }, [booking, generatePaymentResult]);
 
   useEffect(() => {
     validateBooking();
@@ -70,23 +70,65 @@ const Payment = ({ navigation }) => {
     if (!validateBooking()) {
       return;
     }
-
-    await placeBooking({
-      doctor_id: booking?.doctor?.uid,
-      service_id: booking?.service?.service_id,
-      slot_id: booking?.slot?.slot_id,
-      date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
-      payment: {},
-    });
-    navigation.navigate('Notifications');
-
-    // const result = await generatePayment({
+    // await placeBooking({
     //   doctor_id: booking?.doctor?.uid,
     //   service_id: booking?.service?.service_id,
+    //   slot_id: booking?.slot?.slot_id,
+    //   date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
+    //   payment: {},
     // });
-    // if (!result?.data) {
-    //   return;
-    // }
+    // navigation.navigate('Notifications');
+
+    const result = await generatePayment({
+      doctor_id: booking?.doctor?.uid,
+      service_id: booking?.service?.service_id,
+    });
+    if (!result?.data) {
+      return;
+    }
+
+    console.log('Generated Payment Option', result?.data);
+    setLoading(true);
+    RazorpayCheckout.open({
+      ...result?.data,
+      image: `${API_URL}/favicon.ico`,
+    })
+      .then(async (data) => {
+        // handle success
+        AlertNotification({
+          title: 'Payment Success!!',
+          textBody: 'Placing your booking now.',
+          variant: ALERT_TOAST,
+          type: ALERT_SUCCESS,
+        });
+        console.log('Payment Success', data);
+        const response = await placeBooking({
+          doctor_id: booking?.doctor?.uid,
+          service_id: booking?.service?.service_id,
+          slot_id: booking?.slot?.slot_id,
+          date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
+          payment: {},
+        });
+        console.log('Booking Success', response);
+
+        const timeoutID = setTimeout(() => {
+          clearTimeout(timeoutID);
+          navigation.navigate('Notifications');
+        }, 500);
+      })
+      .catch((error) => {
+        if (error?.code > 0) {
+          // handle failure
+          AlertNotification({
+            title: error?.error.code || error?.code,
+            textBody: error?.error.description || error.description,
+            variant: ALERT_DIALOG,
+            type: ALERT_DANGER,
+          });
+          console.error('Payment Error', error);
+        }
+      });
+    setLoading(false);
 
     // setLoading(true);
     // const { error: sheetError } = await initPaymentSheet({
@@ -155,7 +197,7 @@ const Payment = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      {(placeBookingResult?.isLoading) && (
+      {(placeBookingResult?.isLoading || generatePaymentResult.isLoading) && (
         <Loading />
       )}
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
@@ -230,7 +272,8 @@ const Payment = ({ navigation }) => {
       <PaymentButton
         disabled={
           loading ||
-          placeBookingResult?.isLoading
+          placeBookingResult?.isLoading ||
+          generatePaymentResult?.isLoading
         }
         title="Payment & Book"
         onPress={handleBooking}
