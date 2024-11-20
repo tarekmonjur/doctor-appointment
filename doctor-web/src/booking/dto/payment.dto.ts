@@ -14,12 +14,27 @@ export class PaymentDto {
   ephemeralId: string;
 
   @ApiProperty({
-    description: 'The transaction ID for the payment',
-    example: 'txn789',
+    description: 'The transaction/payment ID for the payment',
+    example: 'pay_789',
   })
   @IsString()
   @IsOptional()
   transaction_id: string;
+
+  @ApiProperty({
+    description: 'The order ID for the payment',
+    example: 'order_789',
+  })
+  @IsString()
+  @IsOptional()
+  order_id: string;
+
+  @ApiProperty({
+    description: 'The payment signature for the payment',
+  })
+  @IsString()
+  @IsOptional()
+  signature: string;
 
   @ApiProperty({ description: 'The amount of the payment', example: 150 })
   @IsDecimal()

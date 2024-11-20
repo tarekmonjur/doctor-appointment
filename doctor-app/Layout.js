@@ -94,8 +94,9 @@ export default function Layout() {
 
   useEffect(() => {
     // Listen for foreground messages
-    messaging().subscribeToTopic('booking').then(() => console.log('booking subscribe'));
+    // messaging().subscribeToTopic('booking').then(() => console.log('booking subscribe'));
     // dispatch(resetNotifications());
+
     // Listen for foreground messages
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
       console.log('onMessage', JSON.stringify(remoteMessage));

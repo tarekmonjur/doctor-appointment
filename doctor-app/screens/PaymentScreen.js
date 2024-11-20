@@ -107,7 +107,11 @@ const Payment = ({ navigation }) => {
           service_id: booking?.service?.service_id,
           slot_id: booking?.slot?.slot_id,
           date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
-          payment: {},
+          payment: {
+            transaction_id: data?.razorpay_payment_id || '',
+            order_id: data?.razorpay_order_id || '',
+            signature: data?.razorpay_signature || '',
+          },
         });
         console.log('Booking Success', response);
 

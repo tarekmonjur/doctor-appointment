@@ -2,6 +2,7 @@ import { FirebaseService } from '@app/firebase/firebase.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import Razorpay from 'razorpay';
+import { validatePaymentVerification } from 'razorpay/dist/utils/razorpay-utils';
 // import Stripe from 'stripe';
 import { BookingFilterDto } from '@app/booking/dto/filters.dto';
 import {
@@ -197,6 +198,31 @@ export class BookingService {
 
     const payloadDate = new Date(payload?.date);
     const bookingDate = `${payloadDate.getFullYear()}-${+payloadDate.getMonth() + 1}-${payloadDate.getDate()}`;
+    let paymentStatus =
+      user?.role === IRole.ADMIN && payload?.payment?.status
+        ? payload?.payment?.status
+        : IPaymentStatus.PENDING;
+
+    if (
+      user?.role !== IRole.ADMIN &&
+      (payload?.payment?.transaction_id || payload?.payment?.order_id)
+    ) {
+      const validPayment = validatePaymentVerification(
+        {
+          order_id: payload?.payment?.order_id,
+          payment_id: payload?.payment?.transaction_id,
+        },
+        payload?.payment?.signature,
+        process.env.RAZORPAY_API_SECRET,
+      );
+      if (!validPayment) {
+        throw new HttpException(
+          'Payment verification failed',
+          HttpStatus.PAYMENT_REQUIRED,
+        );
+      }
+      paymentStatus = IPaymentStatus.COMPLETED;
+    }
 
     const createPayload = {
       booking_id: uuidv7(),
@@ -208,15 +234,14 @@ export class BookingService {
       status: IBookingStatus.PENDING,
       payment: {
         ephemeralId: payload?.payment?.ephemeralId || '',
-        transaction_id: '',
+        transaction_id: payload?.payment?.transaction_id || '',
+        order_id: payload?.payment?.order_id || '',
+        signature: payload?.payment?.signature || '',
         amount:
           user?.role === IRole.ADMIN && payload?.payment?.amount
             ? payload?.payment?.amount
             : service?.price_amount || 0,
-        status:
-          user?.role === IRole.ADMIN && payload?.payment?.status
-            ? payload?.payment?.status
-            : IPaymentStatus.PENDING,
+        status: paymentStatus,
       },
       history: {
         created_at: new Date().toISOString(),
