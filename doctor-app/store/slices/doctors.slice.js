@@ -12,6 +12,7 @@ export const DoctorsSlice = createApi({
     return {
       getDoctors: build.query({
         query: (query) => {
+          delete query?.refresh;
           return {
             url: `/doctors`,
             method: 'get',
@@ -35,14 +36,20 @@ export const DoctorsSlice = createApi({
           });
           return response;
         },
+        // keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          const refresh = currentArg?.refresh;
+          delete currentArg?.refresh;
+          return (
+            JSON.stringify(currentArg) !== JSON.stringify(previousArg) ||
+            refresh === true
+          );
         },
-        keepUnusedDataFor: 60,
         providesTags: ['Doctors'],
       }),
       getDoctorDetails: build.query({
         query: (query) => {
+          delete query?.refresh;
           return {
             url: `/doctors/${query?.id}`,
             method: 'get',
@@ -68,8 +75,12 @@ export const DoctorsSlice = createApi({
         },
         // keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
-          // return true;
+          const refresh = currentArg?.refresh;
+          delete currentArg?.refresh;
+          return (
+            JSON.stringify(currentArg) !== JSON.stringify(previousArg) ||
+            refresh === true
+          );
         },
         providesTags: ['DoctorDetails'],
       }),

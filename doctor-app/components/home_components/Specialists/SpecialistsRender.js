@@ -8,15 +8,23 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 import Global_Styles from '../../../utils/Global_Styles';
-import { useGetDoctorsQuery } from './../../../store/slices';
+import {
+  useGetDoctorsQuery,
+  appRefreshSelector,
+} from './../../../store/slices';
 
 import { useNavigation } from '@react-navigation/native';
 import ProfileImage from './../../../assets/images/doc1.png';
 
 const SpecialistsRender = () => {
   const navigation = useNavigation();
-  const { data, isLoading } = useGetDoctorsQuery({ limit: 10 });
+  const appRefresh = useSelector(appRefreshSelector);
+  const { data, isLoading } = useGetDoctorsQuery({
+    limit: 10,
+    refresh: appRefresh,
+  });
 
   // Render item function for FlatList
   const renderItem = ({ item }) => (
@@ -48,8 +56,9 @@ const SpecialistsRender = () => {
 
   if (isLoading) {
     return (
-      <View style={{ justifyContent: 'center' }}>
-        <ActivityIndicator size="small" color="black" />
+      <View style={{ justifyContent: 'center', padding: 10 }}>
+        <Text style={styles.title}>Specialists</Text>
+        <ActivityIndicator size="small" color={Global_Styles.PrimaryColour} />
       </View>
     );
   }
@@ -64,6 +73,11 @@ const SpecialistsRender = () => {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.flatListContent}
+        ListEmptyComponent={
+          <View style={{ padding: 20 }}>
+            <Text style={{ textAlign: 'center' }}>Doctor not available </Text>
+          </View>
+        }
       />
     </View>
   );
@@ -77,6 +91,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     marginBottom: 10,
+    color: Global_Styles.TextColour,
     marginHorizontal: Global_Styles.MarginHorizontal,
   },
   item: {

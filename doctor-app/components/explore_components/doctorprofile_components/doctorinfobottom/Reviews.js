@@ -25,7 +25,9 @@ const Reviews = ({ bookings }) => {
                 ),
               )}
             </View>
-            <Text style={styles.reviewTime}>{new Date(booking?.review?.datetime).toLocaleDateString()}</Text>
+            <Text style={styles.reviewTime}>
+              {new Date(booking?.review?.datetime).toLocaleDateString()}
+            </Text>
           </View>
           <Text style={styles.reviewText}>{booking?.review?.comment}</Text>
         </View>

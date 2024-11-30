@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Constants from 'expo-constants';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import RazorpayCheckout from 'react-native-razorpay';
 import { Ionicons } from '@expo/vector-icons';
 import Global_Styles from '../utils/Global_Styles';
@@ -86,53 +86,56 @@ const Payment = ({ navigation }) => {
     if (!result?.data) {
       return;
     }
-
-    console.log('Generated Payment Option', result?.data);
+    // console.log('Generated Payment Option', result?.data);
     setLoading(true);
-    RazorpayCheckout.open({
-      ...result?.data,
-      image: `${API_URL}/favicon.ico`,
-    })
-      .then(async (data) => {
-        // handle success
-        AlertNotification({
-          title: 'Payment Success!!',
-          textBody: 'Placing your booking now.',
-          variant: ALERT_TOAST,
-          type: ALERT_SUCCESS,
-        });
-        console.log('Payment Success', data);
-        const response = await placeBooking({
-          doctor_id: booking?.doctor?.uid,
-          service_id: booking?.service?.service_id,
-          slot_id: booking?.slot?.slot_id,
-          date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
-          payment: {
-            transaction_id: data?.razorpay_payment_id || '',
-            order_id: data?.razorpay_order_id || '',
-            signature: data?.razorpay_signature || '',
-          },
-        });
-        console.log('Booking Success', response);
-
-        const timeoutID = setTimeout(() => {
-          clearTimeout(timeoutID);
-          navigation.navigate('Notifications');
-        }, 500);
+    const timeoutId1 = setTimeout(() => {
+      clearTimeout(timeoutId1);
+      setLoading(false);
+      RazorpayCheckout.open({
+        ...result?.data,
+        image: `${API_URL}/favicon.ico`,
       })
-      .catch((error) => {
-        if (error?.code > 0) {
-          // handle failure
+        .then(async (data) => {
+          // handle success
           AlertNotification({
-            title: error?.error.code || error?.code,
-            textBody: error?.error.description || error.description,
-            variant: ALERT_DIALOG,
-            type: ALERT_DANGER,
+            title: 'Payment Success!!',
+            textBody: 'Placing your booking now.',
+            variant: ALERT_TOAST,
+            type: ALERT_SUCCESS,
           });
-          console.error('Payment Error', error);
-        }
-      });
-    setLoading(false);
+          // console.log('Payment Success', data);
+          const response = await placeBooking({
+            doctor_id: booking?.doctor?.uid,
+            service_id: booking?.service?.service_id,
+            slot_id: booking?.slot?.slot_id,
+            date: `${booking?.year}-${String(booking?.month).padStart(2, '0')}-${booking?.date}`,
+            payment: {
+              transaction_id: data?.razorpay_payment_id || '',
+              order_id: data?.razorpay_order_id || '',
+              signature: data?.razorpay_signature || '',
+            },
+          });
+          // console.log('Booking Success', response);
+
+          const timeoutID2 = setTimeout(() => {
+            clearTimeout(timeoutID2);
+            navigation.navigate('Notifications');
+          }, 1000);
+        })
+        .catch((error) => {
+          if (error?.code > 0) {
+            // handle failure
+            AlertNotification({
+              title: error?.error.code || error?.code,
+              textBody: error?.error.description || error.description,
+              variant: ALERT_DIALOG,
+              type: ALERT_DANGER,
+            });
+          }
+          generatePaymentResult.reset();
+          // console.error('Payment Error', error);
+        });
+    }, 1500);
 
     // setLoading(true);
     // const { error: sheetError } = await initPaymentSheet({
@@ -201,9 +204,9 @@ const Payment = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      {(placeBookingResult?.isLoading || generatePaymentResult.isLoading) && (
-        <Loading />
-      )}
+      {(placeBookingResult?.isLoading ||
+        generatePaymentResult.isLoading ||
+        loading) && <Loading />}
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>

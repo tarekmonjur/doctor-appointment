@@ -72,12 +72,13 @@ const Notifications = () => {
         <Image source={!isRate ? BlueIcon : OrangeIcon} style={styles.icon} />
         <View style={styles.textContainer}>
           <View style={styles.message}>
-            <Text>{item.notification?.body}{' '}
-            {isRate && (
-              <Text onPress={() => handleRating(item)}>
-                <Text style={styles.link}>Rate Us</Text>
-              </Text>
-            )}
+            <Text>
+              {item.notification?.body}{' '}
+              {isRate && (
+                <Text onPress={() => handleRating(item)}>
+                  <Text style={styles.link}>Rate Us</Text>
+                </Text>
+              )}
             </Text>
           </View>
           {(isSchedule || isCancel) && (
@@ -164,7 +165,7 @@ const Notifications = () => {
           )}
         {cancelBooking && (
           <DeleteActionModal
-            show={cancelBooking? true : false}
+            show={cancelBooking ? true : false}
             button="Yes, Cancel"
             onClose={() => setCancelBooking(null)}
             onSubmit={handleCancel}

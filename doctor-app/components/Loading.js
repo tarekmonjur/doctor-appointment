@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import Global_Styles from './../utils/Global_Styles';
 
 const styles = StyleSheet.create({
   loading: {
@@ -16,7 +17,12 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function Loading({ size, color = 'white', bgColor = 'black', style = {} }) {
+export default function Loading({
+  size,
+  color = Global_Styles.PrimaryColour,
+  bgColor = 'black',
+  style = {},
+}) {
   return (
     <View style={[styles.loading, { backgroundColor: bgColor }, style]}>
       <ActivityIndicator size={size ?? 'large'} color={color} />

@@ -48,7 +48,7 @@ const RescheduleBooking = ({ item, onClose }) => {
           autoClose: false,
           onHide: () => {
             onClose();
-          }
+          },
         });
       }
 
@@ -57,14 +57,14 @@ const RescheduleBooking = ({ item, onClose }) => {
         setBooking({
           ...booking,
           year: bookingDate.getFullYear(),
-          month: +bookingDate.getMonth()+1,
+          month: +bookingDate.getMonth() + 1,
           date: bookingDate.getDate(),
           day_name: booking?.slot?.day?.toLowerCase(),
         }),
       );
     }
 
-    return () => dispatch(setBooking({reset: true}))
+    return () => dispatch(setBooking({ reset: true }));
   }, [booking]);
 
   const handleReschedule = async (bookingPayload) => {
@@ -78,7 +78,7 @@ const RescheduleBooking = ({ item, onClose }) => {
     if (bookingPayload?.status !== 'completed') {
       const result = await updateBooking({
         id: bookingPayload?.booking_id,
-        data: payload
+        data: payload,
       });
 
       if (result.data?.success && result.data?.statusCode === 200) {
@@ -91,14 +91,22 @@ const RescheduleBooking = ({ item, onClose }) => {
           autoClose: false,
           onHide: () => {
             onClose();
-          }
+          },
         });
       }
     }
   };
 
   return (
-    <View style={{...styles.modalContent, height: doctorLoading || bookingLoading || updateBookingResult.isLoading ? '30%' : '90%'}}>
+    <View
+      style={{
+        ...styles.modalContent,
+        height:
+          doctorLoading || bookingLoading || updateBookingResult.isLoading
+            ? '30%'
+            : '90%',
+      }}
+    >
       <View style={styles.modalHeader}>
         <View style={styles.doctorInfoContainer}>
           <Text style={styles.doctorName}>{doctor?.display_name}</Text>
@@ -112,7 +120,9 @@ const RescheduleBooking = ({ item, onClose }) => {
       </View>
 
       <DoctorAppointment
-        isLoading={doctorLoading || bookingLoading || updateBookingResult.isLoading}
+        isLoading={
+          doctorLoading || bookingLoading || updateBookingResult.isLoading
+        }
         doctor={{ ...(item?.doctor || {}), ...doctor }}
         onReschedule={handleReschedule}
       />
@@ -132,9 +142,9 @@ const Reschedule = ({ onClose, item }) => {
           },
         ]}
       >
-      <View style={styles.modalContainer}>
-        <RescheduleBooking item={item} onClose={onClose} />
-      </View>
+        <View style={styles.modalContainer}>
+          <RescheduleBooking item={item} onClose={onClose} />
+        </View>
       </AlertNotificationRoot>
     </Modal>
   );

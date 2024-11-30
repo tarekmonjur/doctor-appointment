@@ -1,13 +1,10 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import Search from '../components/home_components/Search/Search';
 import SpecialistsRender from '../components/explore_components/SpecialistsRenderExplore';
-import Loading from './../components/Loading';
-import { useGetDoctorsQuery } from './../store/slices';
 
 const ExploreScreen = () => {
   const [query, setQuery] = useState({ limit: 50, search: '' });
-  const { data, isLoading } = useGetDoctorsQuery({ ...query });
   const handleSearch = (search) => {
     if (search?.length > 2) {
       setQuery((state) => ({ ...state, search }));
@@ -18,9 +15,8 @@ const ExploreScreen = () => {
 
   return (
     <View style={Styles.container}>
-      {isLoading && <Loading />}
       <Search onSearch={handleSearch} />
-      <SpecialistsRender doctorsData={data} />
+      <SpecialistsRender query={query} setQuery={setQuery} />
     </View>
   );
 };

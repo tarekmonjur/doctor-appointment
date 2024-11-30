@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import Global_Styles from './../utils/Global_Styles';
 
-const DeleteActionModal = ({title, message, button, show, onSubmit, onClose}) => {
+const DeleteActionModal = ({
+  title,
+  message,
+  button,
+  show,
+  onSubmit,
+  onClose,
+}) => {
   const [modalVisible, setModalVisible] = useState(show);
 
   const handleSubmit = () => {
@@ -11,29 +18,29 @@ const DeleteActionModal = ({title, message, button, show, onSubmit, onClose}) =>
       clearTimeout(timeoutID);
       onClose && onClose();
       onSubmit && onSubmit();
-    }, 500)
+    }, 500);
   };
 
   useEffect(() => {
-    console.log({show});
+    console.log({ show });
     setModalVisible(show);
   }, [show]);
 
   return (
     <View style={styles.container}>
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-      >
+      <Modal animationType="slide" transparent={true} visible={modalVisible}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>{title || 'Delete Confirmation'}</Text>
-            <Text style={styles.modalMessage}>{message || 'Are you sure you want to delete this item?'}</Text>
+            <Text style={styles.modalTitle}>
+              {title || 'Delete Confirmation'}
+            </Text>
+            <Text style={styles.modalMessage}>
+              {message || 'Are you sure you want to delete this item?'}
+            </Text>
 
             <View style={styles.buttonContainer}>
-              <TouchableOpacity 
-                style={styles.cancelButton} 
+              <TouchableOpacity
+                style={styles.cancelButton}
                 onPress={() => {
                   setModalVisible(false);
                   onClose && onClose();
@@ -41,11 +48,13 @@ const DeleteActionModal = ({title, message, button, show, onSubmit, onClose}) =>
               >
                 <Text style={styles.cancelText}>No, Close</Text>
               </TouchableOpacity>
-              <TouchableOpacity 
-                style={styles.confirmButton} 
+              <TouchableOpacity
+                style={styles.confirmButton}
                 onPress={handleSubmit}
               >
-                <Text style={styles.confirmText}>{button || 'Yes, Delete'}</Text>
+                <Text style={styles.confirmText}>
+                  {button || 'Yes, Delete'}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

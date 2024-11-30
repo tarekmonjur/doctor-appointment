@@ -1,4 +1,4 @@
-import { createNavigationContainerRef } from "@react-navigation/native";
+import { createNavigationContainerRef } from '@react-navigation/native';
 
 export const navigationRef = createNavigationContainerRef();
 
@@ -8,5 +8,5 @@ export function navigate(name, params = {}) {
       clearInterval(clearIntervalID);
       navigationRef.navigate(name, params);
     }
-  }, 500)
+  }, 500);
 }

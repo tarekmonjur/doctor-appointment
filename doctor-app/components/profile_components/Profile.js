@@ -134,20 +134,28 @@ const Menu = ({ navigation }) => {
       const permissionStatus =
         Platform.OS === 'ios'
           ? await messaging().hasPermission()
-          : await PermissionsAndroid.check(
-              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-            ) ? 1 : 0;  
+          : (await PermissionsAndroid.check(
+                PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+              ))
+            ? 1
+            : 0;
       const notificationEnabled = !isNotificationEnabled;
       if (
         notificationEnabled &&
-        [messaging.AuthorizationStatus.DENIED, messaging.AuthorizationStatus.NOT_DETERMINED].includes(permissionStatus)
+        [
+          messaging.AuthorizationStatus.DENIED,
+          messaging.AuthorizationStatus.NOT_DETERMINED,
+        ].includes(permissionStatus)
       ) {
         handlePermissionDenied(); // make enable
         return;
       }
       if (
         !notificationEnabled &&
-        [messaging.AuthorizationStatus.AUTHORIZED, messaging.AuthorizationStatus.NOT_DETERMINED].includes(permissionStatus)
+        [
+          messaging.AuthorizationStatus.AUTHORIZED,
+          messaging.AuthorizationStatus.NOT_DETERMINED,
+        ].includes(permissionStatus)
       ) {
         handlePermissionEnabled(); // make disable
         return;

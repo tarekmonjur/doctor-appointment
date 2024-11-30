@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
+  RefreshControl,
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import Global_Styles from '../../utils/Global_Styles';
@@ -15,8 +16,10 @@ import ProfileImage from './../../assets/images/doc1.png';
 import Loading from '../Loading';
 
 const PreviousAppointments = ({ onClose }) => {
+  const [refresh, setRefresh] = useState(false);
   const { data, isLoading } = useGetBookingsQuery({
-    order_by: 'desc'
+    order_by: 'desc',
+    refresh,
   });
   const renderItem = ({ item }) => (
     <View style={styles.item}>
@@ -37,8 +40,15 @@ const PreviousAppointments = ({ onClose }) => {
       </View>
       <View style={styles.textContainer}>
         <Text style={styles.name}>{item?.doctor?.display_name}</Text>
-        <Text style={styles.designation}>{item?.doctor?.title || item?.doctor?.expertiseList?.join(', ')}</Text>
-        <Text style={styles.designation}>Date: {item?.date} ({item?.status})</Text>
+        <Text style={styles.designation}>
+          {item?.doctor?.title || item?.doctor?.expertiseList?.join(', ')}
+        </Text>
+        <Text
+          style={{ ...styles.designation, color: Global_Styles.PrimaryColour }}
+        >
+          Date: {item?.date} (
+          <Text style={{ fontWeight: 'bold' }}>{item?.status}</Text>)
+        </Text>
       </View>
     </View>
   );
@@ -53,14 +63,30 @@ const PreviousAppointments = ({ onClose }) => {
               <FontAwesome name="close" size={20} color="white" />
             </TouchableOpacity>
           </View>
-          {isLoading ? <Loading size="small" /> : 
           <FlatList
             data={data ?? []}
+            ListEmptyComponent={
+              <View style={{ paddingVertical: 20 }}>
+                {isLoading ? (
+                  <Loading bgColor="white" />
+                ) : (
+                  <Text style={{ textAlign: 'center' }}>No Booking</Text>
+                )}
+              </View>
+            }
             renderItem={renderItem}
-            keyExtractor={(item) => item.booking_id}
+            keyExtractor={(item) => item?.booking_id}
             contentContainerStyle={styles.flatListContent}
             showsVerticalScrollIndicator={false}
-          />}
+            refreshControl={
+              <RefreshControl
+                refreshing={isLoading}
+                onRefresh={() => setRefresh(!refresh)}
+                tintColor={Global_Styles.PrimaryColour}
+                colors={[Global_Styles.PrimaryColour]}
+              />
+            }
+          />
         </View>
       </View>
     </Modal>
@@ -78,7 +104,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     elevation: 10,
-    maxHeight: '80%', // Adjust the height to your preference
+    maxHeight: '90%', // Adjust the height to your preference
   },
   modalHeader: {
     flexDirection: 'row',
@@ -112,7 +138,6 @@ const styles = StyleSheet.create({
     height: 'auto',
     width: '100%',
     borderRadius: 10,
-    marginBottom: 15,
     flex: 1,
     flexDirection: 'row',
     padding: 10,

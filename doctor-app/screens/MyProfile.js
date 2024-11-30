@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   Image,
   TouchableOpacity,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import Constants from 'expo-constants';
 import { useDispatch, useSelector } from 'react-redux';
@@ -212,8 +213,18 @@ const MyProfile = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.content}>
-        {loading && <Loading />}
+      <ScrollView
+        style={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={() => dispatch(fetchUserProfile())}
+            tintColor={'#009EFF'}
+            colors={['#009EFF']}
+          />
+        }
+      >
+        {/* {loading && <Loading />} */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back-outline" size={22} />

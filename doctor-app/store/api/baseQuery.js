@@ -45,6 +45,10 @@ export const axiosBaseQuery = ({ baseUrl } = { baseUrl: '' }) => {
       if (error?.statusCode === 401) {
         error.error.message = 'Something was wrong.';
         error.message = 'Please try again.';
+        if (method?.toLocaleLowerCase() === 'get') {
+          error.error.message = '';
+          error.message = 'Please reload.';
+        }
         api.dispatch(
           refreshAuth({
             expirationTime: null,

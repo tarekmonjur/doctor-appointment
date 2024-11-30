@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { View, Text, StyleSheet, TouchableOpacity, Image} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { authLogout, userSelector, profileSelector } from './../../../store';
@@ -16,7 +16,10 @@ const TopBar = ({ navigation }) => {
       <TouchableOpacity style={homeStyles.logoContainer}>
         <View style={homeStyles.logo}>
           {profile?.photoUrl || user?.photoURL ? (
-            <Image src={profile?.photoUrl || user?.photoURL} style={homeStyles.profileImage} />
+            <Image
+              src={profile?.photoUrl || user?.photoURL}
+              style={homeStyles.profileImage}
+            />
           ) : (
             <Ionicons name="person-circle-outline" size={55} />
           )}

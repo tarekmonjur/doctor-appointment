@@ -47,11 +47,11 @@ const linking = {
       Main: {
         screens: {
           Home: 'home',
-          Notifications: 'notifications'
-        }
+          Notifications: 'notifications',
+        },
       },
-      MyProfile: 'profile'
-    }
+      MyProfile: 'profile',
+    },
   },
   async getInitialURL() {
     const url = await Linking.getInitialURL();
@@ -66,15 +66,15 @@ const linking = {
     }
   },
   subscribe(listener) {
-    const onReceiveURL = ({url}) => listener(url ?? '');
+    const onReceiveURL = ({ url }) => listener(url ?? '');
     // Listen to incoming links from deep linking
     const linkingSubscription = Linking.addEventListener('url', onReceiveURL);
 
     //onNotificationOpenedApp: When the application is running, but in the background.
-    const unsubscribe = messaging().onNotificationOpenedApp(remoteMessage => {
-      const url = buildDeepLinkFromNotificationData(remoteMessage.data)
+    const unsubscribe = messaging().onNotificationOpenedApp((remoteMessage) => {
+      const url = buildDeepLinkFromNotificationData(remoteMessage.data);
       if (typeof url === 'string') {
-        listener(url)
+        listener(url);
       }
     });
 
@@ -83,7 +83,7 @@ const linking = {
       unsubscribe();
     };
   },
-}
+};
 
 const TabNavigator = () => {
   return (
@@ -160,7 +160,11 @@ const TabNavigator = () => {
 
 const Navigation = () => {
   return (
-    <NavigationContainer ref={navigationRef} linking={linking} style={Styles.container}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      style={Styles.container}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={TabNavigator} />
         <Stack.Screen name="DoctorProfile" component={DoctorProfile} />

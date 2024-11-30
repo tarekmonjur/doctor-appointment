@@ -84,7 +84,7 @@ const RatingBooking = ({ item, onClose }) => {
       const timeoutId = setTimeout(() => {
         clearTimeout(timeoutId);
         onClose();
-      }, 1000 * 5)
+      }, 1000 * 5);
     }
   };
 

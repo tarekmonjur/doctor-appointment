@@ -24,6 +24,7 @@ import {
   ALERT_TOAST,
   ALERT_SUCCESS,
 } from './../../../AlertNotification';
+import Global_Styles from '../../../../utils/Global_Styles';
 
 function generateDateSlot(slotDays, slots) {
   if (!slotDays?.length || !slots?.length) {
@@ -108,7 +109,10 @@ const DoctorAppointment = ({
         )}
         <ScrollView contentContainerStyle={styles.content}>
           <View style={{ justifyContent: 'center' }}>
-            <ActivityIndicator size="small" color="black" />
+            <ActivityIndicator
+              size="small"
+              color={Global_Styles.PrimaryColour}
+            />
           </View>
         </ScrollView>
       </View>
