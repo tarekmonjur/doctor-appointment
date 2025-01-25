@@ -4,6 +4,8 @@ import { AppModule } from '@app/app.module';
 import { VersioningType, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
+import * as express from 'express';
+import { join } from 'path';
 
 async function bootstrap() {
   dotenv.config();
@@ -69,6 +71,11 @@ async function bootstrap() {
       persistAuthorization: true,
     },
   });
+
+  app.use(
+    '/api-docs',
+    express.static(join(__dirname, '..', 'node_modules', 'swagger-ui-dist')),
+  );
 
   const config = app.get(ConfigService);
   await app.listen(

@@ -29,6 +29,8 @@ const app_module_1 = require("./app.module");
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const dotenv = __importStar(require("dotenv"));
+const express = __importStar(require("express"));
+const path_1 = require("path");
 async function bootstrap() {
     dotenv.config();
     const app = await core_1.NestFactory.create(app_module_1.AppModule, {
@@ -80,6 +82,7 @@ async function bootstrap() {
             persistAuthorization: true,
         },
     });
+    app.use('/api-docs', express.static((0, path_1.join)(__dirname, '..', 'node_modules', 'swagger-ui-dist')));
     const config = app.get(config_1.ConfigService);
     await app.listen(config.getOrThrow('PORT'), config.getOrThrow('HOSTNAME'), () => {
         console.log(`service listening on : ${config.getOrThrow('HOSTNAME')}:${config.getOrThrow('PORT')}}`);
