@@ -43,7 +43,7 @@ async function bootstrap() {
         optionsSuccessStatus: 204,
         allowedHeaders: 'Content-Type, Authorization',
     });
-    app.setGlobalPrefix('api', { exclude: ['/health/(.*)', '/api/docs/(.*)'] });
+    app.setGlobalPrefix('api', { exclude: ['/health/(.*)', '/api-docs/(.*)'] });
     app.enableVersioning({
         type: common_1.VersioningType.URI,
         prefix: 'v',
@@ -75,12 +75,14 @@ async function bootstrap() {
     const document = swagger_1.SwaggerModule.createDocument(app, swaggerConfig, {
         extraModels: [],
     });
-    swagger_1.SwaggerModule.setup('/api/docs', app, document, {
+    swagger_1.SwaggerModule.setup('/api-docs', app, document, {
         customCss: '.topbar-wrapper a svg { visibility: hidden; }' +
             '.swagger-ui .topbar { display: none; }',
         swaggerOptions: {
             persistAuthorization: true,
         },
+        customCssUrl: '/api-docs/swagger-ui.css',
+        customJs: '/api-docs/swagger-ui-bundle.js',
     });
     app.use('/api-docs', express.static((0, path_1.join)(__dirname, '..', 'node_modules', 'swagger-ui-dist')));
     const config = app.get(config_1.ConfigService);
