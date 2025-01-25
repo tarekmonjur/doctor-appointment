@@ -1,8 +1,4 @@
-import {
-  createSlice,
-  createAsyncThunk,
-  createSelector,
-} from '@reduxjs/toolkit';
+import { createSlice, createSelector } from '@reduxjs/toolkit';
 
 // Initial state
 const initialState = {
@@ -16,6 +12,21 @@ const isNotificationExist = (notifications, newMessageId) => {
     return false;
   }
   return notifications.some((i) => i?.messageId === newMessageId);
+};
+
+const clearOldNotifications = (notifications) => {
+  if (Array.isArray(notifications) && notifications?.length > 1) {
+    const date = new Date();
+    const preDateTime = date.setDate(date.getDate() - 15);
+    notifications = [...notifications];
+    notifications = notifications.reduce((result, current) => {
+      if (preDateTime < current?.sentTime) {
+        result.push(current);
+      }
+      return result;
+    }, []);
+  }
+  return notifications;
 };
 
 // region Crate Slice
@@ -35,15 +46,17 @@ export const NotificationsSlice = createSlice({
       ) {
         const notification = { ...action?.payload };
         let toDate = '';
-        if (notification.sendTime) {
-          toDate = new Date(notification.sendTime);
+        if (notification?.sentTime) {
+          toDate = new Date(notification.sentTime);
         } else {
           toDate = new Date();
         }
         if (notification.data?.context) {
           try {
             notification.data.context = JSON.parse(notification.data.context);
-          } catch (err) {console.log(err);}
+          } catch (err) {
+            console.log(err);
+          }
         }
         notification.group_id = toDate.toISOString().split('T')?.[0];
         notification.date = toDate;
@@ -54,9 +67,8 @@ export const NotificationsSlice = createSlice({
       state.notifications = [...stateNotifications, ...results];
     },
     resetNotifications(state, action) {
-      state.error = null;
-      state.loading = false;
-      state.notifications = [];
+      const notifications = clearOldNotifications(state.notifications);
+      state.notifications = notifications;
     },
   },
   extraReducers: (builder) => {},
@@ -104,9 +116,11 @@ function formatTimeAgo(date) {
 
 function groupNotificationsByDate(notifications) {
   notifications = [...notifications];
-  const notificationsData = notifications.sort((a, b) => b.sentTime - a.sentTime);
+  const notificationsData = notifications.sort(
+    (a, b) => b.sentTime - a.sentTime,
+  );
   const groupedData = notificationsData.reduce((acc, item) => {
-    item = {...item};
+    item = { ...item };
     const { group_id } = item;
 
     // Find if a date group already exists

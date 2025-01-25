@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import Reviews from './Reviews';
+import Global_Styles from '../../../../utils/Global_Styles';
 
 const DoctorInfoBottom = ({ doctor, isLoading }) => {
   return (
@@ -37,7 +38,10 @@ const DoctorInfoBottom = ({ doctor, isLoading }) => {
           <Reviews bookings={doctor?.bookings} />
         ) : (
           <View style={{ justifyContent: 'center' }}>
-            <ActivityIndicator size="small" color="black" />
+            <ActivityIndicator
+              size="small"
+              color={Global_Styles.PrimaryColour}
+            />
           </View>
         )}
       </ScrollView>

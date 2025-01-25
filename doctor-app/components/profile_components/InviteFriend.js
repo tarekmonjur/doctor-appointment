@@ -10,9 +10,7 @@ import {
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  profileSelector,
-} from './../../store/slices';
+import { profileSelector } from './../../store/slices';
 
 const InviteFriend = ({ onClose }) => {
   const profile = useSelector(profileSelector);
@@ -39,7 +37,9 @@ const InviteFriend = ({ onClose }) => {
             style={styles.inviteContainer}
             onPress={copyToClipboard}
           >
-            <Text style={styles.inviteText}>{inviteText} {profile?.user_name}</Text>
+            <Text style={styles.inviteText}>
+              {inviteText} {profile?.user_name}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

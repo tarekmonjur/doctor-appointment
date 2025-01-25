@@ -3,7 +3,7 @@ import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 
 const StickyButton = ({ onPress, title, disabled, style = {} }) => {
   return (
-    <View style={{...styles.container, ...style}}>
+    <View style={{ ...styles.container, ...style }}>
       <TouchableOpacity
         disabled={disabled}
         style={styles.button}

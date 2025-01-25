@@ -12,9 +12,10 @@ export const BASE_URL =
     ? process.env?.API_BASE_URL || API_BASE_URL
     : Platform.OS === 'ios'
       ? // ? 'http://127.0.0.1:8000/api'
-        'http://192.168.1.104:3000/api'
-      : 'http://192.168.1.104:3000/api';
+        'http://192.168.1.100:3000/api'
+      : 'http://192.168.1.100:3000/api';
 const DEFAULT_TIMEOUT = 30_000;
+// const BASE_URL = 'http://192.168.1.100:3000/api';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -28,7 +29,7 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  console.log(config.baseURL, config.url);
+  // console.log(config.baseURL, config.url);
   const abortController = new AbortController();
   setTimeout(() => abortController.abort(), DEFAULT_TIMEOUT + 5000);
   config.signal = abortController.signal;

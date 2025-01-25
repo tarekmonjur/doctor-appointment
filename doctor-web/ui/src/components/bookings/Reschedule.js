@@ -55,6 +55,7 @@ const Reschedule = ({ booking }) => {
         slot_id: null,
       });
     }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [data]);
 
   const handleChange = (field, event) => {

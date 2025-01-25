@@ -24,7 +24,7 @@ const Search = ({ onSearch }) => {
           setSearch(value);
         }}
         onSubmitEditing={() => {
-          onSearch(search)
+          onSearch(search);
         }}
       />
       <TouchableOpacity

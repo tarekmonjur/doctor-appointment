@@ -559,6 +559,7 @@ const initialState = {
   isVerifyNeeded: false,
   isAuthenticated: false,
   booking: {},
+  appRefresh: false,
 };
 
 // region Crate Slice
@@ -590,6 +591,9 @@ export const AuthSlice = createSlice({
           ...action?.payload,
         };
       }
+    },
+    refreshApp(state, action) {
+      state.appRefresh = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -908,9 +912,21 @@ export const bookingSelector = createSelector(
   authState,
   (auth) => auth.booking,
 );
+export const appRefreshSelector = createSelector(
+  authState,
+  (auth) => auth.appRefresh,
+);
 
-export const { logout, refreshAuth, resetAuthError, setBooking } =
+export const { logout, refreshAuth, resetAuthError, setBooking, refreshApp } =
   AuthSlice.actions;
+
+export const onAppRefresh = (dispatch) => {
+  dispatch(refreshApp(true));
+  const timeOutID = setTimeout(() => {
+    dispatch(refreshApp(false));
+    clearTimeout(timeOutID);
+  }, 2000);
+};
 
 // Export actions and reducer
 export default AuthSlice.reducer;

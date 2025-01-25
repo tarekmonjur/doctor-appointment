@@ -19,6 +19,7 @@ export const BookingsSlice = createApi({
     return {
       getBookings: build.query({
         query: (query) => {
+          delete query?.refresh;
           return {
             url: `/bookings`,
             method: 'get',
@@ -42,9 +43,14 @@ export const BookingsSlice = createApi({
           });
           return response;
         },
-        keepUnusedDataFor: 60,
+        // keepUnusedDataFor: 60,
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          const refresh = currentArg?.refresh;
+          delete currentArg?.refresh;
+          return (
+            JSON.stringify(currentArg) !== JSON.stringify(previousArg) ||
+            refresh === true
+          );
         },
         providesTags: ['Bookings'],
       }),
@@ -93,8 +99,8 @@ export const BookingsSlice = createApi({
         },
         transformResponse: async (response) => {
           AlertNotification({
-            title: 'Booking is ready',
-            textBody: 'Complete payment to book your appointment',
+            title: 'Booking is ready to payment',
+            textBody: 'Please complete payment process.',
             variant: ALERT_TOAST,
             type: ALERT_SUCCESS,
           });
@@ -190,9 +196,16 @@ export const BookingsSlice = createApi({
           const error = response?.error;
           AlertNotification({
             title: response.message,
-            textBody: error?.message ? Array.isArray(error?.message) ? error?.message?.join(', ') : error?.message : error,
+            textBody: error?.message
+              ? Array.isArray(error?.message)
+                ? error?.message?.join(', ')
+                : error?.message
+              : error,
             variant: ALERT_DIALOG,
-            type: response?.statusCode >= 400 && response?.statusCode < 500 ? ALERT_WARNING : ALERT_DANGER,
+            type:
+              response?.statusCode >= 400 && response?.statusCode < 500
+                ? ALERT_WARNING
+                : ALERT_DANGER,
           });
           return response;
         },

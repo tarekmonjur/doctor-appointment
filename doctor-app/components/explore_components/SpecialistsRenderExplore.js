@@ -6,15 +6,18 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import { FontAwesome } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Global_Styles from '../../utils/Global_Styles';
 import ProfileImage from './../../assets/images/doc1.png';
 import { availabilityFormat } from './../../utils/helpers';
+import { useGetDoctorsQuery } from './../../store/slices';
 
-const SpecialistsRenderExplore = ({ doctorsData }) => {
+const SpecialistsRenderExplore = ({ query, setQuery }) => {
   const navigation = useNavigation();
+  const { data, isLoading } = useGetDoctorsQuery({ ...query });
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
@@ -56,18 +59,35 @@ const SpecialistsRenderExplore = ({ doctorsData }) => {
   );
 
   return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Specialists</Text>
-        <FlatList
-          vertical
-          data={doctorsData}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.uid}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.flatListContent}
-          showsVerticalScrollIndicator={true}
-        />
-      </View>
+    <View style={styles.container}>
+      <Text style={styles.title}>Specialists</Text>
+      <FlatList
+        vertical
+        data={data ?? []}
+        ListEmptyComponent={
+          <View style={{ paddingVertical: 20 }}>
+            {isLoading ? (
+              <Text style={{ textAlign: 'center' }}>Loading...</Text>
+            ) : (
+              <Text style={{ textAlign: 'center' }}>Doctor not found</Text>
+            )}
+          </View>
+        }
+        renderItem={renderItem}
+        keyExtractor={(item) => item.uid}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.flatListContent}
+        showsVerticalScrollIndicator={true}
+        refreshControl={
+          <RefreshControl
+            refreshing={isLoading}
+            onRefresh={() => setQuery((state) => ({ ...state, refresh: true }))}
+            tintColor={Global_Styles.PrimaryColour}
+            colors={[Global_Styles.PrimaryColour]}
+          />
+        }
+      />
+    </View>
   );
 };
 
@@ -82,6 +102,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     marginBottom: 10,
+    color: Global_Styles.TextColour,
     marginHorizontal: 10,
   },
   item: {

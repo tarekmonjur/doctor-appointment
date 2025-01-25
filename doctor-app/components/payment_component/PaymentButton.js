@@ -4,7 +4,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 const PaymentButton = ({ onPress, disabled, title }) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.appointmentButton} onPress={onPress} disabled={disabled}>
+      <TouchableOpacity
+        style={styles.appointmentButton}
+        onPress={onPress}
+        disabled={disabled}
+      >
         <Text style={styles.buttonText}>{title}</Text>
       </TouchableOpacity>
     </View>

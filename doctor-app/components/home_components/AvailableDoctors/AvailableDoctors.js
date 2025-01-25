@@ -8,17 +8,23 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { useSelector } from 'react-redux';
 import Global_Styles from '../../../utils/Global_Styles';
 import { useNavigation } from '@react-navigation/native';
 import ProfileImage from './../../../assets/images/doc1.png';
-import { useGetDoctorsQuery } from './../../../store/slices';
+import {
+  useGetDoctorsQuery,
+  appRefreshSelector,
+} from './../../../store/slices';
 import { availabilityFormat } from './../../../utils/helpers';
 
 const AvailableDoctors = () => {
   const navigation = useNavigation();
+  const appRefresh = useSelector(appRefreshSelector);
   const { data, isLoading } = useGetDoctorsQuery({
     limit: 10,
     availability: true,
+    refresh: appRefresh,
   });
 
   // Render item function for FlatList
@@ -59,8 +65,9 @@ const AvailableDoctors = () => {
 
   if (isLoading) {
     return (
-      <View style={{ justifyContent: 'center' }}>
-        <ActivityIndicator size="small" color="black" />
+      <View style={{ justifyContent: 'center', padding: 10 }}>
+        <Text style={styles.title}>Available Doctor</Text>
+        <ActivityIndicator size="small" color={Global_Styles.PrimaryColour} />
       </View>
     );
   }
@@ -69,12 +76,17 @@ const AvailableDoctors = () => {
     <View style={styles.container}>
       <Text style={styles.title}>Available Doctor</Text>
       <FlatList
-        data={data}
+        data={data ?? []}
         renderItem={renderItem}
         keyExtractor={(item) => item?.uid}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20 }}
+        ListEmptyComponent={
+          <View style={{ padding: 20 }}>
+            <Text style={{ textAlign: 'center' }}>Doctor not available </Text>
+          </View>
+        }
       />
     </View>
   );
@@ -88,7 +100,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '500',
     marginBottom: 10,
-    color: '#A6A3B8',
+    color: Global_Styles.TextColour,
     paddingHorizontal: Global_Styles.MarginHorizontal,
   },
   item: {

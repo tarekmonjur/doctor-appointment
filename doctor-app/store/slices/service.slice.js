@@ -13,6 +13,7 @@ export const ServiceSlice = createApi({
       // region GET SERVICES
       getAllServices: build.query({
         query: (query) => {
+          delete query?.refresh;
           return {
             url: `/service`,
             method: 'get',
@@ -37,13 +38,19 @@ export const ServiceSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          const refresh = currentArg?.refresh;
+          delete currentArg?.refresh;
+          return (
+            JSON.stringify(currentArg) !== JSON.stringify(previousArg) ||
+            refresh === true
+          );
         },
         providesTags: ['Service'],
       }),
       // region GET FACTS
       getFacts: build.query({
         query: (query) => {
+          delete query?.refresh;
           return {
             url: `/facts`,
             method: 'get',
@@ -68,7 +75,12 @@ export const ServiceSlice = createApi({
           return response;
         },
         forceRefetch({ currentArg, previousArg }) {
-          return currentArg !== previousArg;
+          const refresh = currentArg?.refresh;
+          delete currentArg?.refresh;
+          return (
+            JSON.stringify(currentArg) !== JSON.stringify(previousArg) ||
+            refresh === true
+          );
         },
         providesTags: ['Facts'],
       }),

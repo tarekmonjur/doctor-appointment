@@ -1,12 +1,24 @@
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, PermissionsAndroid, Platform } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  PermissionsAndroid,
+  Platform,
+  RefreshControl,
+} from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import messaging from '@react-native-firebase/messaging';
-import { profileSelector, updateUserProfile } from './../store/slices';
+import {
+  profileSelector,
+  updateUserProfile,
+  appRefreshSelector,
+  onAppRefresh,
+} from './../store/slices';
 import TopBar from '../components/home_components/TopBar/TopBar';
 import AvailableDoctors from '../components/home_components/AvailableDoctors/AvailableDoctors';
 import RenderFacts from '../components/home_components/Facts/RenderFacts';
 import SpecialistsRender from '../components/home_components/Specialists/SpecialistsRender';
+import Global_Styles from './../utils/Global_Styles';
 
 const hasNotificationPermission = async () => {
   let enabledPermission = false;
@@ -18,27 +30,33 @@ const hasNotificationPermission = async () => {
     const permissionStatus = await messaging().requestPermission();
 
     enabledPermission =
-    permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      permissionStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      permissionStatus === messaging.AuthorizationStatus.PROVISIONAL;
   } else {
-    const isPermission = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    const isPermission = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
     if (isPermission) {
       return true;
     }
-    enabledPermission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS) === 'granted';
+    enabledPermission =
+      (await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+      )) === 'granted';
   }
   return enabledPermission;
-}
+};
 
 const HomeScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const profile = useSelector(profileSelector);
+  const appRefresh = useSelector(appRefreshSelector);
 
   const requestUserNotificationPermission = async () => {
     try {
       const enabledPermission = await hasNotificationPermission();
       if (enabledPermission && !profile?.notification_enabled) {
-        if(!messaging().isDeviceRegisteredForRemoteMessages) {
+        if (!messaging().isDeviceRegisteredForRemoteMessages) {
           await messaging().registerDeviceForRemoteMessages();
         }
         const messageToken = await messaging().getToken();
@@ -57,7 +75,17 @@ const HomeScreen = ({ navigation }) => {
   }, [profile]);
 
   return (
-    <ScrollView contentContainerStyle={homeStyles.container}>
+    <ScrollView
+      contentContainerStyle={homeStyles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={appRefresh}
+          onRefresh={() => onAppRefresh(dispatch)}
+          tintColor={Global_Styles.PrimaryColour}
+          colors={[Global_Styles.PrimaryColour]}
+        />
+      }
+    >
       <TopBar navigation={navigation} />
       <RenderFacts />
       <SpecialistsRender />

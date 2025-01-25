@@ -10,7 +10,7 @@ export class UiService implements ServeStaticModuleOptionsFactory {
   createLoggerOptions(): ServeStaticModuleOptions[] {
     return [
       {
-        rootPath: join(process.cwd(), 'ui/build'),
+        rootPath: join(__dirname, '..', 'ui', 'build'),
         renderPath: /^((?!^\/(api|_health)).)*$/s,
         exclude: ['/api*', '/health*', '/api/docs*'],
         serveStaticOptions: {

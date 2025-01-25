@@ -5,16 +5,19 @@ import {
   View,
   StyleSheet,
   ActivityIndicator,
+  Dimensions,
 } from 'react-native';
-import { Dimensions } from 'react-native';
-import { useGetFactsQuery } from './../../../store';
+import { useSelector } from 'react-redux';
+import { useGetFactsQuery, appRefreshSelector } from './../../../store';
 import Global_Styles from '../../../utils/Global_Styles';
 
 const windowWidth = Dimensions.get('window').width;
 
 const RenderFacts = () => {
+  const appRefresh = useSelector(appRefreshSelector);
   const { data, isLoading } = useGetFactsQuery({
     seed: true,
+    refresh: appRefresh,
   });
 
   const renderItem = ({ item }) => (
@@ -33,9 +36,9 @@ const RenderFacts = () => {
 
   return (
     <FlatList
-      data={data}
+      data={data ?? []}
       renderItem={renderItem}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item) => item?.id}
       horizontal
       showsHorizontalScrollIndicator={false}
     />
