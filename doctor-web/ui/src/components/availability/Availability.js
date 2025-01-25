@@ -70,6 +70,7 @@ const Availability = () => {
       const results = prepareAvailabilitySlots(data);
       setAvailability({ ...availability, ...results });
     }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [data]);
 
   const handleToggle = (dayKey) => {

@@ -2,15 +2,18 @@
   "version": 2,
   "builds": [
     {
-      "src": "./src/main.ts",
+      "src": "dist/main.js",
       "use": "@vercel/node"
+    },
+    {
+      "src": "ui/build/**/*",
+      "use": "@vercel/static"
     }
   ],
-  "outputDirectory": "./dist",
   "routes": [
     {
-      "src": "/(.*)",
-      "dest": "./dist/main.js",
+      "src": "(.*)",
+      "dest": "dist/main.js",
       "methods": [
         "GET",
         "POST",
@@ -20,5 +23,8 @@
         "OPTIONS"
       ]
     }
-  ]
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
 }

@@ -91,6 +91,7 @@ const Verify = () => {
     if (!isAuthenticated && !error && stateCode) {
       fetchData();
     }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [stateCode, error]);
 
   // FRONTEND FORM VALIDATION..
