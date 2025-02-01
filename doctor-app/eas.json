@@ -19,6 +19,9 @@
       },
       "ios": {
         "buildConfiguration": "Debug"
+      },
+      "env": {
+        "APP_ENV": "development"
       }
     },
     "bundle": {
@@ -28,6 +31,9 @@
       },
       "ios": {
         "buildConfiguration": "Release"
+      },
+      "env": {
+        "APP_ENV": "production"
       }
     },
     "production": {
