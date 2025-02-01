@@ -9,13 +9,12 @@ export const APP_URL =
   AppEnv === 'development' ? `http://localhost:3000` : API_URL;
 export const BASE_URL =
   AppEnv === 'production'
-    ? process.env?.API_BASE_URL || API_BASE_URL
+    ? process.env.API_BASE_URL || API_BASE_URL
     : Platform.OS === 'ios'
       ? // ? 'http://127.0.0.1:8000/api'
         'http://192.168.1.100:3000/api'
       : 'http://192.168.1.100:3000/api';
 const DEFAULT_TIMEOUT = 30_000;
-// const BASE_URL = 'http://192.168.1.100:3000/api';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,

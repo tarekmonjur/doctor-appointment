@@ -3,7 +3,7 @@
     "name": "Book My Doctor",
     "scheme": "book-my-doctor-appointment",
     "slug": "book-my-doctor-appointment",
-    "version": "1.0.4",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -36,7 +36,7 @@
       ]
     ],
     "ios": {
-      "buildNumber": "1.0.4",
+      "buildNumber": "1.0.7",
       "supportsTablet": true,
       "bundleIdentifier": "com.app.BookMyDoctorAppointment",
       "infoPlist": {
@@ -60,7 +60,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.app.BookMyDoctorAppointment",
-      "versionCode": 4,
+      "versionCode": 7,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -74,8 +74,7 @@
       "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.RECEIVE_BOOT_COMPLETED",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.POST_NOTIFICATIONS"
       ]
     },
     "web": {
